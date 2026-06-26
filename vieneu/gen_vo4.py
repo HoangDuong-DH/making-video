@@ -1,0 +1,6 @@
+import os
+from vieneu import Vieneu
+v = Vieneu()
+out = r"D:\OpenMontage\remotion-composer\public"
+v.save(v.infer("Được chiết xuất từ tinh dầu sả chanh thiên nhiên."), os.path.join(out, "vo_n4.wav"))
+print("OK vo_n4", flush=True)
