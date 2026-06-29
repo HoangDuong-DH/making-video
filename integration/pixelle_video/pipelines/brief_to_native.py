@@ -144,5 +144,26 @@ def render_from_brief(brief: dict, llm_complete: Callable[[str], str], *, out_pa
     return res
 
 
-# In production, llm_complete = lambda p: core.llm_service.complete(p)  (Gemini, responseMimeType=application/json).
-# In this session the "brain" is demonstrated with the Agent tool authoring the dict (see demo).
+def make_llm_complete(core, **kw):
+    """Adapt Pixelle's async LLMService into the sync llm_complete(prompt)->str the brain expects.
+    LLMService speaks the OpenAI schema; point config.llm.base_url at a Gemini OpenAI-compat endpoint
+    + model=gemini-2.0-flash (or any provider) and supply the API key. NO new dependency."""
+    import asyncio
+    svc = getattr(core, "llm_service", None) or getattr(core, "llm", None)
+    if svc is None:
+        raise RuntimeError("core has no llm_service / llm")
+
+    def complete(prompt: str) -> str:
+        coro = svc(prompt, **kw) if callable(svc) else svc.complete(prompt, **kw)
+        try:
+            return asyncio.run(coro)
+        except RuntimeError:  # already inside a running loop
+            loop = asyncio.new_event_loop()
+            try:
+                return loop.run_until_complete(coro)
+            finally:
+                loop.close()
+    return complete
+
+# Usage in prod:  llm = make_llm_complete(core);  render_from_brief(brief, llm, out_path=...)
+# In this session the brain was demonstrated with the Agent tool (NativeReel_brain.mp4, 45s, compliance ok).

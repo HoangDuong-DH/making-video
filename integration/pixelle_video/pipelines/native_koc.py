@@ -81,6 +81,22 @@ async def render_native(data: dict, *, out_path: str, service: Any = None, **kw)
     return await asyncio.to_thread(render_native_sync, data, out_path=out_path, service=service, **kw)
 
 
+def render_native_checked(data: dict, *, out_path: str, service: Any = None,
+                          asset_manifest: Optional[dict] = None, public_dir: Optional[str] = None, **kw) -> dict:
+    """Render WITH the QA gate (from the 3-repo integration): static render_rules BEFORE (warn, fail-open),
+    verify_audio + beat_filmstrip AFTER. Returns the render result enriched with qa verdicts so a caller
+    (or the batch queue) can auto-flag a re-author instead of shipping a broken video."""
+    from pixelle_video.services.qa import check_render_rules, verify_audio, beat_filmstrip
+    pre = check_render_rules(data, public_dir=public_dir) if public_dir else check_render_rules(data)
+    res = render_native_sync(data, out_path=out_path, service=service, asset_manifest=asset_manifest, **kw)
+    out = res["video_segment_path"]
+    res["render_rules"] = pre
+    res["audio"] = verify_audio(out)
+    res["filmstrip"] = beat_filmstrip(out, data.get("beats", []), str(Path(out).with_suffix("")) + "_qa.png")
+    res["qa_ok"] = bool(pre["ok"] and res["audio"].get("audio_ok"))
+    return res
+
+
 # ── smoke: prove the bridge renders NativeReel from an EXTERNAL data dict (not the .tsx default) ──
 if __name__ == "__main__":
     import tempfile
