@@ -1,0 +1,148 @@
+"""
+brief_to_native — PHASE 2 "BRAIN": ProductBrief → NativeReel data dict (authored by an LLM) → MP4.
+
+Closes the loop on the data-driven native-KOC system: instead of a human authoring the beats/captions/
+theme by hand, an LLM (Gemini via Pixelle LLMService in prod; any structured-output model) AUTHORS the
+`NativeReel` data dict from a ProductBrief, grounded in the commercial-video skill + a hard compliance gate.
+
+Pipeline:
+    ProductBrief ─author(LLM, BEAT_SPEC+skill+compliance)→ data dict ─compliance.lint(captions/VO)→ ok?
+                 ─render_native_sync(composition="NativeReel")→ MP4
+
+ProductBrief (de-timed authoring input — NO frame numbers; durations come from VO via the asset layer):
+    {
+      "brand": "EVELINE", "product": "Nước tẩy trang Eveline Aloe + Collagen 500ml",
+      "palette": "aloe green / emerald, gold for trust",     # hint → theme colors
+      "insight": "...", "arc": [...], "usp": [...], "pod": [...], "pains": [...],
+      "ingredients": [...], "trust": [...], "cta": {...},
+      "assets": {                                            # bare filenames already in public/
+        "bottle": "aloe_bottle.png", "bgm": "bgm.mp3",
+        "footage": {"hero":"alo_leaf.mp4","pain":"aloe_pain.mp4","demo":"aloe_demo.mp4","cta":"aloe_skin.mp4"},
+        "vo": [{"id":"hero","src":"avo1_hero_p.mp3","dur":232}, ...]  # dur in frames@30 (from ffprobe)
+      }
+    }
+
+The LLM returns ONLY a JSON object matching NativeReel props ({theme, bottle, bgm, beats[]}); each beat
+carries its `dur` (from the matching VO dur + pad) and a `vos:[{src,offset}]`. We re-lint + render.
+"""
+from __future__ import annotations
+
+import json
+import re
+from pathlib import Path
+from typing import Any, Callable, Optional
+
+# Beat-type spec the LLM must follow (mirrors NativeReel.tsx Beat union).
+BEAT_SPEC = """
+NativeReel data = {theme, bottle, bgm, brand, beats[]}.
+theme = {bg, goldBg, ink, cardInk, accent, mint, hot, gold, orange, fillBlend, baseColor}
+  - bg/goldBg = CSS radial-gradient strings. Theme must be DEEP (not bright/glaring) so the product pops.
+  - trust beat tone-SHIFTS to goldBg (warm gold/EU). hot = KCap highlight (light gold). ink = text stroke (very dark).
+beats[] (each has integer `dur` in frames@30 and optional `vos:[{src, offset}]`):
+  - footageCaption: {src, headline:[{t,hot?}], pos?, size?, punch?, dark?, blur?, stickerTop?, stickerText?, bottle?, bottleH?, bottleYoff?, badges?[]}
+  - painList:       {src, headline:[{t,hot?}], pains:[str]}  (3 pains, ALL-CAPS, with ✕)
+  - productChips:   {stickerText, chips:[str], subLine?, chipDelay?, subAt?, bottleH?, bottleYoff?}  (objection-killer; bottle + gold sticker + ✓chips)
+  - valueCards:     {headline, bigNumber?, cards:[{n,s,c}], subSticker?, bottleH?, bottleYoff?}  (c = hex color per card)
+  - ingredientMacros:{items:[{src,name,sub,c}]}  (3 macro clips with labels)
+  - steps:          {headline, steps:[{n?,tag?,t,c}], footerSticker?, bottleH?, bottleYoff?}
+  - trust:          {stickerText, cardTitle, cardSub, bottleH?, bottleYoff?}  (renders on gold bg)
+  - reviews:        {src, header, reviews:[{u,c,t,v}]}  (Shopee-style; u like "n***a"; keep review text sentence-case = authentic)
+  - cta:            {topSticker, urgency, button, pills:[str], bgSrc?, bottleH?, bottleYoff?}
+  - comboBottles:   {headline, bottles:[{src,n,r,c}], footerSticker?}
+RULES (commercial-video skill TẦNG 10):
+  - ALL-CAPS for design text within a scene (reviews stay sentence-case). Bottle prominent (hero ~1000, others >=500);
+    sticker `top` must NOT overlap the bottle cap (push bottleYoff less negative). Arc = native-KOC (hook→pain→…→trust→cta).
+  - Each beat dur ≈ its VO dur (frames) + ~24f pad; place vos at offset ~6-8. Aim total ~30-45s.
+COMPLIANCE (HARD): no trị/đặc trị/chữa/100%/hiệu quả tuyệt đối/vĩnh viễn/tái tạo on-screen or in VO.
+  "EU/Nga/Ba Lan" = ORIGIN only. No hard price (use "ưu đãi/combo"). Pains describe experience, not medical claims.
+"""
+
+SYS = (
+    "Bạn là giám đốc sáng tạo video quảng cáo Shopee VN theo phong cách NATIVE-KOC (review người thật). "
+    "Tác giả 1 data dict cho composition NativeReel từ ProductBrief, bám sát BEAT_SPEC và TUÂN THỦ compliance. "
+    "CHỈ trả về 1 JSON object hợp lệ (không markdown, không giải thích)."
+)
+
+
+def build_prompt(brief: dict) -> str:
+    return (
+        f"{SYS}\n\n=== BEAT_SPEC ===\n{BEAT_SPEC}\n\n=== PRODUCT BRIEF ===\n"
+        f"{json.dumps(brief, ensure_ascii=False, indent=1)}\n\n"
+        "Yêu cầu: map mỗi câu VO (assets.vo[].id) vào đúng beat; set beat.dur = vo.dur + 24; "
+        "vos=[{src: vo.src, offset: 6-8}]; dùng đúng footage trong assets.footage; theme deep + tone-shift gold ở trust; "
+        "chữ HOA; chai prominent không bị sticker đè. Trả JSON {theme, bottle, bgm, brand, beats}."
+    )
+
+
+def _extract_json(text: str) -> dict:
+    text = text.strip()
+    if text.startswith("```"):
+        text = re.sub(r"^```[a-zA-Z]*\n?|\n?```$", "", text).strip()
+    # grab the outermost {...}
+    s, e = text.find("{"), text.rfind("}")
+    if s == -1 or e == -1:
+        raise ValueError("LLM returned no JSON object")
+    return json.loads(text[s:e + 1])
+
+
+_SIZE = {"xl": 80, "lg": 72, "md": 62, "sm": 52}
+
+def normalize_native_data(data: dict) -> dict:
+    """Coerce loose/semantic LLM values to the numeric ones NativeReel expects (robustness layer).
+    LLMs tend to emit pos:"bottom", size:"xl", blur:true etc. — map them to numbers so render never breaks."""
+    for b in data.get("beats", []):
+        if isinstance(b.get("pos"), str):
+            b["pos"] = 150  # headlines sit at top in footage beats (badges/sticker handle the bottom)
+        if isinstance(b.get("size"), str):
+            b["size"] = _SIZE.get(b["size"].lower(), 74)
+        if b.get("blur") is True: b["blur"] = 10
+        elif b.get("blur") is False: b.pop("blur", None)
+        # footageCaption whose footage IS the content (no product overlay) must stay SHARP, not blurred
+        if b.get("type") == "footageCaption" and not b.get("bottle"):
+            b["blur"] = 0
+        if b.get("dark") is True: b["dark"] = 0.3
+        elif b.get("dark") is False: b.pop("dark", None)
+        if b.get("stickerTop") is True: b["stickerTop"] = 1480
+        # clamp over-long badge rows so they never overflow the 1080 width
+        if isinstance(b.get("badges"), list) and len(b["badges"]) > 3:
+            b["badges"] = b["badges"][:3]
+    return data
+
+
+def author_native_data(brief: dict, llm_complete: Callable[[str], str]) -> dict:
+    """llm_complete(prompt)->str is any structured-text LLM (Pixelle LLMService.complete / Gemini / agent)."""
+    data = _extract_json(llm_complete(build_prompt(brief)))
+    data.setdefault("brand", brief.get("brand", "BRAND"))
+    return normalize_native_data(data)
+
+
+def _lint_captions(data: dict) -> dict:
+    """Re-run the deterministic VN compliance gate on every on-screen string + VO is checked at script time."""
+    from pixelle_video.services.compliance import lint
+    texts: list[str] = []
+    def walk(x):
+        if isinstance(x, str): texts.append(x)
+        elif isinstance(x, dict):
+            for v in x.values(): walk(v)
+        elif isinstance(x, list):
+            for v in x: walk(v)
+    for b in data.get("beats", []): walk({k: v for k, v in b.items() if k not in ("src", "bgSrc", "vos")})
+    spec = {"shots": [{"caption": t} for t in texts], "cta": {}}
+    return lint(spec)
+
+
+def render_from_brief(brief: dict, llm_complete: Callable[[str], str], *, out_path: str,
+                      asset_manifest: Optional[dict] = None, fail_on_compliance: bool = True) -> dict:
+    data = author_native_data(brief, llm_complete)
+    rep = _lint_captions(data)
+    if not rep["ok"] and fail_on_compliance:
+        raise ValueError("Compliance BLOCKED authored data:\n  " + "\n  ".join(rep["errors"]))
+    from pixelle_video.pipelines.native_koc import render_native_sync
+    res = render_native_sync(data, out_path=out_path, asset_manifest=asset_manifest)
+    res["compliance"] = rep
+    res["authored_beats"] = len(data.get("beats", []))
+    return res
+
+
+# In production, llm_complete = lambda p: core.llm_service.complete(p)  (Gemini, responseMimeType=application/json).
+# In this session the "brain" is demonstrated with the Agent tool authoring the dict (see demo).

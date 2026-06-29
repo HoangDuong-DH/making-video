@@ -23,7 +23,20 @@ import { BrandFilm } from "./BrandFilm";
 import { BrandFilm2 } from "./BrandFilm2";
 import { BrandFilm3 } from "./BrandFilm3";
 import { BrandFilm4 } from "./BrandFilm4";
+import { BrandFilm5 } from "./BrandFilm5";
+import { BrandFilm6 } from "./BrandFilm6";
+import { BrandFilm7 } from "./BrandFilm7";
+import { BrandFilm8 } from "./BrandFilm8";
+import { BrandFilm9 } from "./BrandFilm9";
+import { CommercialFilm, calculateCommercialMetadata, commercialFilmSchema } from "./CommercialFilm";
+import { velvetFilmData } from "./velvetFilmData";
+import { ReviewReel } from "./ReviewReel";
+import { SerumReel, SERUM_TOTAL } from "./SerumReel";
+import { AloeReel, ALOE_TOTAL } from "./AloeReel";
+import { NativeReel, calculateNativeMetadata } from "./NativeReel";
+import { aloeData } from "./data/aloeData";
 import { VelvetFilm } from "./VelvetFilm";
+import { ShopeeHook, ShopeeUsage, ShopeeTrust } from "./ShopeeImg";
 import { ShopeeBadgeDemo } from "./ShopeeBadgeDemo";
 import { ProductReveal, ProductRevealProps } from "./components/ProductReveal";
 import { CaptionOverlay, WordCaption } from "./components/CaptionOverlay";
@@ -167,10 +180,119 @@ export const Root: React.FC = () => {
       <Composition
         id="BrandFilm3"
         component={BrandFilm3}
-        durationInFrames={977}
+        durationInFrames={1105}
         fps={30}
         width={1080}
         height={1920}
+      />
+      <Composition
+        id="BrandFilm5"
+        component={BrandFilm5}
+        durationInFrames={1188}
+        fps={30}
+        width={1080}
+        height={1920}
+      />
+      <Composition
+        id="BrandFilm6"
+        component={BrandFilm6}
+        durationInFrames={1320}
+        fps={30}
+        width={1080}
+        height={1920}
+      />
+      <Composition
+        id="BrandFilm7"
+        component={BrandFilm7}
+        durationInFrames={1336}
+        fps={30}
+        width={1080}
+        height={1920}
+      />
+      <Composition
+        id="BrandFilm8"
+        component={BrandFilm8}
+        durationInFrames={1526}
+        fps={30}
+        width={1080}
+        height={1920}
+      />
+      <Composition
+        id="BrandFilm9"
+        component={BrandFilm9}
+        durationInFrames={1411}
+        fps={30}
+        width={1080}
+        height={1920}
+      />
+      <Composition
+        id="ReviewReel"
+        component={ReviewReel}
+        durationInFrames={1166}
+        fps={30}
+        width={1080}
+        height={1920}
+      />
+      <Composition
+        id="SerumReel"
+        component={SerumReel}
+        durationInFrames={SERUM_TOTAL}
+        fps={30}
+        width={1080}
+        height={1920}
+      />
+      <Composition
+        id="AloeReel"
+        component={AloeReel}
+        durationInFrames={ALOE_TOTAL}
+        fps={30}
+        width={1080}
+        height={1920}
+      />
+      <Composition
+        id="NativeReel"
+        component={NativeReel}
+        durationInFrames={1322}
+        fps={30}
+        width={1080}
+        height={1920}
+        defaultProps={aloeData}
+        calculateMetadata={calculateNativeMetadata}
+      />
+      <Composition
+        id="CommercialFilm"
+        component={CommercialFilm}
+        schema={commercialFilmSchema}
+        durationInFrames={1411}
+        fps={30}
+        width={1080}
+        height={1920}
+        defaultProps={velvetFilmData}
+        calculateMetadata={calculateCommercialMetadata}
+      />
+      <Composition
+        id="ShopeeHook"
+        component={ShopeeHook}
+        durationInFrames={1}
+        fps={30}
+        width={1080}
+        height={1080}
+      />
+      <Composition
+        id="ShopeeUsage"
+        component={ShopeeUsage}
+        durationInFrames={1}
+        fps={30}
+        width={1080}
+        height={1080}
+      />
+      <Composition
+        id="ShopeeTrust"
+        component={ShopeeTrust}
+        durationInFrames={1}
+        fps={30}
+        width={1080}
+        height={1080}
       />
       <Composition
         id="BrandFilm4"

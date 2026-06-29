@@ -54,7 +54,7 @@ const Sweep: React.FC<{ from?: number }> = ({ from = 12 }) => {
 const KCap: React.FC<{ text: string; emph?: string[]; bottom?: number }> = ({ text, emph = [], bottom = 150 }) => {
   const f = useCurrentFrame();
   const { fps } = useVideoConfig();
-  const words = text.split(" ");
+  const words = text.split(" ").map(function (w) { return w.replace(/_/g, String.fromCharCode(160)); }); // "_" = nbsp giữ cụm chữ trên 1 dòng, chống nhảy dòng mất nghĩa
   const clean = (w: string) => w.toUpperCase().replace(/[?!,.·]/g, "");
   return (
     <>
@@ -112,7 +112,7 @@ const SprayHero: React.FC<{ cap?: string; emph?: string[]; dur: number }> = ({ c
       </AbsoluteFill>
       <AbsoluteFill style={{ background: "linear-gradient(180deg, rgba(45,70,28,0.28), transparent 38%, rgba(45,70,28,0.3))" }} />
       <AbsoluteFill style={{ justifyContent: "center", alignItems: "center" }}>
-        <Img src={staticFile("cut_sachanh.png")} style={{ width: "56%", transform: `translateY(${-26 + Math.sin(f / 26) * 6}px) scale(${1.02 + f * 0.0004})`, filter: "drop-shadow(0 32px 36px rgba(20,40,10,0.5))" }} />
+        <Img src={staticFile("cut_sachanh.png")} style={{ height: "84%", transform: `translateY(${-20 + Math.sin(f / 26) * 6}px) scale(${1.02 + f * 0.0004})`, filter: "drop-shadow(0 32px 36px rgba(20,40,10,0.5))" }} />
       </AbsoluteFill>
       <AbsoluteFill style={{ opacity: mistOp, mixBlendMode: "screen", pointerEvents: "none" }}>
         <OffthreadVideo src={staticFile("fx/mist.mp4")} style={{ position: "absolute", top: "14%", left: "-8%", width: "116%", height: "58%", objectFit: "cover" }} />
@@ -184,7 +184,7 @@ const Branded: React.FC<{ cutout: string; top: string; big: string; sub: string;
       <AbsoluteFill style={{ background: "linear-gradient(180deg, rgba(55,85,35,0.32), rgba(55,85,35,0.04) 40%, rgba(55,85,35,0.2))" }} />
       {/* product BIG, hơi lệch phải, chiếm khung */}
       <AbsoluteFill style={{ justifyContent: "center", alignItems: "center", paddingTop: 120 }}>
-        <Img src={staticFile(cutout)} style={{ width: `${size * 100}%`, transform: `translateY(${botY}px) scale(${1 + f * 0.0004}) rotate(${Math.sin(f / 42) * 1.1}deg)`, filter: "drop-shadow(0 30px 30px rgba(20,40,10,0.45))", opacity: o }} />
+        <Img src={staticFile(cutout)} style={{ height: `${size * 100}%`, transform: `translateY(${botY}px) scale(${1 + f * 0.0004}) rotate(${Math.sin(f / 42) * 1.1}deg)`, filter: "drop-shadow(0 30px 30px rgba(20,40,10,0.45))", opacity: o }} />
       </AbsoluteFill>
       {/* text overlay top */}
       <AbsoluteFill style={{ flexDirection: "column", alignItems: "center", paddingTop: 60 }}>
@@ -217,7 +217,7 @@ const Branded: React.FC<{ cutout: string; top: string; big: string; sub: string;
 const Chips: React.FC = () => {
   const f = useCurrentFrame();
   const { fps } = useVideoConfig();
-  const scents = ["Sả chanh", "Cam sả", "Quế", "Bạc hà", "Oải hương", "Sả java", "Hương nhu", "Tràm"];
+  const scents = ["Sả chanh", "Cam sả", "Bạc hà", "Bạc hà lục", "Sả java", "Trà trắng", "Oải hương", "Rừng thông"];
   const pop = spring({ frame: f - 3, fps, config: { damping: 12, stiffness: 130 } });
   return (
     <AbsoluteFill style={{ backgroundColor: SAGE }}>
@@ -259,11 +259,11 @@ const CTA: React.FC = () => {
       <AbsoluteFill style={{ justifyContent: "center", alignItems: "center" }}>
         <div style={{ transform: `scale(${pop})`, textAlign: "center", color: "#fff", fontFamily: BVP, textShadow: "0 2px 14px rgba(0,0,0,0.32)" }}>
           <div style={{ opacity: tIn(8) }}><StarBadge /></div>
-          <div style={{ fontSize: 82, fontWeight: 800, lineHeight: 1.16, marginTop: 18 }}>BẾP THƠM SẠCH<br />AN TÂM CẢ NHÀ</div>
+          <div style={{ fontSize: 74, fontWeight: 800, lineHeight: 1.16, marginTop: 18 }}>XUA ĐUỔI GIÁN KIẾN<br />AN TÂM TỪNG GÓC BẾP</div>
           <div style={{ transform: `scale(${pulse})`, background: ORANGE, color: "#3a2208", fontFamily: BVP, fontWeight: 800, fontSize: 54, padding: "22px 54px", borderRadius: 999, marginTop: 26, display: "inline-block", boxShadow: "0 12px 32px rgba(120,70,10,0.4)" }}>
             Đặt mua ngay →
           </div>
-          <div style={{ fontSize: 40, fontWeight: 600, marginTop: 28, opacity: tIn(24) }}>Hàng chính hãng · Freeship toàn quốc · Hoàn tiền 14 ngày</div>
+          <div style={{ fontSize: 38, fontWeight: 600, marginTop: 28, opacity: tIn(24), maxWidth: 880, lineHeight: 1.45 }}><span style={{ whiteSpace: "nowrap" }}>Hàng chính hãng</span> · <span style={{ whiteSpace: "nowrap" }}>Freeship toàn quốc</span> · <span style={{ whiteSpace: "nowrap" }}>Hoàn tiền 14 ngày</span></div>
           <div style={{ fontSize: 34, fontWeight: 700, letterSpacing: 3, marginTop: 22, opacity: tIn(30) }}>tdsc · tinhdausachanh.com</div>
         </div>
       </AbsoluteFill>
@@ -273,24 +273,27 @@ const CTA: React.FC = () => {
 };
 
 const SHOTS: any[] = [
-  { kind: "human", src: "stock/as_worried.mp4", cap: "Gián, kiến lại bò ra bếp?", emph: ["GIÁN", "KIẾN"], tone: "dark", dur: 95, trans: "slideR", td: 10 },
-  { kind: "human", src: "stock/as_cook.mp4", cap: "Mà ngại xịt hoá chất ngay trong bếp", emph: ["HOÁ", "CHẤT"], tone: "cool", dur: 105, trans: "fade", td: 10 },
-  { kind: "sprayhero", cap: "Đã có — Xịt Tinh Dầu Sả Chanh", emph: ["SẢ", "CHANH"], dur: 76, trans: "fade", td: 10 },
-  { kind: "branded", cutout: "cut_sachanh.png", top: "XỊT TINH DẦU", big: "SẢ CHANH", sub: "LEMONGRASS", bullets: ["Xua đuổi từ đặc tính tinh dầu", "Nhờ cồn thực phẩm, dịu nhẹ"], badge: { text: "GỐC THIÊN NHIÊN", color: "#456809", pos: "bl" }, dur: 96, trans: "slideL", td: 10 },
-  { kind: "texture", tex: "stock/14_mist_spray.mp4", big: "XUA ĐUỔI\nCÔN TRÙNG", sub: "TỪ ĐẶC TÍNH TINH DẦU", bullets: ["Xịt nhẹ quanh khu vực bếp", "Hương tinh dầu lan toả"], badge: { text: "DỊU NHẸ · AN TOÀN", color: "#3FA9A0", pos: "tr" }, dur: 118, trans: "fade", td: 10 },
-  { kind: "texture", tex: "stock/lemongrass_macro.mp4", big: "KHỬ MÙI", sub: "TANH CÁ · DẦU MỠ", bullets: ["Cho bếp luôn thơm mát"], badge: { text: "KHỬ MÙI TANH", color: "#0f6e56", pos: "tr" }, dur: 156, trans: "fade", td: 10 },
-  { kind: "human", src: "stock/as_mombaby.mp4", cap: "An toàn cho bé & cả nhà", emph: ["AN", "TOÀN", "BÉ"], tone: "warm", badge: { text: "AN TOÀN CHO BÉ", color: "#456809", pos: "tr" }, dur: 101, trans: "slideL", td: 10 },
+  // HOOK 3 beat ~10s: gián kiến → mất vệ sinh → ngại hoá chất (ghim vấn đề, dễ nhớ)
+  { kind: "human", src: "stock/as_worried.mp4", cap: "Gián, kiến lại bò ra bếp?", emph: ["GIÁN", "KIẾN"], tone: "dark", dur: 100, trans: "slideR", td: 10 },
+  { kind: "human", src: "stock/nook.mp4", cap: "Góc khuất tủ bếp, kiến_gián trú_ẩn", emph: ["KIẾN", "GIÁN"], tone: "dark", dur: 105, trans: "slideL", td: 10 },
+  { kind: "human", src: "stock/as_cook.mp4", cap: "Mà ngại xịt hoá_chất ngay trong bếp", emph: ["HOÁ", "CHẤT"], tone: "cool", dur: 110, trans: "fade", td: 10 },
+  { kind: "sprayhero", cap: "Đã có Xịt Tinh Dầu Sả_Chanh", emph: ["SẢ", "CHANH"], dur: 76, trans: "fade", td: 10 },
+  { kind: "branded", cutout: "cut_sachanh.png", top: "XỊT TINH DẦU", big: "SẢ CHANH", sub: "LEMONGRASS", bullets: ["Xịt là thơm, không xộc mũi", "Tiện xịt mọi ngóc ngách"], size: 0.58, badge: { text: "GỐC THIÊN NHIÊN", color: "#456809", pos: "bl" }, dur: 96, trans: "slideL", td: 10 },
+  { kind: "texture", tex: "stock/14_mist_spray.mp4", big: "XUA ĐUỔI\nCÔN TRÙNG", sub: "TỪ ĐẶC TÍNH TINH DẦU", bullets: ["Xịt nhẹ quanh khu vực bếp", "Trả lại không gian sạch sẽ"], badge: { text: "DỊU NHẸ · KHÔNG HẮC", color: "#3FA9A0", pos: "tr" }, dur: 118, trans: "fade", td: 10 },
+  { kind: "texture", tex: "stock/lemongrass_macro.mp4", big: "KHỬ MÙI", sub: "TANH CÁ · DẦU MỠ", bullets: ["Lưu hương thơm lâu", "Cho bếp luôn dễ chịu"], badge: { text: "KHỬ MÙI TANH", color: "#0f6e56", pos: "tr" }, dur: 175, trans: "fade", td: 10 },
+  { kind: "human", src: "stock/babycat.mp4", cap: "An toàn cho bé & thú_cưng", emph: ["AN", "TOÀN", "THÚ", "CƯNG"], tone: "warm", badge: { text: "BÉ & THÚ CƯNG", color: "#456809", pos: "tr" }, dur: 105, trans: "slideL", td: 10 },
   { kind: "chips", dur: 146, trans: "wipeR", td: 10 },
   { kind: "cta", dur: 164 },
 ];
 
 // voice theo từng shot (frame tuyệt đối) + SFX whoosh tại điểm cắt — khớp với SHOTS ở trên
 const NARR = [
-  { src: "vo_n1_p.mp3", at: 10 }, { src: "vo_n2_p.mp3", at: 93 }, { src: "vo_n3_p.mp3", at: 188 },
-  { src: "vo_n4_p.mp3", at: 254 }, { src: "vo_n5_p.mp3", at: 340 }, { src: "vo_n6_p.mp3", at: 448 },
-  { src: "vo_n7_p.mp3", at: 594 }, { src: "vo_n8_p.mp3", at: 685 }, { src: "vo_n9_p.mp3", at: 821 },
+  { src: "vo_n1_p.mp3", at: 8 }, { src: "vo_hyg_p.mp3", at: 98 }, { src: "vo_n2_p.mp3", at: 193 },
+  { src: "vo_n3_p.mp3", at: 293 }, { src: "vo_n4_p.mp3", at: 359 }, { src: "vo_n5_p.mp3", at: 445 },
+  { src: "vo_n6_p.mp3", at: 553 }, { src: "vo_n7_p.mp3", at: 718 }, { src: "vo_n8_p.mp3", at: 813 },
+  { src: "vo_n9_p.mp3", at: 949 },
 ];
-const CUTS = [85, 180, 246, 332, 440, 586, 677, 813];
+const CUTS = [90, 185, 285, 351, 437, 545, 710, 805, 941];
 
 // cắt có momentum: push/slide giữ chuyển động qua cú cắt (chống slideshow); fade chỉ cho 2 khoảnh khắc mềm
 const transFor = (name: string) => {
@@ -362,7 +365,7 @@ export const BrandFilm3: React.FC = () => {
   });
   return (
     <AbsoluteFill style={{ backgroundColor: SAGE }}>
-      <Audio src={staticFile("bgm.mp3")} volume={(f) => interpolate(f, [0, 40, 933, 977], [0, 0.13, 0.13, 0], { extrapolateLeft: "clamp", extrapolateRight: "clamp" })} />
+      <Audio src={staticFile("bgm.mp3")} volume={(f) => interpolate(f, [0, 40, 1061, 1105], [0, 0.13, 0.13, 0], { extrapolateLeft: "clamp", extrapolateRight: "clamp" })} />
       {NARR.map((n, i) => (
         <Sequence key={`v${i}`} from={n.at}>
           <Audio src={staticFile(n.src)} />

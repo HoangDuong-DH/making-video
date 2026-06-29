@@ -1,6 +1,6 @@
 ---
 name: commercial-video
-version: "3.2"
+version: "3.3"
 description: >
   Động cơ tạo video quảng cáo (commercial) e-commerce cho thị trường Việt Nam.
   INPUT = data sản phẩm do NGƯỜI/TRÌNH DUYỆT cấp (Shopee/TikTok Shop CHẶN auto-scrape —
@@ -211,3 +211,31 @@ Offer: nền xanh-gradient + chai mờ sau + vignette; nhãn "ƯU ĐÃI HÔM NAY
 Nhiều OffthreadVideo + `--concurrency=2` → crash worker → dùng `--concurrency=1`. Transition phải inline trực tiếp trong `TransitionSeries`. `file_upload` trình duyệt chỉ nhận file trong session → upload RunningHub qua API (PowerShell curl).
 
 > Liên quan: `creative/typography.md`, `creative/sound-design.md`, `creative/broll-planning.md`, `creative/video-gen-prompting.md`, `core/remotion.md`, `core/color-grading.md`.
+
+## TẦNG 10 — NATIVE-KOC & DATA-DRIVEN (v3.3 · build Velvet/Serum/Aloe, chủ shop chấm khắt khe v1→v6)
+> Bài học từ 3 sản phẩm thật (kem tẩy lông Velvet, serum Retinol Beauty Visage, nước tẩy trang Eveline Aloe). Style **brand-template (CommercialFilm) bị chấm 4/10** → pivot sang **NATIVE-KOC** (như review người thật) thì lên 7-8. Comp: `remotion-composer/src/NativeReel.tsx` (data-driven) + `SerumReel/AloeReel/ReviewReel` (bản hand-code gốc).
+
+### 10.1 Native-KOC > brand template (đòn bẩy chuyển đổi lớn nhất)
+KOC tự kể trải nghiệm (HOOK→PAIN→DEMO→VALUE→INGREDIENTS→USP→TRUST→CTA) thắng "quảng cáo bóng bẩy". Arc theo **insight listing**: serum = "fear-first" (gỡ nỗi sợ retinol NGAY sau hook, trước features); micellar = "phản bội" (thứ đáng lẽ chăm da lại tra tấn da). Phân tích 8 ảnh listing bằng **multi-agent workflow** (vision agents đọc full-res → title/USP/POD, tone/mood/touching, image-order-arc, ref-video technique → synth) trước khi dựng.
+
+### 10.2 VieNeu SAMPLE-RATE TRAP (bug tốn cả buổi — QUAN TRỌNG NHẤT)
+`v.sample_rate == 48000`. LUÔN ghi bằng `v.save(audio, path)` (dùng 48000) hoặc `sf.write(path, a, v.sample_rate)`. **NEVER `sf.write(path, a, 24000)`** → ghi 48k mẫu vào file 24k → phát **2× chậm + thấp 1 quãng tám ("trầm và slow")**; atempo KHÔNG sửa được (đổi tempo không đổi pitch). **Self-test**: chars/giây nên ~11-17 cho tiếng Việt tự nhiên; ~7-9 = dính bug SR. Voice: Trúc Ly **emotion="cheerful"** (sống động) > "natural" (nghe máy). Lời VO viết **LIỀN MẠCH** (nối "Xong mình…/Hay nhất là…/À mà…") — câu ngắn rời rạc = "cụt".
+
+### 10.3 Theme: tránh "chói" + sản phẩm phải NỔI
+Nền SÁNG (mint-trắng) làm sản phẩm SÁNG/trong (chai frosted, micellar) **chìm + chói** → chủ shop bác. Dùng nền ĐẬM (deep purple/emerald gradient) → phần sáng của chai bật lên. **Màu = ngôn ngữ thiết kế**: beat TRUST **đổi tông hẳn** sang vàng-gold/EU (báo "giờ nói chuyện nghiêm túc về thật-giả"). Footage grade hơi tối + tint theo theme. Chai: filter `brightness(0.95) saturate(1.05)` — đừng dim quá (0.88 = xỉn) cũng đừng để chói.
+
+### 10.4 Cutout sản phẩm (rembg) — các bẫy thật
+- Nền TRẮNG → rembg `isnet` dễ, sạch. Nền LAVENDER/cùng màu chai frosted → **rembg THẤT BẠI** (chai trong lẫn nền) → dùng crop chữ nhật + feather, hoặc nhờ chủ shop ảnh nền trắng.
+- File "trong suốt" có thể là **caro VẼ CHẾT vào RGB** (không có alpha) → kiểm `img.mode`; nếu RGB thì `.convert("RGB")` rồi rembg.
+- Viền fringe/răng cưa → cv2 **giữ component lớn nhất** + `erode` 2-3px + GaussianBlur alpha. Upscale 2× (Lanczos) + UnsharpMask nhẹ cho NÉT (đừng quá tay = "vỡ").
+
+### 10.5 Layout sản phẩm (lỗi "crop sai / quá nhỏ")
+Sticker đầu scene đặt `top` TUYỆT ĐỐI, đừng để **đè nắp chai** (đẩy chai xuống `yoff` bớt âm). Chai phải **prominent**: hero ~1000px; beat phụ ≥500px (đừng 360 = "quá nhỏ"). `Sticker` là `position:absolute` theo `top` — **đừng bỏ trong flex container** mong flex đặt (nó bay lên đỉnh màn hình). Chữ trên/dưới chai, không đè thân.
+
+### 10.6 Chống "khựng" + nhịp
+Hard-cut giữa scene = "khựng khựng". Dùng **crossfade**: mỗi scene `<Sequence durationInFrames={dur+OV}>` + fade-in opacity `OV≈12f` (scene trước kéo dài OV nằm dưới). Footage **người CHÂU Á** cho target VN (Pexels keyword "asian" KHÔNG lọc tốt → tải về soi mặt mà chọn). Chữ on-screen **HOA đồng bộ mỗi scene** (1 là hoa hết, 1 là thường hết — review giữ thường = chân thực). Thời lượng đích ~**30-45s** (chủ shop thích gọn).
+
+### 10.7 DATA-DRIVEN (1 engine → n sản phẩm) — hoàn tất tích hợp Pixelle×OpenMontage
+`NativeReel.tsx` = 1 comp nhận props `{theme, bottle, bgm, beats[]}`; beat types: footageCaption|painList|productChips|valueCards|ingredientMacros|steps|trust|reviews|cta|comboBottles. **Sản phẩm mới = 1 file data** (`src/data/<sp>Data.ts` hoặc dict Python), KHÔNG code comp mới. Chạy qua bridge: `RemotionRenderService.render_sync(data, composition="NativeReel", asset_manifest=...)` — đường Python ở `pixelle_video/pipelines/native_koc.py` (đổ dict ra MP4). Đây là cách nối **style tốt** vào pipeline JSON (trước đây pipeline chỉ chạy CommercialFilm = template 4/10).
+
+> Liên quan: `[[serum-retinol-video]]`, `[[vieneu-tts]]` (SR trap), `[[match-listing-visual-identity]]`, `[[pixelle-openmontage-integration]]`.
