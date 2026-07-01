@@ -3,6 +3,8 @@
 > Bạn (hoặc một phiên Claude Code mới) mở dự án này → đọc hết file này là nắm được
 > **cái gì / ở đâu / chạy sao / làm video sản phẩm mới thế nào**. Không phụ thuộc memory.
 
+> ⚠️ **CHUẨN BẮT BUỘC** (chi tiết trong `CLAUDE.md`): **NO-HARDCODE** (2-layer) · **TASTE anti-slop guardrail** (`docs/superpowers/specs/taste-guardrail.md`) · **SUPERPOWERS** (TDD + verify bằng bằng chứng, cổng = `verify.ps1`) · **COMPLIANCE semantic**. Đừng tạo AI-slop; **tiết chế > nhồi**.
+
 ## Đây là gì
 Hệ thống làm **video quảng cáo Shopee VN** (mỹ phẩm Nga/EU — Eveline Aloe, v.v.) theo
 phong cách **native-KOC dọc 1080×1920**. Hai hệ con nói chuyện qua **JSON + subprocess render**

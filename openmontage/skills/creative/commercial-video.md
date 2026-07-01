@@ -246,3 +246,11 @@ Verdict (đọc code thật): **moviepy SKIP** làm thư viện (bản cài 1.0.
 Gate: `native_koc.render_native_checked()` (rules trước → render → audio+filmstrip sau, trả `qa_ok`). Brain→LLM thật: `brief_to_native.make_llm_complete(core)` (Gemini OpenAI-compat, cần key). **Quy trình mới**: author data → `check_render_rules` (sửa nếu warn) → render → `verify_audio` → ship. Từ ~6 vòng xuống ~1-2.
 
 > Liên quan: `[[serum-retinol-video]]`, `[[vieneu-tts]]` (SR trap), `[[match-listing-visual-identity]]`, `[[pixelle-openmontage-integration]]`.
+
+---
+## TẦNG 11 — STANDARDS (2026-07, bổ sung — KHÔNG thay các tầng trên)
+- **NO HARDCODE** (rules/lists/design). 2-layer: primitive/floor TẤT ĐỊNH + judge/composer SEMANTIC grounded trong skills. Position = hàm của layout-system (flex/grid + safe-zone), KHÔNG literal px. Transition = chọn theo content qua `transitions.py` selector (opening=fade-black · same-role=cut · section=fade-black · high-energy=zoom · topic=dissolve · override-able), KHÔNG 1-crossfade `OV=12`. → `docs/superpowers/specs/2026-07-01-adaptive-design-architecture.md`.
+- **TASTE GUARDRAIL (anti-AI-slop)** = `docs/superpowers/specs/taste-guardrail.md`: cấm font/motion/layout "AI-tell"; **motion-must-be-motivated**; **density có TRẦN (tiết chế > nhồi)**; variety transition/layout. Áp ở: `editor_critic.py` (có) + art-director composer P2 + design-lint trong `qa.py` P4.
+- **SUPERPOWERS method** (`external_repos/superpowers`): brainstorm → spec → plan → **TDD (test đỏ trước)** → **verify bằng BẰNG CHỨNG** → subagent-review → finish-branch. Cổng "done" = `verify.ps1` XANH.
+- **COMPLIANCE = SEMANTIC** (`compliance.py`): thin floor + LLM judge theo NHÓM claim (grounded `NĐ 342/2025 + TT06/ASEAN`, `docs/.../2026-07-01-compliance-rubric.md`) — KHÔNG deny-list cứng; đã LIVE trong `editor.finalize`. Luật đổi liên tục → chấm theo nhóm, đừng hardcode số điều/từ.
+- Dự án gom tại **`D:\KOC-Video-Studio`**; path portable qua `pixelle_video/paths.py`. Entrypoint agent: `CLAUDE.md` + `START_HERE.md`.
