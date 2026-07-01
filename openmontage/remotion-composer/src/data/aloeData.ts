@@ -29,12 +29,19 @@ export const aloeData: NativeReelProps & { brand: string } = {
     },
     {
       type: "painList", dur: 220, transitionIn: "slide", src: "aloe_pain.mp4",
-      headline: [{ t: "TẨY TRANG XONG" }, { t: "VẪN…", hot: true }],
+      headline: [{ t: "TẨY TRANG XONG" }, { t: "DA KHÓ CHỊU?", hot: true }],
       pains: ["KHÔ CĂNG · CHÂM CHÍCH", "CAY XÈ MẮT", "LAU MÃI KHÔNG SẠCH"],
       vos: [{ src: "avo2_pain_p.mp3", offset: 6 }],
     },
     {
-      type: "footageCaption", dur: 200, transitionIn: "zoom", src: "aloe_demo.mp4",
+      type: "ingredientMacros", dur: 250, transitionIn: "zoom",
+      items: [
+        { src: "aloe_demo.mp4", name: "MICELLAR", sub: "DỊU NHẸ · pH CÂN BẰNG", c: GREEN },
+        { src: "alo_leaf.mp4", name: "LÔ HỘI + COLLAGEN", sub: "DƯỠNG ẨM · PHỤC HỒI", c: "#3FB8A0" },
+      ],
+    },
+    {
+      type: "footageCaption", dur: 200, transitionIn: "dissolve", src: "aloe_demo.mp4",
       headline: [{ t: "SẠCH MAKEUP LÌ" }, { t: "CHỈ 1 LẦN LAU", hot: true }], pos: 150, size: 70,
       stickerText: "KHÔNG CHÀ XÁT MẠNH", stickerTop: 1480,
       vos: [{ src: "avo3_demo_p.mp3", offset: 6 }],

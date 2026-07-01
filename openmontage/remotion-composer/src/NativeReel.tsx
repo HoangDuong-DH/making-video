@@ -19,6 +19,12 @@ const { fontFamily: MF } = loadFont("normal", { weights: ["600", "700", "800", "
 // headline font — Be Vietnam Pro has COMPLETE Vietnamese uppercase coverage (Montserrat drops Ẫ/Ề/Ằ in ALL-CAPS)
 const { fontFamily: HF } = loadHeadlineFont("normal", { weights: ["700", "800"], subsets: ["latin", "vietnamese"] });
 
+// text OUTLINE via 8-way text-shadow (NOT WebkitTextStroke) — a stroke fills the tight gap between stacked
+// diacritics (Ẫ = circumflex+ngã) and swallows one mark; offset shadows sit BEHIND the fill so every VN mark survives.
+const outline = (c: string, w = 2): string =>
+  [[-w, -w], [w, -w], [-w, w], [w, w], [-w, 0], [w, 0], [0, -w], [0, w], [-w * 0.6, -w * 1.5], [w * 0.6, w * 1.5]]
+    .map(([x, y]) => `${x}px ${y}px 0 ${c}`).join(", ");
+
 // ── types ─────────────────────────────────────────────────────
 export type Theme = {
   bg: string;          // main scene background gradient
@@ -126,7 +132,7 @@ const KCap: React.FC<{ t: Theme; lines: Cap[]; pos: number; size?: number }> = (
           <div style={{ display: "inline-block", position: "relative", transform: `translateY(${interpolate(p, [0, 1], [fs * 0.9, 0], { extrapolateLeft: "clamp", extrapolateRight: "clamp" })}px)`, opacity: Math.min(1, p * 1.6) }}>
             <div style={clean
               ? { color: "#fff", fontFamily: HF, fontWeight: big ? 800 : 600, fontSize: fs, letterSpacing: -0.3, textShadow: "0 2px 16px rgba(0,0,0,0.5), 0 1px 4px rgba(0,0,0,0.62)" } as any
-              : { color: big ? t.hot : "#fff", fontFamily: HF, fontWeight: 900, fontSize: fs, letterSpacing: big ? 0.4 : 1.8, WebkitTextStroke: `1px ${t.ink}`, paintOrder: "stroke fill", textShadow: big ? `0 2px 0 ${t.ink}, 0 3px 8px ${t.ink}, 0 10px 26px rgba(6,20,14,0.55), 0 0 34px ${t.hot}66` : `0 2px 0 ${t.ink}, 0 3px 8px ${t.ink}, 0 9px 20px rgba(6,20,14,0.5)` } as any}>{ln.t}</div>
+              : { color: big ? t.hot : "#fff", fontFamily: HF, fontWeight: 900, fontSize: fs, letterSpacing: big ? 0.4 : 1.8, textShadow: `${outline(t.ink, 2)}, 0 3px 9px ${t.ink}${big ? `, 0 10px 26px rgba(6,20,14,0.55), 0 0 34px ${t.hot}66` : `, 0 9px 20px rgba(6,20,14,0.5)`}` } as any}>{ln.t}</div>
             {!clean && big && <div style={{ height: 7, marginTop: 8, borderRadius: 5, background: `linear-gradient(90deg, ${t.accent}, ${t.mint})`, boxShadow: `0 0 16px ${t.accent}`, transform: `scaleX(${Math.max(0, u)})`, transformOrigin: "center" }} />}
           </div>
         </div>;

@@ -22,6 +22,9 @@ from typing import Callable, Optional
 MIN_SECONDS = 30                      # video-min-duration rule
 MAX_CAPTION_WORDS = 12                # on-screen baked text stays readable
 JUDGE_PASS = 0.6                      # vision-judge score gate
+# glyphs some webfonts (Be Vietnam Pro via Chromium/Remotion) render with a DROPPED diacritic in ALL-CAPS —
+# flag so a human rewords BEFORE render (confirmed by eye: Ẫ U+1EAA → renders as Ã). Extend as more are found.
+_FRAGILE_GLYPHS = set("Ẫẫ")
 
 # empty superlatives (word-boundary matched so "số 1" does NOT hit "số 12")
 _SUPERLATIVE_RE = re.compile(r"\b(?:tốt nhất|số 1|số một|hoàn hảo|thần kỳ|duy nhất|vô địch|đỉnh nhất)\b", re.IGNORECASE)
@@ -116,6 +119,9 @@ def taste_floor(data: dict, fps: int = 30) -> dict:
     long_caps = [t for t in texts if len(t.split()) > 2]   # ignore short chips/brand labels
     if len(long_caps) != len(set(long_caps)):
         add("duplicate_caption", "soft", "caption trùng lặp giữa các shot")
+    bad_glyphs = sorted({ch for t in texts for ch in t if ch in _FRAGILE_GLYPHS})
+    if bad_glyphs:
+        add("fragile_glyph", "soft", f"glyph font render sai dấu — đổi từ: {' '.join(bad_glyphs)}")
 
     hard_fail = any(i["severity"] == "hard" for i in issues)
     return {"ok": not hard_fail, "hard_fail": hard_fail, "issues": issues, "seconds": round(secs, 1)}

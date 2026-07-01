@@ -164,3 +164,13 @@ def test_em_dash_abuse_flagged_soft():  # spec §2 — multiple em-dashes in one
 def test_single_em_dash_not_flagged():  # a lone em-dash is normal (Aloe v3 uses it)
     r = taste_floor(_with_beats([{**CLEAN["beats"][0], "headline": [{"t": "Eveline — thương hiệu tin dùng"}]}] + CLEAN["beats"][1:]))
     assert not any(i["code"] == "em_dash" for i in r["issues"])
+
+
+def test_fragile_glyph_flagged():  # font renders Ẫ (U+1EAA) with a dropped mark in caps — flag BEFORE render
+    r = taste_floor(_with_beats([{**CLEAN["beats"][0], "headline": [{"t": "TẨY TRANG XONG VẪN…"}]}] + CLEAN["beats"][1:]))
+    assert any(i["code"] == "fragile_glyph" for i in r["issues"])
+
+
+def test_no_fragile_glyph_on_clean_headline():
+    r = taste_floor(_with_beats([{**CLEAN["beats"][0], "headline": [{"t": "DA KHÓ CHỊU?"}]}] + CLEAN["beats"][1:]))
+    assert not any(i["code"] == "fragile_glyph" for i in r["issues"])
