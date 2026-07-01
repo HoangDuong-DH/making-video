@@ -1,0 +1,2 @@
+obra/superpowers pinned @ f268f7c953744036f0fa7e9d4b73535c04e57cb8 (main, 2026-06-30)
+Refreshed to replace an unversioned snapshot. 14 skills / 48 files in skills/.
