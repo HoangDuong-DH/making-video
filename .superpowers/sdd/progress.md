@@ -15,3 +15,10 @@ Phase 1.5 — compliance redesign (per user: NO hardcoded deny-list):
 - [x] wire check() LIVE into editor.finalize (floor+semantic judge) — reviewer must-fix #1
 - [x] reviewer+red-team subagent DONE; acted on findings (floor false-positive fixed, observability, live RUBRIC test PASSED)
 - [ ] finish-branch
+
+Phase 2 (adaptive-design) — approved, building P1->P4 continuously:
+- [x] P1a transitions.py SELECTOR (content-adaptive; kills OV=12 at decision layer) + tests (10) — 78 green total
+- [ ] P1b engine: NativeReel.tsx renders each transition TYPE (cut/dissolve/fade_black/wipe/slide/zoom) + wire plan_transitions into render data + render-verify on Aloe
+- [ ] P2 style-preset + design-RUBRIC + art-director composer (LLM authors design DATA)
+- [ ] P3 tension/pacing curve + music-sync
+- [ ] P4 layout system + seeded variation + design-lint in QA
