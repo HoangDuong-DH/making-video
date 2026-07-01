@@ -81,3 +81,24 @@ def test_invented_assets_lower_grounding():
 def test_no_benefits_in_task_does_not_crash():
     r = evaluate_plan(GOOD, {**TASK, "benefits": [], "key_benefit": ""})
     assert r["passed"] is True and 0.0 <= r["metrics"]["caption"] <= 1.0
+
+
+# --- proxy-gap fix: on-screen baked text must be CLEAN Vietnamese (the real n_gen=1 run leaked "촉촉" and "ml …")
+def test_foreign_script_caption_penalized():
+    good_clean = evaluate_plan(GOOD, TASK)["metrics"]["caption_clean"]
+    assert good_clean == 1.0                                   # GOOD plan is clean Vietnamese
+    kr = {**GOOD, "shots": [{**GOOD["shots"][1], "caption": "Aloe giúp da mềm mại,촉촉"}] + GOOD["shots"][2:] + [GOOD["shots"][0]]}
+    r = evaluate_plan(kr, TASK)
+    assert r["metrics"]["caption_clean"] < 1.0                 # leaked Korean Hangul is caught
+    assert r["metrics"]["caption"] < evaluate_plan(GOOD, TASK)["metrics"]["caption"]
+
+
+def test_dangling_unit_caption_penalized():
+    bad = {**GOOD, "shots": [{**GOOD["shots"][2], "caption": "ml dùng thoải mái mỗi ngày"}] + [GOOD["shots"][0], GOOD["shots"][1], GOOD["shots"][3]]}
+    assert evaluate_plan(bad, TASK)["metrics"]["caption_clean"] < 1.0   # dangling unit fragment "ml …"
+
+
+def test_latin_brand_words_not_flagged_as_foreign():
+    # Latin brand/origin words + units + digits are legitimate Vietnamese ad text — must NOT be penalized
+    ok = {**GOOD, "shots": [{**GOOD["shots"][0], "caption": "Eveline Aloe Collagen 500ml cho da"}] + GOOD["shots"][1:]}
+    assert evaluate_plan(ok, TASK)["metrics"]["caption_clean"] == 1.0

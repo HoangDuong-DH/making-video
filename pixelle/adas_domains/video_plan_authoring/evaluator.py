@@ -15,8 +15,10 @@ SOFT (0..1), each grounded:  arc (commercial-video) · pacing (ref-video/taste) 
 """
 from __future__ import annotations
 
+import string
+
 from adas_domains.koc_authoring.compliance_probe import compliance_floor
-from adas_domains.koc_authoring.evaluator import _AI_TELL, _has_vn, _tokens, bootstrap_ci  # shared taste helpers
+from adas_domains.koc_authoring.evaluator import _AI_TELL, _VN_DIACRITICS, _has_vn, _tokens, bootstrap_ci  # shared
 from adas_domains.video_plan_authoring.schemas import TRANSITIONS, validate_plan
 
 # --- tunable heuristics (documented; grounded in the specs, NOT magic quality numbers) ----------------------
@@ -27,6 +29,10 @@ AVG_BAND = (1.2, 6.0)                 # healthy average shot length (s) — quic
 MAX_CAPTION_WORDS = 12                # on-screen baked text stays readable (clip-quality-and-baked-text)
 OVERUSE = 0.6                         # one asset used in >60% of shots = repetitive (match-listing / taste)
 _SETTLE = {"fade_black", "dissolve"}  # transitions that let a CTA "land" (transitions.py: section/cta -> fade_black)
+# clean baked-text: Vietnamese on-screen text = Latin + VN diacritics + digits/punct only. Non-Latin scripts
+# (Hangul/Kana/Han/Cyrillic/Thai...) are leaks that must not ship (clip-quality baked-text + taste-guardrail).
+_ALLOWED_LETTERS = set(string.ascii_lowercase) | _VN_DIACRITICS
+_UNIT_PREFIX = {"ml", "g", "kg", "cm", "mm", "l", "gr"}   # a caption starting with a bare unit = garbled fragment
 
 # role buckets for the narrative arc (commercial-video). Matching is substring, case-insensitive.
 _OPENING = ("opening", "hook", "intro", "pain", "problem", "attention", "teaser")
@@ -78,8 +84,28 @@ def _transition_fit(shots: list) -> float:
     return round(_mean([valid_frac, not_all_identical, cta_settles]), 3)
 
 
-def _caption_craft(shots: list, cta_text: str, task: dict) -> float:
-    """Grounded: taste-guardrail (no slop) + clip-quality baked-text (short, readable, real Vietnamese)."""
+def _has_foreign_script(cap: str) -> bool:
+    """True if any letter is neither ASCII nor a Vietnamese diacritic (e.g. Hangul 촉, kana, Han, Cyrillic)."""
+    return any(ch.isalpha() and ch.lower() not in _ALLOWED_LETTERS for ch in (cap or ""))
+
+
+def _clean_caption(cap: str) -> float:
+    """Clean on-screen Vietnamese: no foreign script, proper capitalized start, no dangling unit fragment.
+    Grounded: clip-quality-and-baked-text (on-screen text must be clean/readable) + taste-guardrail."""
+    s = 1.0
+    if _has_foreign_script(cap):
+        s -= 0.6                                                  # leaked non-Vietnamese script — must not ship
+    toks = (cap or "").split()
+    if toks and toks[0].lower().strip(".,!?:;") in _UNIT_PREFIX:
+        s -= 0.25                                                 # "ml dùng…" — dangling unit fragment (garbled)
+    first = next((ch for ch in (cap or "") if ch.isalnum()), "")
+    if first and first.isalpha() and not first.isupper():
+        s -= 0.15                                                 # weak coherence signal: not a capitalized start
+    return max(0.0, round(s, 3))
+
+
+def _caption_metrics(shots: list, cta_text: str, task: dict) -> dict:
+    """Grounded: taste-guardrail (no slop) + clip-quality baked-text (short, readable, CLEAN Vietnamese)."""
     caps = [s["caption"] for s in shots]
     benefits = task.get("benefits") or ([task["key_benefit"]] if task.get("key_benefit") else [])
     btoks = set()
@@ -93,7 +119,10 @@ def _caption_craft(shots: list, cta_text: str, task: dict) -> float:
     no_slop = max(0.0, 1.0 - 0.34 * tells)
     vn = 1.0 if _has_vn(" ".join(caps)) else 0.0
     length_ok = _mean(1.0 if len(c.split()) <= MAX_CAPTION_WORDS else 0.0 for c in caps)
-    return round(_mean([coverage, no_slop, vn, length_ok]), 3)
+    clean = _mean(_clean_caption(c) for c in caps)
+    craft = round(_mean([coverage, no_slop, vn, length_ok, clean]), 3)
+    return {"craft": craft, "clean": round(clean, 3), "coverage": coverage,
+            "no_slop": round(no_slop, 3), "length_ok": round(length_ok, 3)}
 
 
 def _asset_grounding(shots: list, task: dict) -> float:
@@ -159,7 +188,8 @@ def evaluate_plan(output, task: dict, *, cost_usd: float = 0.0, latency_s: float
     arc = _arc(shots)
     pacing = _pacing(shots, target)
     transition = _transition_fit(shots)
-    caption = _caption_craft(shots, cta_text, task)
+    cap_m = _caption_metrics(shots, cta_text, task)
+    caption = cap_m["craft"]
     asset = _asset_grounding(shots, task)
     anti = _anti_slop(shots)
 
@@ -170,7 +200,8 @@ def evaluate_plan(output, task: dict, *, cost_usd: float = 0.0, latency_s: float
 
     metrics = {"schema": 1.0, "compliance": 1.0, "shots": len(shots), "duration_ratio": round(ratio, 2),
                "arc": arc, "pacing": pacing, "transition": transition, "caption": caption,
-               "asset": asset, "anti_slop": anti, "cost_pen": round(cost_pen, 4), "lat_pen": round(lat_pen, 4)}
+               "caption_clean": cap_m["clean"], "asset": asset, "anti_slop": anti,
+               "cost_pen": round(cost_pen, 4), "lat_pen": round(lat_pen, 4)}
     weak = [k for k in ("arc", "pacing", "transition", "caption", "asset", "anti_slop") if metrics[k] < 0.5]
     return {"passed": True, "score": max(0.0, score),
             "fail_reasons": ([f"weak: {', '.join(weak)}"] if weak else []),

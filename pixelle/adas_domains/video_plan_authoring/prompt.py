@@ -34,7 +34,8 @@ DESIGN QUALITY the fitness rewards (all grounded in the project specs — aim to
 - PACING (ref-video + taste): total ~ target (+/-20%); quick but readable shots; VARY shot durations (not all equal).
 - TRANSITIONS (transitions.py): use a VARIETY (not all cuts); let the CTA settle (fade_black/dissolve).
 - CAPTIONS (taste-guardrail + baked-text): short (<=12 words), natural Vietnamese w/ diacritics, COVER the stated
-  benefits, NO empty superlatives (tốt nhất/số 1/hoàn hảo/thần kỳ).
+  benefits, NO empty superlatives (tốt nhất/số 1/hoàn hảo/thần kỳ). CLEAN Vietnamese ONLY — no foreign scripts
+  (Korean/Japanese/Chinese/Cyrillic), capitalized start, no garbled/dangling fragments (e.g. a stray "ml …").
 - ASSETS (match-listing): reference the PROVIDED assets, don't invent, don't over-reuse one asset."""
 
 # ------------------------------------------------------------------ seed archive (baseline plan-authors)
@@ -148,7 +149,7 @@ def _fmt_record(r: dict) -> str:
             if fr not in reasons:
                 reasons.append(fr)
     # surface the average of each design proxy so the meta-agent knows WHICH lever to pull
-    keys = ("arc", "pacing", "transition", "caption", "asset", "anti_slop")
+    keys = ("arc", "pacing", "transition", "caption", "caption_clean", "asset", "anti_slop")
     agg, cnt = {k: 0.0 for k in keys}, 0
     for pt in (r.get("per_task", []) or []):
         m = pt.get("metrics", {})
