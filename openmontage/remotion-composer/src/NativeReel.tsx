@@ -161,7 +161,22 @@ const VICONS = [
   "M4.5 19.5 C4.5 11 11 4.5 19.5 4.5 C19.5 13 13 19.5 4.5 19.5 Z",                 // leaf = dịu nhẹ
 ];
 
-const Bottle: React.FC<{ src: string; h?: number; delay?: number; yoff?: number; xoff?: number; spark?: boolean; reflect?: boolean }> = ({ src, h = 1000, delay = 2, yoff = 0, xoff = 0, spark = false, reflect = true }) => {
+// composite-mist (commercial-video §9.4): a REAL white-on-black smoke clip blended `screen` (black→transparent),
+// radial-masked to a soft localized puff, low opacity ramp, light grade. Two offset+flipped layers = organic motion.
+const Mist: React.FC<{ src: string; h: number; delay?: number; startFrom?: number; flip?: boolean; yoff?: number; peak?: number }> =
+  ({ src, h, delay = 0, startFrom = 0, flip = false, yoff = 0, peak = 0.4 }) => {
+    const f = useCurrentFrame();
+    const op = interpolate(f, [delay, delay + 24], [0, peak], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
+    return <div style={{ position: "absolute", left: "50%", top: "50%", width: h * 1.15, height: h * 1.4,
+      transform: `translate(-50%,-50%) translateY(${yoff}px)${flip ? " scaleX(-1)" : ""}`, opacity: op,
+      mixBlendMode: "screen", filter: "contrast(1.22) brightness(0.97)", pointerEvents: "none",
+      WebkitMaskImage: "radial-gradient(ellipse 56% 52% at 50% 48%, #000 20%, transparent 74%)",
+      maskImage: "radial-gradient(ellipse 56% 52% at 50% 48%, #000 20%, transparent 74%)" } as any}>
+      <OffthreadVideo src={staticFile(src)} muted startFrom={startFrom} style={{ width: "100%", height: "100%", objectFit: "cover" }} />
+    </div>;
+  };
+
+const Bottle: React.FC<{ src: string; h?: number; delay?: number; yoff?: number; xoff?: number; spark?: boolean; reflect?: boolean; mist?: string }> = ({ src, h = 1000, delay = 2, yoff = 0, xoff = 0, spark = false, reflect = true, mist }) => {
   const f = useCurrentFrame(); const { fps } = useVideoConfig();
   const intro = spring({ frame: f - delay, fps, config: { damping: 13, stiffness: 140, mass: 0.7 } });
   const rot = interpolate(intro, [0, 1], [-9, -3]);
@@ -180,6 +195,8 @@ const Bottle: React.FC<{ src: string; h?: number; delay?: number; yoff?: number;
     <div style={{ position: "absolute", width: h * 0.94, height: h * 0.1, borderRadius: "50%", background: "radial-gradient(ellipse, rgba(180,250,220,0.24), rgba(140,230,195,0.09) 55%, transparent 78%)", filter: "blur(32px)", transform: `translateY(${baseY + 14}px) scaleX(${gs})`, opacity: 0.85 * intro }} />
     {/* cast contact shadow — dark core + soft falloff RIGHT at the base seam; anchors the bottle to the floor */}
     <div style={{ position: "absolute", width: h * 0.5 * gs, height: h * 0.06, borderRadius: "50%", background: "radial-gradient(ellipse, rgba(0,0,0,0.66) 28%, rgba(0,0,0,0.3) 58%, transparent 80%)", filter: "blur(13px)", transform: `translateY(${baseY}px)`, opacity: gOp * intro }} />
+    {mist && <><Mist src={mist} h={h} delay={delay + 6} startFrom={0} yoff={yoff - h * 0.12} peak={0.42} />
+              <Mist src={mist} h={h} delay={delay + 12} startFrom={70} flip yoff={yoff + h * 0.02} peak={0.3} /></>}
     <div style={{ position: "relative", height: h, transform: `translateY(${float + yoff}px) rotate(${rot}deg) scale(${sc})`, opacity: intro }}>
       <Img src={staticFile(src)} style={{ height: "100%", filter: "drop-shadow(0 24px 38px rgba(6,20,14,0.6)) saturate(1.07) contrast(1.05)" }} />
       {/* short surface reflection — fades fast just under the base; the strongest "sitting on glossy surface" cue */}
@@ -197,7 +214,7 @@ const BeatView: React.FC<{ t: Theme; bottle: string; beat: Beat }> = ({ t, bottl
     case "footageCaption":
       return <AbsoluteFill>
         <Clip t={t} src={beat.src} dur={beat.dur} punch={beat.punch} dark={beat.dark} blur={beat.blur} zoomFrom={beat.punch ? 1.12 : 1.08} zoomTo={beat.punch ? 1.2 : 1.16} />
-        {beat.bottle && <Bottle src={bottle} h={beat.bottleH ?? 1000} delay={4} yoff={beat.bottleYoff ?? 20} />}
+        {beat.bottle && <Bottle src={bottle} h={beat.bottleH ?? 1000} delay={4} yoff={beat.bottleYoff ?? 20} mist={(t as any).mist} />}
         <KCap t={t} pos={beat.pos ?? 150} size={beat.size ?? 80} lines={beat.headline} />
         {beat.stickerText && <Sticker t={t} top={beat.stickerTop ?? 1480} rot={-2} delay={18} size={40}>{beat.stickerText}</Sticker>}
         {beat.badges && <AbsoluteFill style={{ justifyContent: "flex-end", alignItems: "center", paddingBottom: 250 }}>
@@ -388,7 +405,7 @@ const BeatView: React.FC<{ t: Theme; bottle: string; beat: Beat }> = ({ t, bottl
     case "cta": {
       const btn = 1 + Math.sin(f / 9) * 0.03;
       const inner = <>
-        <Bottle src={bottle} h={beat.bottleH ?? 600} delay={2} yoff={beat.bottleYoff ?? -300} />
+        <Bottle src={bottle} h={beat.bottleH ?? 600} delay={2} yoff={beat.bottleYoff ?? -300} mist={(t as any).mist} />
         <Sticker t={t} top={128} rot={-3} bg={`linear-gradient(135deg,${t.mint},${t.accent})`} col="#fff" delay={2} size={44}>{beat.topSticker}</Sticker>
         <AbsoluteFill style={{ justifyContent: "flex-end", alignItems: "center", paddingBottom: 210 }}>
           <div style={{ marginBottom: 14, fontFamily: MF, fontWeight: 900, fontSize: 32, color: "#fff", background: t.orange, padding: "8px 24px", borderRadius: 999, transform: "rotate(-2deg)", opacity: Math.min(1, spring({ frame: f - 44, fps, config: { damping: 14 } }) * 1.3) }}>{beat.urgency}</div>
