@@ -103,10 +103,19 @@ def finalize(data: dict, *, out_path: str, public_dir: Optional[str] = None, ser
             log.append({"stage": "vision_patch", "score": vision.get("score"),
                         "applied": [], "note": "no edits applied", "rejected": vision.get("rejected")})
 
-    accepted = (rep.get("hard_count", 0) == 0) and bool(audio.get("audio_ok")) and bool(comp.get("ok"))
+    # 5) TASTE floor (video-taste anti-slop) on the FINAL data — deterministic; HARD issues (foreign script / <30s)
+    #    block acceptance. Semantic/vision taste is the optional pass above (editor_critic). No tokens here.
+    from pixelle_video.services.taste_critic import review_taste
+    taste = review_taste(data)
+    if taste["issues"]:
+        log.append({"stage": "taste", "ok": taste["ok"], "score": taste["score"],
+                    "issues": [f"{i['severity']}:{i['code']}" for i in taste["issues"]]})
+
+    accepted = (rep.get("hard_count", 0) == 0) and bool(audio.get("audio_ok")) \
+        and bool(comp.get("ok")) and bool(taste["ok"])
     return {
         "video_segment_path": out, "data": data, "duration": res.get("duration"),
         "accepted": accepted, "render_rules": rep, "audio": audio, "filmstrip": strip,
-        "compliance": comp, "vision": vision, "reasoning_log": log,
+        "compliance": comp, "taste": taste, "vision": vision, "reasoning_log": log,
         "residual_warnings": rep.get("warnings", []),
     }
