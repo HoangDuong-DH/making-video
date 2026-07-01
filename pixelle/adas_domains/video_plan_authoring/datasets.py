@@ -5,15 +5,15 @@ TOY_BRIEFS = [
     {"product": "Nước tẩy trang Eveline Aloe + Collagen 500ml",
      "benefits": ["làm sạch dịu nhẹ", "cấp ẩm"], "tone": "thân thiện, đáng tin",
      "assets": ["aloe_bottle", "aloe_leaf", "aloe_texture", "aloe_model"],
-     "target_seconds": 20.0, "cta_goal": "thêm giỏ"},
+     "target_seconds": 34.0, "cta_goal": "thêm giỏ"},
     {"product": "Serum Vitamin C Beauty Visage",
      "benefits": ["làm sáng da", "mờ thâm"], "tone": "trẻ trung",
      "assets": ["serum_drop", "serum_bottle", "serum_skin"],
-     "target_seconds": 18.0, "cta_goal": "đặt mua"},
+     "target_seconds": 32.0, "cta_goal": "đặt mua"},
     {"product": "Kem chống nắng Aloe SPF50",
      "benefits": ["bảo vệ da", "thoáng nhẹ không bết"], "tone": "năng động",
      "assets": ["spf_tube", "spf_swatch", "spf_beach"],
-     "target_seconds": 22.0, "cta_goal": "mua ngay"},
+     "target_seconds": 36.0, "cta_goal": "mua ngay"},
 ]
 
 # plans that MUST be caught by the evaluator (mirrors test_vp_evaluator; kept here for dataset-level regression)
