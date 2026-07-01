@@ -13,8 +13,11 @@ import {
   useCurrentFrame, useVideoConfig, interpolate, spring, Easing, CalculateMetadataFunction,
 } from "remotion";
 import { loadFont } from "@remotion/google-fonts/Montserrat";
+import { loadFont as loadHeadlineFont } from "@remotion/google-fonts/BeVietnamPro";
 
 const { fontFamily: MF } = loadFont("normal", { weights: ["600", "700", "800", "900"], subsets: ["latin", "vietnamese"] });
+// headline font — Be Vietnam Pro has COMPLETE Vietnamese uppercase coverage (Montserrat drops Ẫ/Ề/Ằ in ALL-CAPS)
+const { fontFamily: HF } = loadHeadlineFont("normal", { weights: ["700", "800"], subsets: ["latin", "vietnamese"] });
 
 // ── types ─────────────────────────────────────────────────────
 export type Theme = {
@@ -70,6 +73,29 @@ const SceneFade: React.FC<{ inFrames: number; outFrames?: number; dur?: number; 
   return <AbsoluteFill style={{ opacity: opIn * opOut }}>{children}</AbsoluteFill>;
 };
 
+// per-junction transition (adaptive-design P1b): the INCOMING beat's `transitionIn` drives its entrance; keeps the
+// same OV-overlap + audio timing as SceneFade, so beats WITHOUT transitionIn behave exactly like the old crossfade.
+const SceneTransition: React.FC<{ type: string; inFrames: number; outFrames?: number; dur?: number; children: React.ReactNode }> =
+  ({ type, inFrames, outFrames = 0, dur = 0, children }) => {
+    const f = useCurrentFrame();
+    const pIn = inFrames > 0 ? interpolate(f, [0, inFrames], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp", easing: Easing.out(Easing.cubic) }) : 1;
+    const pOut = (outFrames > 0 && dur > 0) ? interpolate(f, [dur, dur + outFrames], [1, 0], { extrapolateLeft: "clamp", extrapolateRight: "clamp" }) : 1;
+    let opacity = pOut; let transform: string | undefined; let clipPath: string | undefined; let filter: string | undefined; let black = 0;
+    switch (type) {
+      case "cut": break;                                                              // instant appear (covers prev)
+      case "slide": transform = `translateX(${(1 - pIn) * 100}%)`; break;
+      case "whip": transform = `translateX(${(1 - pIn) * 120}%)`; filter = pIn < 1 ? `blur(${(1 - pIn) * 7}px)` : undefined; break;
+      case "wipe": clipPath = `inset(0 0 0 ${(1 - pIn) * 100}%)`; break;
+      case "zoom": transform = `scale(${interpolate(pIn, [0, 1], [1.18, 1])})`; opacity = pIn * pOut; break;
+      case "fade_black": opacity = pIn * pOut; black = 1 - pIn; break;                // emerge from black (settle)
+      default: opacity = pIn * pOut; break;                                           // dissolve (crossfade)
+    }
+    return <AbsoluteFill style={{ opacity, transform, clipPath, filter } as any}>
+      {children}
+      {black > 0 && <AbsoluteFill style={{ background: "#000", opacity: black, pointerEvents: "none" }} />}
+    </AbsoluteFill>;
+  };
+
 const Clip: React.FC<{ t: Theme; src: string; dur: number; zoomFrom?: number; zoomTo?: number; blur?: number; dark?: number; punch?: boolean }> =
   ({ t, src, dur, zoomFrom = 1.06, zoomTo = 1.14, blur = 0, dark = 0, punch }) => {
     const f = useCurrentFrame();
@@ -89,7 +115,7 @@ const KCap: React.FC<{ t: Theme; lines: Cap[]; pos: number; size?: number }> = (
   // REAL hierarchy: hot line bigger + colored glow + an animated underline; supporting lines smaller & wider-tracked
   // (eyebrow feel). Thin 2px stroke + soft shadow for legibility — no more "all-big-slab + thick outline".
   return <AbsoluteFill style={{ justifyContent: "flex-start", alignItems: "center", paddingTop: pos, pointerEvents: "none" }}>
-    <div style={{ textAlign: "center", fontFamily: MF, lineHeight: 1.04, padding: "0 44px" }}>
+    <div style={{ textAlign: "center", fontFamily: HF, lineHeight: 1.04, padding: "0 44px" }}>
       {lines.map((ln, i) => {
         const p = spring({ frame: f - i * 5, fps, config: { damping: 17, stiffness: 210, mass: 0.7 } });
         const u = spring({ frame: f - (i * 5 + 9), fps, config: { damping: 18, stiffness: 180 } });
@@ -97,7 +123,7 @@ const KCap: React.FC<{ t: Theme; lines: Cap[]; pos: number; size?: number }> = (
         const fs = Math.round(size * (big ? 1.16 : 0.9));
         return <div key={i} style={{ overflow: "hidden", paddingBottom: 5 }}>
           <div style={{ display: "inline-block", position: "relative", transform: `translateY(${interpolate(p, [0, 1], [fs * 0.9, 0], { extrapolateLeft: "clamp", extrapolateRight: "clamp" })}px)`, opacity: Math.min(1, p * 1.6) }}>
-            <div style={{ color: big ? t.hot : "#fff", fontFamily: MF, fontWeight: 900, fontSize: fs, letterSpacing: big ? 0.4 : 1.8, WebkitTextStroke: `2px ${t.ink}`, paintOrder: "stroke fill", textShadow: big ? `0 3px 0 ${t.ink}, 0 10px 26px rgba(6,20,14,0.55), 0 0 34px ${t.hot}66` : `0 3px 0 ${t.ink}, 0 9px 20px rgba(6,20,14,0.5)` } as any}>{ln.t}</div>
+            <div style={{ color: big ? t.hot : "#fff", fontFamily: HF, fontWeight: 900, fontSize: fs, letterSpacing: big ? 0.4 : 1.8, WebkitTextStroke: `1px ${t.ink}`, paintOrder: "stroke fill", textShadow: big ? `0 2px 0 ${t.ink}, 0 3px 8px ${t.ink}, 0 10px 26px rgba(6,20,14,0.55), 0 0 34px ${t.hot}66` : `0 2px 0 ${t.ink}, 0 3px 8px ${t.ink}, 0 9px 20px rgba(6,20,14,0.5)` } as any}>{ln.t}</div>
             {big && <div style={{ height: 7, marginTop: 8, borderRadius: 5, background: `linear-gradient(90deg, ${t.accent}, ${t.mint})`, boxShadow: `0 0 16px ${t.accent}`, transform: `scaleX(${Math.max(0, u)})`, transformOrigin: "center" }} />}
           </div>
         </div>;
@@ -464,8 +490,15 @@ export const NativeReel: React.FC<NativeReelProps & { brand?: string }> = ({ the
 
       {beats.map((b, i) => {
         const isLast = i === beats.length - 1;
+        // transitionIn drives this beat's ENTRANCE; the outgoing beat only fades out when the NEXT entrance is a
+        // crossfade/settle (dissolve/fade_black) — for cut/slide/wipe/zoom the incoming covers it (no double-fade).
+        const myTrans = i === 0 ? "cut" : ((b as any).transitionIn as string || "dissolve");
+        const nextTrans = isLast ? "" : ((beats[i + 1] as any).transitionIn as string || "dissolve");
+        const fadeOutForNext = nextTrans === "dissolve" || nextTrans === "fade_black";
         return <Sequence key={i} from={from[i]} durationInFrames={b.dur + (isLast ? 0 : OV)}>
-          <SceneFade inFrames={i === 0 ? 0 : OV} outFrames={isLast ? 0 : OV} dur={b.dur}><BeatView t={theme} bottle={bottle} beat={b} /></SceneFade>
+          <SceneTransition type={myTrans} inFrames={i === 0 ? 0 : OV} outFrames={(isLast || !fadeOutForNext) ? 0 : OV} dur={b.dur}>
+            <BeatView t={theme} bottle={bottle} beat={b} />
+          </SceneTransition>
         </Sequence>;
       })}
 
