@@ -483,10 +483,10 @@ const MacroSub: React.FC<{ t: Theme; src: string; name: string; sub: string; dur
   </AbsoluteFill>;
 };
 
-const LogoBar: React.FC<{ t: Theme; brand: string }> = ({ t, brand }) => (
+const LogoBar: React.FC<{ t: Theme; brand: string; logo?: string }> = ({ t, brand, logo = "eveline_logo.png" }) => (
   <div style={{ position: "absolute", top: 30, left: 0, width: "100%", display: "flex", justifyContent: "center", zIndex: 30 }}>
     <div style={{ background: "rgba(255,255,255,0.94)", borderRadius: 999, padding: "8px 24px", display: "flex", alignItems: "center", gap: 11, fontFamily: MF }}>
-      <Img src={staticFile("eveline_logo.png")} style={{ height: 24, objectFit: "contain" }} />
+      <Img src={staticFile(logo)} style={{ height: 24, objectFit: "contain" }} />
       <span style={{ fontSize: 14, color: t.mint }}>✕</span>
       <span style={{ fontWeight: 800, fontSize: 19, color: t.orange }}>Shopee</span>
       <span style={{ fontWeight: 600, fontSize: 19, color: t.orange, marginLeft: 4 }}>Mall</span>
@@ -500,7 +500,7 @@ export const calculateNativeMetadata: CalculateMetadataFunction<NativeReelProps 
   return { durationInFrames: Math.max(60, total) };
 };
 
-export const NativeReel: React.FC<NativeReelProps & { brand?: string }> = ({ theme, bottle, bgm, beats, brand = "BRAND" }) => {
+export const NativeReel: React.FC<NativeReelProps & { brand?: string; logo?: string }> = ({ theme, bottle, bgm, beats, brand = "BRAND", logo = "eveline_logo.png" }) => {
   const from: number[] = []; let acc = 0;
   for (const b of beats) { from.push(acc); acc += b.dur; }
   const total = acc;
@@ -528,7 +528,7 @@ export const NativeReel: React.FC<NativeReelProps & { brand?: string }> = ({ the
         </Sequence>;
       })}
 
-      <LogoBar t={theme} brand={brand} />
+      <LogoBar t={theme} brand={brand} logo={logo} />
     </AbsoluteFill>
   );
 };

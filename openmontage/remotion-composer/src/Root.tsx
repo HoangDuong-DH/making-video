@@ -35,6 +35,7 @@ import { SerumReel, SERUM_TOTAL } from "./SerumReel";
 import { AloeReel, ALOE_TOTAL } from "./AloeReel";
 import { NativeReel, calculateNativeMetadata } from "./NativeReel";
 import { aloeData } from "./data/aloeData";
+import { velvetData } from "./data/velvetData";
 import { VelvetFilm } from "./VelvetFilm";
 import { ShopeeHook, ShopeeUsage, ShopeeTrust } from "./ShopeeImg";
 import { ShopeeBadgeDemo } from "./ShopeeBadgeDemo";
@@ -257,6 +258,16 @@ export const Root: React.FC = () => {
         width={1080}
         height={1920}
         defaultProps={aloeData}
+        calculateMetadata={calculateNativeMetadata}
+      />
+      <Composition
+        id="NativeReelVelvet"
+        component={NativeReel}
+        durationInFrames={1550}
+        fps={30}
+        width={1080}
+        height={1920}
+        defaultProps={velvetData}
         calculateMetadata={calculateNativeMetadata}
       />
       <Composition
