@@ -244,13 +244,13 @@ const BeatView: React.FC<{ t: Theme; bottle: string; beat: Beat }> = ({ t, bottl
       </AbsoluteFill>;
 
     case "productChips": {
-      const subAt = beat.subAt ?? 200;
+      const subAt = beat.subAt ?? 90;    // default was 200 → chips/subline never appeared on beats shorter than that
       return <Bg t={t}>
         <Bottle src={bottle} h={beat.bottleH ?? 920} delay={2} yoff={beat.bottleYoff ?? 30} spark />
         <Sticker t={t} top={170} rot={-3} bg={t.gold} col={t.cardInk} delay={4} size={58}>{beat.stickerText}</Sticker>
         <AbsoluteFill style={{ justifyContent: "flex-end", alignItems: "center", paddingBottom: 232 }}>
           <div style={{ display: "flex", gap: 14 }}>{beat.chips.map((c, i) => {
-            const p = spring({ frame: f - ((beat.chipDelay ?? 200) + i * 12), fps, config: { damping: 16, stiffness: 150 } });
+            const p = spring({ frame: f - ((beat.chipDelay ?? 22) + i * 12), fps, config: { damping: 16, stiffness: 150 } });
             return <div key={i} style={{ opacity: Math.min(1, p * 1.4), transform: `translateY(${interpolate(p, [0, 1], [22, 0])}px) scale(${interpolate(p, [0, 1], [0.86, 1])})`, background: "rgba(255,255,255,0.10)", border: "1.5px solid rgba(255,255,255,0.30)", backdropFilter: "blur(10px)", WebkitBackdropFilter: "blur(10px)", color: "#fff", fontFamily: MF, fontWeight: 800, fontSize: 34, padding: "13px 22px", borderRadius: 18, boxShadow: "0 10px 26px rgba(0,0,0,0.30)" } as any}><span style={{ color: t.mint }}>✓ </span>{c}</div>;
           })}</div>
           {beat.subLine && <div style={{ marginTop: 20, fontFamily: MF, fontWeight: 900, fontSize: 34, color: "#fff", background: "rgba(255,255,255,0.18)", border: "2px solid rgba(255,255,255,0.4)", padding: "10px 26px", borderRadius: 999, opacity: interpolate(f, [subAt, subAt + 20], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp" }) }}>{beat.subLine}</div>}
@@ -327,6 +327,7 @@ const BeatView: React.FC<{ t: Theme; bottle: string; beat: Beat }> = ({ t, bottl
       const flagP = spring({ frame: f - 16, fps, config: { damping: 13, stiffness: 150 } });
       const wave = Math.sin(f / 14) * 3;
       const emblem = spring({ frame: f - 22, fps, config: { damping: 14, stiffness: 150 } });
+      const origin = (beat as any).origin ?? "eu";          // "eu" (EU+Poland) | "ru" (Russia) | "none" — data-driven, not hardcoded
       const euStars = Array.from({ length: 12 }, (_, k) => { const ang = (k / 12) * 2 * Math.PI - Math.PI / 2; return [50 + 33 * Math.cos(ang), 50 + 33 * Math.sin(ang)]; });
       const Flag: React.FC<{ rot: number; children: React.ReactNode }> = ({ rot, children }) =>
         <div style={{ width: 132, height: 88, borderRadius: 9, overflow: "hidden", boxShadow: "0 10px 24px rgba(0,0,0,0.45)", border: "2px solid rgba(255,255,255,0.5)", transform: `rotate(${rot}deg)` }}>{children}</div>;
@@ -347,17 +348,21 @@ const BeatView: React.FC<{ t: Theme; bottle: string; beat: Beat }> = ({ t, bottl
               <span style={{ fontFamily: MF, fontWeight: 900, fontSize: 50, color: "#fff", letterSpacing: 1, whiteSpace: "nowrap" }}>CHÍNH HÃNG</span>
             </div>
             {/* origin pill hangs BELOW the circle (absolute) so the circle stays dead-center in the frame */}
-            <div style={{ position: "absolute", top: "100%", left: "50%", transform: "translateX(-50%)", marginTop: 26, whiteSpace: "nowrap", fontFamily: MF, fontWeight: 800, fontSize: 32, color: "#0e2750", background: "linear-gradient(135deg,#fff,#cfe2ff)", padding: "11px 36px", borderRadius: 999, boxShadow: "0 10px 26px rgba(0,0,0,0.42)" }}>NHẬP KHẨU CHÂU ÂU</div>
+            <div style={{ position: "absolute", top: "100%", left: "50%", transform: "translateX(-50%)", marginTop: 26, whiteSpace: "nowrap", fontFamily: MF, fontWeight: 800, fontSize: 32, color: "#0e2750", background: "linear-gradient(135deg,#fff,#cfe2ff)", padding: "11px 36px", borderRadius: 999, boxShadow: "0 10px 26px rgba(0,0,0,0.42)" }}>{(beat as any).originText ?? "NHẬP KHẨU CHÂU ÂU"}</div>
           </div>
         </AbsoluteFill>
         <Sticker t={t} top={120} rot={-3} bg="#fff" col="#16386E" delay={2} size={42}>{beat.stickerText}</Sticker>
-        {/* EU + Poland flags (waving) — concrete proof of origin, eye-catching */}
-        <div style={{ position: "absolute", top: 232, left: 0, width: "100%", display: "flex", justifyContent: "center", gap: 28, opacity: Math.min(1, flagP * 1.4), transform: `translateY(${interpolate(flagP, [0, 1], [22, 0])}px)` }}>
-          <Flag rot={wave}><div style={{ position: "relative", width: "100%", height: "100%", background: "#0A3DA8" }}>
-            {euStars.map(([x, y], k) => <span key={k} style={{ position: "absolute", left: `${x}%`, top: `${y}%`, transform: "translate(-50%,-50%)", color: "#FFD617", fontSize: 13, lineHeight: 1 }}>★</span>)}
-          </div></Flag>
-          <Flag rot={-wave}><div style={{ width: "100%", height: "100%" }}><div style={{ height: "50%", background: "#fff" }} /><div style={{ height: "50%", background: "#DC143C" }} /></div></Flag>
-        </div>
+        {/* origin flags (waving) — data-driven: EU+Poland | Russia | none (no hardcoded origin) */}
+        {origin !== "none" && <div style={{ position: "absolute", top: 232, left: 0, width: "100%", display: "flex", justifyContent: "center", gap: 28, opacity: Math.min(1, flagP * 1.4), transform: `translateY(${interpolate(flagP, [0, 1], [22, 0])}px)` }}>
+          {origin === "ru"
+            ? <Flag rot={wave}><div style={{ display: "flex", flexDirection: "column", width: "100%", height: "100%" }}><div style={{ flex: 1, background: "#fff" }} /><div style={{ flex: 1, background: "#0039A6" }} /><div style={{ flex: 1, background: "#D52B1E" }} /></div></Flag>
+            : <>
+              <Flag rot={wave}><div style={{ position: "relative", width: "100%", height: "100%", background: "#0A3DA8" }}>
+                {euStars.map(([x, y], k) => <span key={k} style={{ position: "absolute", left: `${x}%`, top: `${y}%`, transform: "translate(-50%,-50%)", color: "#FFD617", fontSize: 13, lineHeight: 1 }}>★</span>)}
+              </div></Flag>
+              <Flag rot={-wave}><div style={{ width: "100%", height: "100%" }}><div style={{ height: "50%", background: "#fff" }} /><div style={{ height: "50%", background: "#DC143C" }} /></div></Flag>
+            </>}
+        </div>}
         <AbsoluteFill style={{ justifyContent: "flex-end", alignItems: "center", paddingBottom: 210 }}>
           {/* trust seals — circular certification badges, blue/white on navy (verified look) */}
           <div style={{ display: "flex", gap: 22, marginBottom: 24 }}>{seals.map((s, i) => {

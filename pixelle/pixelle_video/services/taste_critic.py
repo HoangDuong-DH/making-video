@@ -24,7 +24,7 @@ MAX_CAPTION_WORDS = 12                # on-screen baked text stays readable
 JUDGE_PASS = 0.6                      # vision-judge score gate
 # glyphs some webfonts (Be Vietnam Pro via Chromium/Remotion) render with a DROPPED diacritic in ALL-CAPS —
 # flag so a human rewords BEFORE render (confirmed by eye: Ẫ U+1EAA → renders as Ã). Extend as more are found.
-_FRAGILE_GLYPHS = set("Ẫẫ")
+_FRAGILE_GLYPHS = set("ẪẫỈỉ")   # Ẫ→Ã, Ỉ→Í in caps via Be Vietnam Pro/Chromium; extend as more are found
 
 # empty superlatives (word-boundary matched so "số 1" does NOT hit "số 12")
 _SUPERLATIVE_RE = re.compile(r"\b(?:tốt nhất|số 1|số một|hoàn hảo|thần kỳ|duy nhất|vô địch|đỉnh nhất)\b", re.IGNORECASE)

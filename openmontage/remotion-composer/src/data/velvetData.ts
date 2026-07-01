@@ -43,8 +43,8 @@ export const velvetData: NativeReelProps & { brand: string } = {
       ],
     },
     {
-      type: "steps", dur: 236, transitionIn: "dissolve",
-      headline: [{ t: "CHỈ 4 BƯỚC ·", hot: true }, { t: "SẠCH MƯỢT" }],
+      type: "steps", dur: 236, transitionIn: "dissolve", bottleH: 420, bottleYoff: -300,
+      headline: [{ t: "4 BƯỚC ·", hot: true }, { t: "SẠCH MƯỢT" }],
       steps: [
         { n: "1", t: "THOA KEM ĐỀU", c: MAGENTA },
         { n: "2", t: "ĐỢI 10 PHÚT", c: "#9168C0" },
@@ -55,14 +55,15 @@ export const velvetData: NativeReelProps & { brand: string } = {
       vos: [{ src: "vo_vv5_p.mp3", offset: 6 }],
     },
     {
-      type: "productChips", dur: 190, transitionIn: "wipe", stickerText: "DÙNG ĐƯỢC CHO",
+      type: "productChips", dur: 214, transitionIn: "wipe", stickerText: "DÙNG ĐƯỢC CHO",
       chips: ["NÁCH", "TAY", "CHÂN", "BIKINI"], subLine: "Cả vùng da nhạy cảm nhất",
-      bottleH: 560, bottleYoff: -470, vos: [{ src: "vo_vv6_p.mp3", offset: 6 }],
+      chipDelay: 22, subAt: 100, bottleH: 540, bottleYoff: -420, vos: [{ src: "vo_vv6_p.mp3", offset: 6 }],
     },
     {
       type: "trust", dur: 190, transitionIn: "fade_black", stickerText: "CHÍNH HÃNG · XUẤT XỨ NGA",
+      origin: "ru", originText: "NHẬP KHẨU CHÍNH NGẠCH",
       cardTitle: "SHOP CERES VIỆT NAM", cardSub: "ĐÃ BÁN 500+ · 77.8K ĐÁNH GIÁ · ĐỔI TRẢ 15 NGÀY",
-      bottleH: 640, bottleYoff: -280, vos: [{ src: "vo_vv7_p.mp3", offset: 6 }],
+      vos: [{ src: "vo_vv7_p.mp3", offset: 6 }],
     },
     {
       type: "cta", dur: 200, transitionIn: "fade_black", topSticker: "VELVET SENSITIVE · 100ML",
