@@ -1,0 +1,24 @@
+# regenerables (rebuilt by setup.ps1)
+.venv/
+node_modules/
+**/__pycache__/
+*.pyc
+*.pyo
+
+# heavy media / renders — assets live on disk, not version-controlled in this repo
+**/out/
+*.mp4
+*.mov
+*.wav
+*.mp3
+*.png
+*.jpg
+*.jpeg
+*.webp
+*.onnx
+
+# vendored heavy library (reference only)
+external_repos/moviepy/
+
+# verify smoke artifact
+_verify_smoke.png
