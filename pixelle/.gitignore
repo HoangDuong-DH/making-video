@@ -54,9 +54,11 @@ test_outputs/
 *.mp3
 *.wav
 *.bak
-test_*.py
 
 !bgm/default.mp3
+
+# ADAS offline-search run artifacts (volatile outputs, not evidence-worthy)
+adas_runs/
 
 # Temp files
 temp/
