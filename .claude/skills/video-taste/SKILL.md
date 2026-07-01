@@ -14,6 +14,19 @@ Suy ra từ **chính listing** (đừng nhảy vào tông mặc định):
 - Audience: feed Shopee VN xem **tắt tiếng** → subtitle mọi cảnh. Ràng buộc luật QC mỹ phẩm VN.
 - Xuất **một dòng "Video Read"**: *"Đọc như: [sản phẩm] cho [audience], tông [palette/mood theo listing], nghiêng [arc/energy]."* Mơ hồ → hỏi ĐÚNG 1 câu, không đoán bừa.
 
+## 0.5 CHUẨN GU — ground-truth từ `openmontage/remotion-composer/out/ref` (QUAN TRỌNG NHẤT)
+Học từ ref thật user cung cấp. Có **3 mode gu cao**, chung một tinh thần: **craft + tiết chế + thật + chữ tối giản + palette đồng nhất**.
+1. **AI-cinematic cao cấp** (montage Best Giori): mỗi shot là 1 khung *bespoke* — product macro có **nước/phản chiếu/bokeh/khúc xạ thật**, B-roll nguyên liệu đẹp (gel, hạt, texture), chân dung **cảm xúc thật** (lo lắng → rạng rỡ). Palette sage/cream xuyên suốt = MỘT bộ phim.
+2. **UGC thật** (ref3 chống nắng): tay cầm sản phẩm, **ánh sáng tự nhiên**, bokeh cây — **bao bì tự nói, gần như KHÔNG overlay chữ**.
+3. **Editorial sạch** (ref7 Lemonade): model đẹp mộc, wordmark nhỏ, headline **Title Case thanh mảnh**, tương phản cao, **nhiều khoảng thở** — KHÔNG HOA-đè, KHÔNG stroke dày, KHÔNG gold-chrome.
+
+**⛔ ANTI-PATTERN "template KOC AI-slop" (chính là lỗi khiến Aloe v3 chỉ 4/10 — TUYỆT ĐỐI TRÁNH):**
+- **Chai/sản phẩm dạng PNG cutout dán nổi** trên footage stock mờ → thay bằng footage **cinematic/thật** (sản phẩm trong bối cảnh, macro, tay cầm).
+- **HOA to + stroke đen dày + slab "hot" gold + underline TRÊN MỌI shot** → đây là dấu hiệu AI-slop rõ nhất. Ưu tiên **Title Case / chữ thanh, ít shot có headline, để hình tự nói**.
+- Footage stock generic, thiếu chiều sâu → cần reflection/bokeh/ánh sáng thật, hoặc AI-gen bespoke.
+- Nhồi chữ mọi cảnh, thiếu khoảng thở → **tiết chế**: nhiều shot KHÔNG cần chữ.
+> Nguyên tắc vàng: **"để hình ảnh nói, chữ chỉ điểm xuyết"** — ngược với template hiện tại (chữ hét, hình làm nền).
+
 ## 1. BA DIAL (đặt sau Video Read; mọi quyết định layout/motion/density bị gate bởi đây)
 - **`SHOT_VARIANCE: 6`** (1 đối xứng đều → 10 phá cách): đa dạng shot-type/khung, **KHÔNG mọi shot căn giữa giống nhau**.
 - **`MOTION_ENERGY: 6`** (1 tĩnh → 10 điện ảnh): nhanh nhưng **có ĐỘNG CƠ**; transition đa dạng (cut/dissolve/slide/wipe/zoom/fade_black), **CTA lắng** (fade_black).
