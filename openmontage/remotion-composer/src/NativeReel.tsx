@@ -112,19 +112,22 @@ const Clip: React.FC<{ t: Theme; src: string; dur: number; zoomFrom?: number; zo
 
 const KCap: React.FC<{ t: Theme; lines: Cap[]; pos: number; size?: number }> = ({ t, lines, pos, size = 84 }) => {
   const f = useCurrentFrame(); const { fps } = useVideoConfig();
-  // REAL hierarchy: hot line bigger + colored glow + an animated underline; supporting lines smaller & wider-tracked
-  // (eyebrow feel). Thin 2px stroke + soft shadow for legibility — no more "all-big-slab + thick outline".
+  // `theme.captionClean` → editorial/ref7 style: white, thin, soft shadow, NO stroke/gold-slab/underline
+  // (opposite of the AI-slop template). Default (unset) keeps the legacy heavy hierarchy for existing videos.
+  const clean = !!(t as any).captionClean;
   return <AbsoluteFill style={{ justifyContent: "flex-start", alignItems: "center", paddingTop: pos, pointerEvents: "none" }}>
-    <div style={{ textAlign: "center", fontFamily: HF, lineHeight: 1.04, padding: "0 44px" }}>
+    <div style={{ textAlign: "center", fontFamily: HF, lineHeight: clean ? 1.16 : 1.04, padding: "0 44px" }}>
       {lines.map((ln, i) => {
         const p = spring({ frame: f - i * 5, fps, config: { damping: 17, stiffness: 210, mass: 0.7 } });
         const u = spring({ frame: f - (i * 5 + 9), fps, config: { damping: 18, stiffness: 180 } });
         const big = !!ln.hot;
-        const fs = Math.round(size * (big ? 1.16 : 0.9));
-        return <div key={i} style={{ overflow: "hidden", paddingBottom: 5 }}>
+        const fs = Math.round(size * (big ? (clean ? 1.02 : 1.16) : (clean ? 0.82 : 0.9)));
+        return <div key={i} style={{ overflow: "hidden", paddingBottom: clean ? 2 : 5 }}>
           <div style={{ display: "inline-block", position: "relative", transform: `translateY(${interpolate(p, [0, 1], [fs * 0.9, 0], { extrapolateLeft: "clamp", extrapolateRight: "clamp" })}px)`, opacity: Math.min(1, p * 1.6) }}>
-            <div style={{ color: big ? t.hot : "#fff", fontFamily: HF, fontWeight: 900, fontSize: fs, letterSpacing: big ? 0.4 : 1.8, WebkitTextStroke: `1px ${t.ink}`, paintOrder: "stroke fill", textShadow: big ? `0 2px 0 ${t.ink}, 0 3px 8px ${t.ink}, 0 10px 26px rgba(6,20,14,0.55), 0 0 34px ${t.hot}66` : `0 2px 0 ${t.ink}, 0 3px 8px ${t.ink}, 0 9px 20px rgba(6,20,14,0.5)` } as any}>{ln.t}</div>
-            {big && <div style={{ height: 7, marginTop: 8, borderRadius: 5, background: `linear-gradient(90deg, ${t.accent}, ${t.mint})`, boxShadow: `0 0 16px ${t.accent}`, transform: `scaleX(${Math.max(0, u)})`, transformOrigin: "center" }} />}
+            <div style={clean
+              ? { color: "#fff", fontFamily: HF, fontWeight: big ? 800 : 600, fontSize: fs, letterSpacing: -0.3, textShadow: "0 2px 16px rgba(0,0,0,0.5), 0 1px 4px rgba(0,0,0,0.62)" } as any
+              : { color: big ? t.hot : "#fff", fontFamily: HF, fontWeight: 900, fontSize: fs, letterSpacing: big ? 0.4 : 1.8, WebkitTextStroke: `1px ${t.ink}`, paintOrder: "stroke fill", textShadow: big ? `0 2px 0 ${t.ink}, 0 3px 8px ${t.ink}, 0 10px 26px rgba(6,20,14,0.55), 0 0 34px ${t.hot}66` : `0 2px 0 ${t.ink}, 0 3px 8px ${t.ink}, 0 9px 20px rgba(6,20,14,0.5)` } as any}>{ln.t}</div>
+            {!clean && big && <div style={{ height: 7, marginTop: 8, borderRadius: 5, background: `linear-gradient(90deg, ${t.accent}, ${t.mint})`, boxShadow: `0 0 16px ${t.accent}`, transform: `scaleX(${Math.max(0, u)})`, transformOrigin: "center" }} />}
           </div>
         </div>;
       })}
