@@ -142,9 +142,10 @@ def author_native_data(brief: dict, llm_complete: Callable[[str], str]) -> dict:
     return normalize_native_data(data)
 
 
-def _lint_captions(data: dict) -> dict:
-    """Re-run the deterministic VN compliance gate on every on-screen string + VO is checked at script time."""
-    from pixelle_video.services.compliance import lint
+def review_captions(data: dict, judge=None, product: str = "") -> dict:
+    """VN compliance on every on-screen caption: deterministic FLOOR always + SEMANTIC category judge when
+    `judge` is supplied (judge(prompt)->str, e.g. make_claude_complete()). judge=None => floor-only."""
+    from pixelle_video.services.compliance import check
     texts: list[str] = []
     def walk(x):
         if isinstance(x, str): texts.append(x)
@@ -154,7 +155,12 @@ def _lint_captions(data: dict) -> dict:
             for v in x: walk(v)
     for b in data.get("beats", []): walk({k: v for k, v in b.items() if k not in ("src", "bgSrc", "vos")})
     spec = {"shots": [{"caption": t} for t in texts], "cta": {}}
-    return lint(spec)
+    return check(spec, judge=judge, product=product or data.get("product", "") or data.get("brand", ""))
+
+
+def _lint_captions(data: dict) -> dict:
+    """Deterministic FLOOR only (0-token) — used by the editor_edits hot-path auto-revert."""
+    return review_captions(data)
 
 
 def render_from_brief(brief: dict, llm_complete: Callable[[str], str], *, out_path: str,

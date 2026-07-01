@@ -12,6 +12,6 @@ Phase 1 — test-net (DONE, 64 tests green):
 Phase 1.5 — compliance redesign (per user: NO hardcoded deny-list):
 - [x] Research VN law grounding (342/2025 + TT06/ASEAN + cases) -> docs/.../2026-07-01-compliance-rubric.md
 - [x] compliance.py = thin FLOOR + SEMANTIC judge(check) ; tests rewritten (64 green)
-- [ ] wire check() into brief_to_native (semantic pass at authoring)
-- [ ] reviewer + red-team subagent (adversarial: slip a claim past)
+- [x] wire check() LIVE into editor.finalize (floor+semantic judge) — reviewer must-fix #1
+- [x] reviewer+red-team subagent DONE; acted on findings (floor false-positive fixed, observability, live RUBRIC test PASSED)
 - [ ] finish-branch

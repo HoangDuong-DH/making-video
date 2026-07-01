@@ -52,7 +52,7 @@ def finalize(data: dict, *, out_path: str, public_dir: Optional[str] = None, ser
              llm_vision=None, api_key: Optional[str] = None, max_deter_passes: int = 4) -> dict:
     """Full editor pass: converge deterministically (pre-render) → render → QA → optional 1 vision pass → re-render."""
     from pixelle_video.services.qa import check_render_rules, verify_audio, beat_filmstrip
-    from pixelle_video.pipelines.brief_to_native import _lint_captions
+    from pixelle_video.pipelines.brief_to_native import review_captions, make_claude_complete
     from pixelle_video.pipelines.native_koc import render_native_sync
 
     log: list[dict] = []
@@ -62,8 +62,16 @@ def finalize(data: dict, *, out_path: str, public_dir: Optional[str] = None, ser
     if deter_log:
         log.append({"stage": "auto_patch", "passes": deter_log})
 
-    # 2) compliance — fail CLOSED (auto_patch never edits copy, but verify before spending a render)
-    comp = _lint_captions(data)
+    # 2) compliance — FLOOR always + SEMANTIC category judge when a key is available (fail CLOSED)
+    judge = None
+    if api_key:
+        try:
+            judge = make_claude_complete(api_key=api_key)   # degrade to floor-only if SDK/key missing
+        except Exception as _e:
+            log.append({"stage": "compliance", "note": f"semantic judge unavailable ({_e}); floor-only"})
+    comp = review_captions(data, judge=judge)
+    if comp.get("semantic_attempted") and comp.get("semantic_parsed") is False:
+        log.append({"stage": "compliance", "note": "semantic judge unavailable/unparseable — floor-only this run"})
     if not comp.get("ok"):
         return {"video_segment_path": None, "data": data, "accepted": False,
                 "compliance": comp, "render_rules": rep, "reasoning_log": log,

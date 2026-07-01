@@ -19,8 +19,11 @@ API:
 from __future__ import annotations
 
 import json
+import logging
 import re
 from typing import Any, Callable, Optional
+
+_log = logging.getLogger("pixelle_video.compliance")
 
 # ── the RUBRIC: the LLM judge's grounding. CATEGORIES + principle, not a keyword list. ──────────────
 # (examples are illustrative teaching signal, NOT an exhaustive gate — the judge reasons by category.)
@@ -88,12 +91,8 @@ def lint(spec: dict) -> dict:
         for pat, label in _FLOOR:
             if re.search(pat, low):
                 errors.append(f"[floor] '{label}' trong: \"{t}\"")
-        if _GUARANTEE_RE.search(t):
-            errors.append(f"[floor] bảo đảm/hiệu quả tuyệt đối trong: \"{t}\"")
-        for m in PCT_RE.finditer(t):                       # 100% allowed ONLY as origin/composition
-            window = t[max(0, m.start() - 18): m.end() + 18]
-            if not ORIGIN_CTX.search(window) and not _GUARANTEE_RE.search(t):
-                errors.append(f"[floor] '100%' không rõ là xuất xứ/thành phần trong: \"{t}\"")
+        if _GUARANTEE_RE.search(t):                        # only "100%/tuyệt đối HIỆU QUẢ/AN TOÀN" is a floor block;
+            errors.append(f"[floor] bảo đảm/hiệu quả tuyệt đối trong: \"{t}\"")   # bare "100%" (thành phần/không chứa/hài lòng) → semantic judges in context (no false-positive hard block)
         if PRICE_RE.search(t):
             warnings.append(f"giá cứng trên màn hình: \"{t}\" — nên dùng ưu đãi/đã-bán")
     return {"ok": len(errors) == 0, "errors": errors, "warnings": warnings}
@@ -116,28 +115,39 @@ def _repair_json(text: str):
     return None
 
 
-def review_semantic(texts: list[str], judge: Callable[[str], str]) -> dict:
+def review_semantic(texts: list[str], judge: Callable[[str], str], product: str = "") -> dict:
     """PRIMARY intelligence: an LLM judges each text by CATEGORY against RUBRIC (catches paraphrases the
     floor can't) and proposes a compliant rewrite. `judge(prompt)->str` is any structured-text LLM
     (e.g. brief_to_native.make_claude_complete). Returns {ok, findings:[{text,violates,category,why,rewrite}]}.
     Fail-OPEN on a broken/empty judge response (the floor already covers the gravest, fail-CLOSED)."""
     texts = [t for t in texts if t and t.strip()]
     if not texts:
-        return {"ok": True, "findings": []}
-    prompt = RUBRIC + "\n\nCÁC ĐOẠN TEXT CẦN CHẤM (đúng thứ tự):\n" + json.dumps(texts, ensure_ascii=False, indent=1)
-    crit = _repair_json(judge(prompt))
+        return {"ok": True, "findings": [], "parsed": True}
+    prompt = (RUBRIC
+              + (f"\n\nBỐI CẢNH SẢN PHẨM (xét claim có nằm trong phạm vi mỹ phẩm không): {product}" if product else "")
+              + "\n\nCÁC ĐOẠN TEXT CẦN CHẤM (đúng thứ tự):\n" + json.dumps(texts, ensure_ascii=False, indent=1))
+    try:
+        raw = judge(prompt)
+    except Exception as e:                                 # no key / API error → fail-OPEN to the floor (logged, observable)
+        _log.warning("compliance semantic judge call FAILED (%s) — degraded to FLOOR-ONLY for this call", e)
+        return {"ok": True, "findings": [], "parsed": False}
+    crit = _repair_json(raw)
+    if crit is None:
+        _log.warning("compliance semantic judge returned UNPARSEABLE output — degraded to FLOOR-ONLY for this call")
     findings = (crit or {}).get("findings", []) if isinstance(crit, dict) else []
     violations = [f for f in findings if isinstance(f, dict) and f.get("violates")]
     return {"ok": len(violations) == 0, "findings": findings, "parsed": crit is not None}
 
 
-def check(spec: dict, judge: Optional[Callable[[str], str]] = None) -> dict:
+def check(spec: dict, judge: Optional[Callable[[str], str]] = None, product: str = "") -> dict:
     """Full gate = deterministic FLOOR (always) ∪ SEMANTIC (if a judge is supplied).
-    ok = no floor error AND no semantic violation. Findings carry category + compliant rewrite."""
+    ok = no floor error AND no semantic violation. Findings carry category + compliant rewrite.
+    `semantic_attempted` is ALWAYS present so callers distinguish 'no judge' from 'judge ran'."""
     floor = lint(spec)
-    out = {"ok": floor["ok"], "errors": floor["errors"], "warnings": floor["warnings"], "findings": []}
+    out = {"ok": floor["ok"], "errors": floor["errors"], "warnings": floor["warnings"],
+           "findings": [], "semantic_attempted": judge is not None, "semantic_parsed": None}
     if judge is not None:
-        sem = review_semantic(_visible_texts(spec), judge)
+        sem = review_semantic(_visible_texts(spec), judge, product)
         out["findings"] = sem["findings"]
         out["semantic_parsed"] = sem.get("parsed", False)
         if not sem["ok"]:
