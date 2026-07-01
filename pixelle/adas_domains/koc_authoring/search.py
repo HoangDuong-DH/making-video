@@ -27,8 +27,11 @@ def _sha(s: str) -> str:
 
 def evaluate_candidate(code: str, tasks: list, candidate_llm: Optional[Callable], *,
                        timeout_s: float = 30.0, max_llm_calls: int = 6,
-                       cost_per_call: float = 0.0) -> dict:
-    """Run a candidate over every task in the sandbox and aggregate a STRUCTURED fitness. Never raises."""
+                       cost_per_call: float = 0.0, evaluate_fn: Optional[Callable] = None) -> dict:
+    """Run a candidate over every task in the sandbox and aggregate a STRUCTURED fitness. Never raises.
+    `evaluate_fn(output, task, *, cost_usd, latency_s) -> dict` defaults to the COPY-domain evaluator; the
+    VIDEO-PLAN domain injects its own — the loop is otherwise identical for every domain."""
+    evaluate_fn = evaluate_fn or evaluate_output
     per_task, scores = [], []
     for task in tasks:
         t0 = time.time()
@@ -40,7 +43,7 @@ def evaluate_candidate(code: str, tasks: list, candidate_llm: Optional[Callable]
                              "latency_s": lat, "code_hash": sb.get("code_hash")})
             scores.append(0.0)
             continue
-        ev = evaluate_output(sb["output"], task, cost_usd=cost_per_call, latency_s=lat)
+        ev = evaluate_fn(sb["output"], task, cost_usd=cost_per_call, latency_s=lat)
         per_task.append({"product": task.get("product", ""), "output": sb["output"],
                          "stage": "ok", **ev})
         scores.append(ev["score"])
@@ -62,27 +65,33 @@ def _record(cand: dict, generation, r: dict, *, prompt: Optional[str] = None) ->
 
 def search(*, n_generation: int, tasks: list, meta_llm: Callable, candidate_llm: Optional[Callable],
            registry, timeout_s: float = 30.0, cost_per_call: float = 0.0,
-           log: Optional[Callable[[str], None]] = None, seed_archive: bool = True):
+           log: Optional[Callable[[str], None]] = None, seed_archive: bool = True,
+           evaluate_fn: Optional[Callable] = None, init_archive: Optional[Callable] = None,
+           build_prompt: Optional[Callable] = None, parse_fn: Optional[Callable] = None):
     """Run the meta-search. `meta_llm(prompt)->str` designs candidates; `candidate_llm(prompt)->str` is the
-    mediated LLM the sandboxed candidate calls. Returns the (mutated) registry."""
+    mediated LLM the sandboxed candidate calls. The domain is injected via evaluate_fn / init_archive /
+    build_prompt / parse_fn (all default to the COPY domain). Returns the (mutated) registry."""
     log = log or (lambda m: None)
+    init_archive = init_archive or get_init_archive
+    build_prompt = build_prompt or build_meta_prompt
+    parse_fn = parse_fn or parse_candidate
 
     if seed_archive:
-        for cand in get_init_archive():
+        for cand in init_archive():
             r = evaluate_candidate(cand["code"], tasks, candidate_llm,
-                                   timeout_s=timeout_s, cost_per_call=cost_per_call)
+                                   timeout_s=timeout_s, cost_per_call=cost_per_call, evaluate_fn=evaluate_fn)
             registry.add(_record(cand, "initial", r))
             log(f"[init] {cand['name']}: mean={r['mean_score']} passed_all={r['passed_all']}")
 
     for gen in range(1, n_generation + 1):
-        prompt = build_meta_prompt(registry.records)
+        prompt = build_prompt(registry.records)
         try:
             raw = meta_llm(prompt)
         except Exception as e:
             registry.log_reject(f"meta_llm error: {e}", gen)
             log(f"[gen {gen}] REJECT meta_llm error: {e}")
             continue
-        cand = parse_candidate(raw)
+        cand = parse_fn(raw)
         if cand is None:
             registry.log_reject("meta output unparseable", gen, raw_tail=(raw or "")[-300:])
             log(f"[gen {gen}] REJECT unparseable meta output")
@@ -93,7 +102,7 @@ def search(*, n_generation: int, tasks: list, meta_llm: Callable, candidate_llm:
             log(f"[gen {gen}] REJECT static: {cand.get('name','')} -> {v['reasons']}")
             continue
         r = evaluate_candidate(cand["code"], tasks, candidate_llm,
-                               timeout_s=timeout_s, cost_per_call=cost_per_call)
+                               timeout_s=timeout_s, cost_per_call=cost_per_call, evaluate_fn=evaluate_fn)
         registry.add(_record(cand, gen, r, prompt=prompt))
         log(f"[gen {gen}] {cand['name']}: mean={r['mean_score']} passed_all={r['passed_all']}")
 
