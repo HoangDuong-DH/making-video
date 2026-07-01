@@ -28,19 +28,19 @@ export const aloeData: NativeReelProps & { brand: string } = {
       vos: [{ src: "avo1_hero_p.mp3", offset: 8 }],
     },
     {
-      type: "painList", dur: 220, src: "aloe_pain.mp4",
+      type: "painList", dur: 220, transitionIn: "slide", src: "aloe_pain.mp4",
       headline: [{ t: "TẨY TRANG XONG" }, { t: "VẪN…", hot: true }],
       pains: ["KHÔ CĂNG · CHÂM CHÍCH", "CAY XÈ MẮT", "LAU MÃI KHÔNG SẠCH"],
       vos: [{ src: "avo2_pain_p.mp3", offset: 6 }],
     },
     {
-      type: "footageCaption", dur: 200, src: "aloe_demo.mp4",
+      type: "footageCaption", dur: 200, transitionIn: "zoom", src: "aloe_demo.mp4",
       headline: [{ t: "SẠCH MAKEUP LÌ" }, { t: "CHỈ 1 LẦN LAU", hot: true }], pos: 150, size: 70,
       stickerText: "KHÔNG CHÀ XÁT MẠNH", stickerTop: 1480,
       vos: [{ src: "avo3_demo_p.mp3", offset: 6 }],
     },
     {
-      type: "valueCards", dur: 258,
+      type: "valueCards", dur: 258, transitionIn: "wipe",
       headline: [{ t: "3 TÁC ĐỘNG ·", hot: true }, { t: "1 BƯỚC" }],
       cards: [
         { n: "LÀM SẠCH SÂU", s: "MAKEUP LÌ · CHỐNG NƯỚC · BỤI · DẦU", c: GREEN },
@@ -51,12 +51,12 @@ export const aloeData: NativeReelProps & { brand: string } = {
       vos: [{ src: "avo4_three_p.mp3", offset: 6 }],
     },
     {
-      type: "trust", dur: 192, stickerText: "CHÍNH HÃNG NHẬP KHẨU CHÂU ÂU",
+      type: "trust", dur: 192, transitionIn: "fade_black", stickerText: "CHÍNH HÃNG NHẬP KHẨU CHÂU ÂU",
       cardTitle: "SẢN XUẤT TẠI EU · BA LAN", cardSub: "KIỂM NGHIỆM DA LIỄU · TEM CHỐNG GIẢ · CBMP",
       bottleH: 650, bottleYoff: -280, vos: [{ src: "avo5_trust_p.mp3", offset: 6 }],
     },
     {
-      type: "cta", dur: 188, topSticker: "500ML · DÙNG BỀN 2-3 THÁNG", urgency: "ƯU ĐÃI COMBO CÓ HẠN",
+      type: "cta", dur: 188, transitionIn: "fade_black", topSticker: "500ML · DÙNG BỀN 2-3 THÁNG", urgency: "ƯU ĐÃI COMBO CÓ HẠN",
       button: "BẤM GIỎ HÀNG", pills: ["CHÍNH HÃNG EU", "FREESHIP", "COMBO TIẾT KIỆM"], bgSrc: "aloe_skin.mp4",
       bottleH: 600, bottleYoff: -300, vos: [{ src: "avo6_cta_p.mp3", offset: 8 }],
     },
