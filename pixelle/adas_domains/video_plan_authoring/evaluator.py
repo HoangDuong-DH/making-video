@@ -24,10 +24,10 @@ from adas_domains.video_plan_authoring.schemas import TRANSITIONS, validate_plan
 # --- tunable heuristics (documented; grounded in the specs, NOT magic quality numbers) ----------------------
 MIN_SHOTS = 3                         # a real ad needs >=3 beats (commercial-video arc)
 MIN_PLAN_SECONDS = 30                 # HARD floor (video-min-duration rule) — mirrors taste_critic.MIN_SECONDS
-# glyphs the render font drops a diacritic on in ALL-CAPS (Ẫ→Ã, Ỉ→Í) — UPPERCASE only: lowercase ẫ/ỉ render
-# fine ("chỉ" is everyday Vietnamese and must not be flagged). Keep ALIGNED with
+# glyphs the render font (Montserrat + outline) drops a stacked mark on in ALL-CAPS (Ẫ→Â, Ề→Ê, Ằ→Ă) —
+# UPPERCASE only: lowercase renders fine. Keep ALIGNED with
 # pixelle_video/services/taste_critic.py _FRAGILE_GLYPHS (isolation forbids importing across).
-_FRAGILE_GLYPHS = set("ẪỈ")
+_FRAGILE_GLYPHS = set("ẪỀẰ")
 DUR_HARD = (0.4, 2.5)                 # total/target outside this ratio band = broken (hard fail)
 DUR_SOFT_TOL, DUR_SOFT_ZERO = 0.2, 0.6  # within +/-20% = full pacing marks; 0 at +/-60% (ref-video quick pacing)
 AVG_BAND = (1.2, 6.0)                 # healthy average shot length (s) — quick but readable

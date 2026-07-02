@@ -17,12 +17,16 @@ import { loadFont as loadHeadlineFont } from "@remotion/google-fonts/BeVietnamPr
 
 const { fontFamily: MF } = loadFont("normal", { weights: ["600", "700", "800", "900"], subsets: ["latin", "vietnamese"] });
 // headline font — Be Vietnam Pro has COMPLETE Vietnamese uppercase coverage (Montserrat drops Ẫ/Ề/Ằ in ALL-CAPS)
-const { fontFamily: HF } = loadHeadlineFont("normal", { weights: ["700", "800"], subsets: ["latin", "vietnamese"] });
+// weight 900 MUST be loaded explicitly: KCap styles fontWeight 900, and a missing weight makes the browser
+// synthesize (faux-bold) — smearing stacked VN diacritics (Ấ→Ã-blob, Ô→Õ-blob). Root cause of "dropped marks".
+const { fontFamily: HF } = loadHeadlineFont("normal", { weights: ["700", "800", "900"], subsets: ["latin", "vietnamese"] });
 
 // text OUTLINE via 8-way text-shadow (NOT WebkitTextStroke) — a stroke fills the tight gap between stacked
 // diacritics (Ẫ = circumflex+ngã) and swallows one mark; offset shadows sit BEHIND the fill so every VN mark survives.
+// pure 8-direction ring only — extra long-diagonal offsets smeared stacked marks into a tilde-looking blob
+// (Ấ read as Ã, Ô as Õ). Keep the ring tight and symmetric.
 const outline = (c: string, w = 2): string =>
-  [[-w, -w], [w, -w], [-w, w], [w, w], [-w, 0], [w, 0], [0, -w], [0, w], [-w * 0.6, -w * 1.5], [w * 0.6, w * 1.5]]
+  [[-w, -w], [w, -w], [-w, w], [w, w], [-w, 0], [w, 0], [0, -w], [0, w]]
     .map(([x, y]) => `${x}px ${y}px 0 ${c}`).join(", ");
 
 // ── types ─────────────────────────────────────────────────────
@@ -130,7 +134,7 @@ const KCap: React.FC<{ t: Theme; lines: Cap[]; pos: number; size?: number }> = (
   // (opposite of the AI-slop template). Default (unset) keeps the legacy heavy hierarchy for existing videos.
   const clean = !!t.captionClean;
   return <AbsoluteFill style={{ justifyContent: "flex-start", alignItems: "center", paddingTop: pos, pointerEvents: "none" }}>
-    <div style={{ textAlign: "center", fontFamily: HF, lineHeight: clean ? 1.16 : 1.04, padding: "0 44px" }}>
+    <div style={{ textAlign: "center", fontFamily: MF, lineHeight: clean ? 1.16 : 1.04, padding: "0 44px" }}>
       {lines.map((ln, i) => {
         const p = spring({ frame: f - i * 5, fps, config: { damping: 17, stiffness: 210, mass: 0.7 } });
         const u = spring({ frame: f - (i * 5 + 9), fps, config: { damping: 18, stiffness: 180 } });
@@ -140,7 +144,7 @@ const KCap: React.FC<{ t: Theme; lines: Cap[]; pos: number; size?: number }> = (
           <div style={{ display: "inline-block", position: "relative", transform: `translateY(${interpolate(p, [0, 1], [fs * 0.9, 0], { extrapolateLeft: "clamp", extrapolateRight: "clamp" })}px)`, opacity: Math.min(1, p * 1.6) }}>
             <div style={clean
               ? { color: "#fff", fontFamily: HF, fontWeight: big ? 800 : 600, fontSize: fs, letterSpacing: -0.3, textShadow: "0 2px 16px rgba(0,0,0,0.5), 0 1px 4px rgba(0,0,0,0.62)" } as any
-              : { color: big ? t.hot : "#fff", fontFamily: HF, fontWeight: 900, fontSize: fs, letterSpacing: big ? 0.4 : 1.8, textShadow: `${outline(t.ink, 2)}, 0 3px 9px ${t.ink}${big ? `, 0 10px 26px rgba(6,20,14,0.55), 0 0 34px ${t.hot}66` : `, 0 9px 20px rgba(6,20,14,0.5)`}` } as any}>{ln.t}</div>
+              : { color: big ? t.hot : "#fff", fontFamily: MF, fontWeight: 900, fontSize: fs, letterSpacing: big ? 0.4 : 1.8, textShadow: `${outline(t.ink, 2)}, 0 3px 9px ${t.ink}${big ? `, 0 10px 26px rgba(6,20,14,0.55), 0 0 34px ${t.hot}66` : `, 0 9px 20px rgba(6,20,14,0.5)`}` } as any}>{ln.t}</div>
             {!clean && big && <div style={{ height: 7, marginTop: 8, borderRadius: 5, background: `linear-gradient(90deg, ${t.accent}, ${t.mint})`, boxShadow: `0 0 16px ${t.accent}`, transform: `scaleX(${Math.max(0, u)})`, transformOrigin: "center" }} />}
           </div>
         </div>;

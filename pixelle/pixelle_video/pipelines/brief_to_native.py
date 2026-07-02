@@ -58,7 +58,7 @@ RULES (commercial-video skill TẦNG 10):
   - Each beat dur ≈ its VO dur (frames) + ~24f pad; place vos at offset ~6-8. Total >= 30s ALWAYS (hard rule), aim 30-45s.
   - Beats MAY set `transitionIn` (cut|dissolve|fade_black|wipe|slide|zoom|whip) per junction; any you leave unset
     is filled automatically by the content-adaptive selector in editor.finalize — vary, never one type everywhere.
-  - GLYPH: on-screen text must NOT contain UPPERCASE "Ẫ" or "Ỉ" (render font drops a mark) — reword instead.
+  - GLYPH: on-screen text must NOT contain UPPERCASE "Ẫ", "Ề" or "Ằ" (render font drops a mark) — reword instead.
 COMPLIANCE (HARD — the deterministic FLOOR; the semantic judge in editor.finalize decides by MEANING/category,
   so paraphrases are also caught — write clean copy, don't keyword-dodge): no trị/đặc trị/chữa/100%/hiệu quả
   tuyệt đối/vĩnh viễn/tái tạo on-screen or in VO.

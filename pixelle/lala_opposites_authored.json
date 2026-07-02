@@ -1,0 +1,221 @@
+{
+ "brand": "LALALA BABY",
+ "bottle": "lala_opposites.png",
+ "logo": "lala_logo.png",
+ "bgm": "bgm.mp3",
+ "theme": {
+  "bg": "radial-gradient(125% 100% at 50% 30%, #E88DAD 0%, #C75E86 42%, #96375D 76%, #6E2444 100%)",
+  "goldBg": "radial-gradient(125% 100% at 50% 30%, #F7C99B 0%, #EFA55C 44%, #C97B33 78%, #8F5520 100%)",
+  "ink": "#4A1230",
+  "cardInk": "#8A2B55",
+  "accent": "#E85D8A",
+  "mint": "#FFD3E2",
+  "hot": "#FFE9A8",
+  "gold": "linear-gradient(135deg,#FBD9A8,#F0A35B)",
+  "orange": "#F58B4B",
+  "fillBlend": "rgba(232,141,173,0.16)",
+  "baseColor": "#6E2444"
+ },
+ "beats": [
+  {
+   "type": "footageCaption",
+   "dur": 240,
+   "src": "lala_read1.mp4",
+   "blur": 6,
+   "dark": 0.3,
+   "headline": [
+    {
+     "t": "SÁCH VẢI EHON"
+    },
+    {
+     "t": "BÉ CHƠI MÀ HỌC",
+     "hot": true
+    }
+   ],
+   "pos": 130,
+   "size": 62,
+   "bottle": true,
+   "bottleH": 880,
+   "bottleYoff": 40,
+   "badges": [
+    "SONG NGỮ VIỆT-ANH",
+    "0-3 TUỔI",
+    "VẢI AN TOÀN"
+   ],
+   "vos": [
+    {
+     "src": "lvo1_hero.wav",
+     "offset": 8
+    }
+   ]
+  },
+  {
+   "type": "painList",
+   "dur": 220,
+   "transitionIn": "slide",
+   "src": "lala_b2.mp4",
+   "headline": [
+    {
+     "t": "MẸ CÓ THẤY"
+    },
+    {
+     "t": "QUEN KHÔNG?",
+     "hot": true
+    }
+   ],
+   "pains": [
+    "BÉ MÊ MÀN HÌNH SỚM",
+    "ĐỒ CHƠI VÀI HÔM LÀ CHÁN",
+    "LO CHẤT LIỆU KÉM AN TOÀN"
+   ],
+   "vos": [
+    {
+     "src": "lvo2_pain.wav",
+     "offset": 8
+    }
+   ]
+  },
+  {
+   "type": "valueCards",
+   "dur": 230,
+   "transitionIn": "wipe",
+   "headline": [
+    {
+     "t": "1 CUỐN SÁCH ·",
+     "hot": true
+    },
+    {
+     "t": "3 KÍCH THÍCH"
+    }
+   ],
+   "cards": [
+    {
+     "n": "SỘT SOẠT",
+     "s": "GIẤY XÀO XẠC KÍCH THÍCH THÍNH GIÁC",
+     "c": "#E85D8A"
+    },
+    {
+     "n": "TƯƠNG PHẢN",
+     "s": "MÀU SẮC ĐẬM BẮT MẮT BÉ SƠ SINH",
+     "c": "#2D7DD2"
+    },
+    {
+     "n": "GẶM NƯỚU",
+     "s": "KÈM TEETHER VẢI AN TOÀN CHO BÉ",
+     "c": "#2FA84F"
+    }
+   ],
+   "subSticker": "GIẶT MÁY ĐƯỢC · DÙNG BỀN",
+   "bottleH": 470,
+   "bottleYoff": -480,
+   "vos": [
+    {
+     "src": "lvo3_value.wav",
+     "offset": 8
+    }
+   ]
+  },
+  {
+   "type": "productChips",
+   "dur": 215,
+   "transitionIn": "zoom",
+   "stickerText": "BÉ HỌC GÌ TRONG SÁCH?",
+   "chips": [
+    "ĐỐI LẬP",
+    "SONG NGỮ",
+    "CẢM XÚC",
+    "MÀU SẮC"
+   ],
+   "subLine": "Chủ đề 1: Opposites - Đối lập",
+   "chipDelay": 24,
+   "subAt": 100,
+   "bottleH": 480,
+   "bottleYoff": -380,
+   "vos": [
+    {
+     "src": "lvo4_chips.wav",
+     "offset": 8
+    }
+   ]
+  },
+  {
+   "type": "comboBottles",
+   "dur": 205,
+   "transitionIn": "dissolve",
+   "headline": [
+    {
+     "t": "TRỌN BỘ EHON",
+     "hot": true
+    },
+    {
+     "t": "ĐỦ 3 QUYỂN"
+    }
+   ],
+   "bottles": [
+    {
+     "src": "lala_opposites.png",
+     "n": "QUYỂN 1",
+     "r": "OPPOSITES",
+     "c": "#E85D8A"
+    },
+    {
+     "src": "lala_peekaboo.png",
+     "n": "QUYỂN 2",
+     "r": "PEEK A BOO",
+     "c": "#2D7DD2"
+    },
+    {
+     "src": "lala_momandbaby.png",
+     "n": "QUYỂN 3",
+     "r": "MOM AND BABY",
+     "c": "#F5A623"
+    }
+   ],
+   "footerSticker": "MUA SET TIẾT KIỆM HƠN",
+   "vos": [
+    {
+     "src": "lvo5_combo.wav",
+     "offset": 8
+    }
+   ]
+  },
+  {
+   "type": "trust",
+   "dur": 225,
+   "transitionIn": "fade_black",
+   "origin": "none",
+   "originText": "MADE IN VIETNAM",
+   "stickerText": "MẸ YÊN TÂM",
+   "cardTitle": "LALALA BABY",
+   "cardSub": "VẢI AN TOÀN CHO BÉ GẶM · GIẶT MÁY · EHON NHẬT",
+   "vos": [
+    {
+     "src": "lvo6_trust.wav",
+     "offset": 8
+    }
+   ]
+  },
+  {
+   "type": "cta",
+   "dur": 225,
+   "transitionIn": "fade_black",
+   "topSticker": "QUÀ ĐẦY THÁNG · THÔI NÔI Ý NGHĨA",
+   "urgency": "ƯU ĐÃI SET CÓ HẠN",
+   "button": "MUA CHO BÉ NGAY",
+   "pills": [
+    "CHÍNH HÃNG",
+    "GIẶT MÁY ĐƯỢC",
+    "FREESHIP"
+   ],
+   "bgSrc": "lala_read2.mp4",
+   "bottleH": 620,
+   "bottleYoff": -290,
+   "vos": [
+    {
+     "src": "lvo7_cta.wav",
+     "offset": 8
+    }
+   ]
+  }
+ ]
+}
