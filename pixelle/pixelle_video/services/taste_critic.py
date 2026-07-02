@@ -26,7 +26,10 @@ JUDGE_PASS = 0.6                      # vision-judge score gate
 # verified by torture-render 2026-07-02: Ẫ→Â, Ề→Ê, Ằ→Ă drop; Ấ Ố Ớ Ô Ỉ Ậ render CORRECTLY (the earlier
 # Ỉ/Ấ failures were the Be Vietnam Pro detour + long-diagonal outline, both reverted). UPPERCASE only —
 # lowercase renders fine ("vẫn", "chỉ" are everyday Vietnamese). Flag so the author rewords BEFORE render.
-_FRAGILE_GLYPHS = set("ẪỀẰ")
+# + Ồ→Ô drop verified on the lala_opposites_v2 render 2026-07-02 ("ỒN ÀO" headline baked as "ÔN ÀO") —
+#   same grave-over-circumflex class as Ề. KCap headline path only (the cta urgency pill renders Ầ fine),
+#   but the floor can't tell surfaces apart, so only evidence-confirmed broken glyphs go in this set.
+_FRAGILE_GLYPHS = set("ẪỀẰỒ")
 
 # empty superlatives (word-boundary matched so "số 1" does NOT hit "số 12").
 # Keep ALIGNED with adas_domains/koc_authoring/evaluator.py _AI_TELL (isolation forbids importing across).
