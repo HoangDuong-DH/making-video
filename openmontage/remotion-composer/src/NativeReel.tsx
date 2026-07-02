@@ -184,7 +184,10 @@ const KCap: React.FC<{ t: Theme; lines: Cap[]; pos: number; size?: number }> = (
         const u = spring({ frame: f - (i * 5 + 9), fps, config: { damping: 18, stiffness: 180 } });
         const big = !!ln.hot;
         const fs = Math.round(size * (big ? (clean ? 1.02 : 1.16) : (clean ? 0.82 : 0.9)));
-        return <div key={i} style={{ overflow: "hidden", paddingBottom: clean ? 2 : 5 }}>
+        // paddingTop = headroom so ALL-CAPS Vietnamese stacked diacritics (sắc/ngã on Â/Ê/Ô, higher than caps)
+        // are NOT clipped by this line's overflow:hidden (the reveal mask). Root fix — the marks were never a
+        // font gap, the clip box was just too short for the type size (thanks to user's diagnosis 2026-07-02).
+        return <div key={i} style={{ overflow: "hidden", paddingTop: Math.round(fs * 0.3), paddingBottom: clean ? 2 : 5 }}>
           <div style={{ display: "inline-block", position: "relative", transform: `translateY(${interpolate(p, [0, 1], [fs * 0.9, 0], { extrapolateLeft: "clamp", extrapolateRight: "clamp" })}px)`, opacity: Math.min(1, p * 1.6) }}>
             <div style={clean
               ? { color: "#fff", fontFamily: HF, fontWeight: big ? 800 : 600, fontSize: fs, letterSpacing: -0.3, textShadow: "0 2px 16px rgba(0,0,0,0.5), 0 1px 4px rgba(0,0,0,0.62)" } as any
