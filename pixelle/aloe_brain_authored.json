@@ -1,183 +1,183 @@
 {
-  "theme": {
-    "bg": "radial-gradient(120% 120% at 50% 0%, #0d3a30 0%, #08251f 55%, #04130f 100%)",
-    "goldBg": "radial-gradient(120% 120% at 50% 0%, #5a4418 0%, #3a2c10 55%, #1c1505 100%)",
-    "ink": "#03100c",
-    "cardInk": "#0a241d",
-    "accent": "#2fd6a6",
-    "mint": "#8ff5cf",
-    "hot": "#ffd97a",
-    "gold": "#e9b949",
-    "orange": "#ef8b3a",
-    "fillBlend": "rgba(20,90,60,0.16)",
-    "baseColor": "#08251f"
-  },
-  "bottle": "aloe_bottle.png",
-  "bgm": "bgm.mp3",
-  "brand": "EVELINE",
-  "beats": [
+ "theme": {
+  "bg": "radial-gradient(120% 120% at 50% 0%, #0d3a30 0%, #08251f 55%, #04130f 100%)",
+  "goldBg": "radial-gradient(120% 120% at 50% 0%, #5a4418 0%, #3a2c10 55%, #1c1505 100%)",
+  "ink": "#03100c",
+  "cardInk": "#0a241d",
+  "accent": "#2fd6a6",
+  "mint": "#8ff5cf",
+  "hot": "#ffd97a",
+  "gold": "#e9b949",
+  "orange": "#ef8b3a",
+  "fillBlend": "rgba(20,90,60,0.16)",
+  "baseColor": "#08251f"
+ },
+ "bottle": "aloe_bottle.png",
+ "bgm": "bgm.mp3",
+ "brand": "EVELINE",
+ "beats": [
+  {
+   "type": "footageCaption",
+   "dur": 270,
+   "vos": [
     {
-      "type": "footageCaption",
-      "dur": 270,
-      "vos": [
-        {
-          "src": "avo1_hero_p.mp3",
-          "offset": 7
-        }
-      ],
-      "src": "alo_leaf.mp4",
-      "headline": [
-        {
-          "t": "LÔ HỘI"
-        },
-        {
-          "t": "+ COLLAGEN",
-          "hot": true
-        },
-        {
-          "t": "TẨY TRANG DỊU NHẸ"
-        }
-      ],
-      "pos": 150,
-      "size": 72,
-      "dark": 0.3,
-      "blur": 10,
-      "stickerTop": 1480,
-      "stickerText": "ALOE + COLLAGEN 500ML",
-      "bottle": true,
-      "bottleH": 1000,
-      "bottleYoff": -10,
-      "badges": [
-        "96% THIÊN NHIÊN",
-        "KHÔNG CỒN"
-      ]
-    },
-    {
-      "type": "painList",
-      "dur": 228,
-      "vos": [
-        {
-          "src": "avo2_pain_p.mp3",
-          "offset": 7
-        }
-      ],
-      "src": "aloe_pain.mp4",
-      "headline": [
-        {
-          "t": "TẨY TRANG XONG"
-        },
-        {
-          "t": "DA VẪN KHÓ CHỊU?",
-          "hot": true
-        }
-      ],
-      "pains": [
-        "KHÔ CĂNG, CHÂM CHÍCH",
-        "CAY XÈ MẮT KHÓ CHỊU",
-        "LAU MÃI, PHẢI CHÀ NHIỀU LẦN"
-      ]
-    },
-    {
-      "type": "ingredientMacros",
-      "dur": 178,
-      "vos": [
-        {
-          "src": "avo3_demo_p.mp3",
-          "offset": 7
-        }
-      ],
-      "items": [
-        {
-          "src": "alo_plant.mp4",
-          "name": "LÔ HỘI",
-          "sub": "LÀM DỊU · CẤP ẨM",
-          "c": "#39B97F"
-        },
-        {
-          "src": "sr_ing_gel.mp4",
-          "name": "COLLAGEN",
-          "sub": "DA CĂNG MƯỢT",
-          "c": "#3FB8A0"
-        },
-        {
-          "src": "sr_ing_water.mp4",
-          "name": "MICELLAR",
-          "sub": "DỊU NHẸ · pH CÂN BẰNG",
-          "c": "#67B23E"
-        }
-      ]
-    },
-    {
-      "type": "valueCards",
-      "dur": 266,
-      "vos": [
-        {
-          "src": "avo4_three_p.mp3",
-          "offset": 7
-        }
-      ],
-      "headline": [
-        {
-          "t": "3 TÁC ĐỘNG · 1 BƯỚC"
-        }
-      ],
-      "bigNumber": "3",
-      "cards": [
-        {
-          "n": "SẠCH",
-          "s": "MAKEUP LÌ 1 LẦN LAU",
-          "c": "#2fd6a6"
-        },
-        {
-          "n": "CẤP ẨM",
-          "s": "LÔ HỘI + COLLAGEN, KHÔNG KHÔ CĂNG",
-          "c": "#8ff5cf"
-        },
-        {
-          "n": "DỊU NHẸ",
-          "s": "KHÔNG CỒN · VEGAN",
-          "c": "#e9b949"
-        }
-      ],
-      "subSticker": "DA KHÔNG KHÔ CĂNG SAU TẨY TRANG",
-      "bottleH": 660,
-      "bottleYoff": -170
-    },
-    {
-      "type": "trust",
-      "dur": 200,
-      "vos": [
-        {
-          "src": "avo5_trust_p.mp3",
-          "offset": 7
-        }
-      ],
-      "stickerText": "XUẤT XỨ EU · BA LAN",
-      "cardTitle": "EVELINE COSMETICS",
-      "cardSub": "KIỂM NGHIỆM DA LIỄU · TEM CHỐNG GIẢ · CBMP",
-      "bottleH": 760,
-      "bottleYoff": -150
-    },
-    {
-      "type": "cta",
-      "dur": 191,
-      "vos": [
-        {
-          "src": "avo6_cta_p.mp3",
-          "offset": 7
-        }
-      ],
-      "topSticker": "500ML DÙNG BỀN 2-3 THÁNG",
-      "urgency": "ƯU ĐÃI COMBO CÓ HẠN",
-      "button": "BẤM GIỎ HÀNG",
-      "pills": [
-        "CHÍNH HÃNG EU",
-        "FREESHIP",
-        "COMBO TIẾT KIỆM"
-      ],
-      "bgSrc": "aloe_skin.mp4",
-      "bottleH": 980,
-      "bottleYoff": -5
+     "src": "avo1_hero_p.mp3",
+     "offset": 7
     }
-  ]
+   ],
+   "src": "alo_leaf.mp4",
+   "headline": [
+    {
+     "t": "LÔ HỘI"
+    },
+    {
+     "t": "+ COLLAGEN",
+     "hot": true
+    },
+    {
+     "t": "TẨY TRANG DỊU NHẸ"
+    }
+   ],
+   "pos": 150,
+   "size": 72,
+   "dark": 0.3,
+   "blur": 10,
+   "stickerTop": 1480,
+   "stickerText": "ALOE + COLLAGEN 500ML",
+   "bottle": true,
+   "bottleH": 1000,
+   "bottleYoff": -10,
+   "badges": [
+    "96% THIÊN NHIÊN",
+    "KHÔNG CỒN"
+   ]
+  },
+  {
+   "type": "painList",
+   "dur": 228,
+   "vos": [
+    {
+     "src": "avo2_pain_p.mp3",
+     "offset": 7
+    }
+   ],
+   "src": "aloe_pain.mp4",
+   "headline": [
+    {
+     "t": "TẨY TRANG XONG"
+    },
+    {
+     "t": "DA KHÓ CHỊU?",
+     "hot": true
+    }
+   ],
+   "pains": [
+    "KHÔ CĂNG, CHÂM CHÍCH",
+    "CAY XÈ MẮT KHÓ CHỊU",
+    "LAU MÃI, PHẢI CHÀ NHIỀU LẦN"
+   ]
+  },
+  {
+   "type": "ingredientMacros",
+   "dur": 178,
+   "vos": [
+    {
+     "src": "avo3_demo_p.mp3",
+     "offset": 7
+    }
+   ],
+   "items": [
+    {
+     "src": "alo_plant.mp4",
+     "name": "LÔ HỘI",
+     "sub": "LÀM DỊU · CẤP ẨM",
+     "c": "#39B97F"
+    },
+    {
+     "src": "sr_ing_gel.mp4",
+     "name": "COLLAGEN",
+     "sub": "DA CĂNG MƯỢT",
+     "c": "#3FB8A0"
+    },
+    {
+     "src": "sr_ing_water.mp4",
+     "name": "MICELLAR",
+     "sub": "DỊU NHẸ · pH CÂN BẰNG",
+     "c": "#67B23E"
+    }
+   ]
+  },
+  {
+   "type": "valueCards",
+   "dur": 266,
+   "vos": [
+    {
+     "src": "avo4_three_p.mp3",
+     "offset": 7
+    }
+   ],
+   "headline": [
+    {
+     "t": "3 TÁC ĐỘNG · 1 BƯỚC"
+    }
+   ],
+   "bigNumber": "3",
+   "cards": [
+    {
+     "n": "SẠCH",
+     "s": "MAKEUP LÌ 1 LẦN LAU",
+     "c": "#2fd6a6"
+    },
+    {
+     "n": "CẤP ẨM",
+     "s": "LÔ HỘI + COLLAGEN, KHÔNG KHÔ CĂNG",
+     "c": "#8ff5cf"
+    },
+    {
+     "n": "DỊU NHẸ",
+     "s": "KHÔNG CỒN · VEGAN",
+     "c": "#e9b949"
+    }
+   ],
+   "subSticker": "DA KHÔNG KHÔ CĂNG SAU TẨY TRANG",
+   "bottleH": 660,
+   "bottleYoff": -170
+  },
+  {
+   "type": "trust",
+   "dur": 200,
+   "vos": [
+    {
+     "src": "avo5_trust_p.mp3",
+     "offset": 7
+    }
+   ],
+   "stickerText": "XUẤT XỨ EU · BA LAN",
+   "cardTitle": "EVELINE COSMETICS",
+   "cardSub": "KIỂM NGHIỆM DA LIỄU · TEM CHỐNG GIẢ · CBMP",
+   "bottleH": 760,
+   "bottleYoff": -150
+  },
+  {
+   "type": "cta",
+   "dur": 191,
+   "vos": [
+    {
+     "src": "avo6_cta_p.mp3",
+     "offset": 7
+    }
+   ],
+   "topSticker": "500ML DÙNG BỀN 2-3 THÁNG",
+   "urgency": "ƯU ĐÃI COMBO CÓ HẠN",
+   "button": "BẤM GIỎ HÀNG",
+   "pills": [
+    "CHÍNH HÃNG EU",
+    "FREESHIP",
+    "COMBO TIẾT KIỆM"
+   ],
+   "bgSrc": "aloe_skin.mp4",
+   "bottleH": 980,
+   "bottleYoff": -5
+  }
+ ]
 }
