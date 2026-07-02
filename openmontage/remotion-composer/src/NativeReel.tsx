@@ -29,6 +29,36 @@ const outline = (c: string, w = 2): string =>
   [[-w, -w], [w, -w], [-w, w], [w, w], [-w, 0], [w, 0], [0, -w], [0, w]]
     .map(([x, y]) => `${x}px ${y}px 0 ${c}`).join(", ");
 
+// CRAFT — per-beat color grade table (formulas copied from BrandFilm9 §GR). Each grade = a CSS `filter` on the
+// footage + a `wash` gradient blended over it (`blend`) so the shot reads as one deliberate emotional world.
+// cool/warm/hook/glow are BrandFilm9 verbatim; `cold`/`bright` are the new sad↔happy pair for LALA opposites:
+// cold = drained blue-cyan (the "bad" half — KHÓC/INH ỎI/MÀN HÌNH), bright = lifted warm gold (the "good" half).
+const GRADES: Record<string, { filt: string; wash: string; blend: any }> = {
+  cool:   { filt: "brightness(0.8) saturate(0.85) contrast(1.05)", wash: "linear-gradient(180deg, rgba(60,30,100,0.3), rgba(30,12,66,0.4))", blend: "multiply" },
+  warm:   { filt: "brightness(1.04) saturate(1.0) contrast(1.02)", wash: "linear-gradient(180deg, rgba(150,90,190,0.14), rgba(110,60,150,0.16))", blend: "soft-light" },
+  hook:   { filt: "brightness(0.99) saturate(0.6) contrast(1.05)", wash: "linear-gradient(180deg, rgba(150,108,196,0.32), rgba(96,63,152,0.42))", blend: "multiply" },
+  glow:   { filt: "brightness(1.02) saturate(0.9) contrast(1.03)", wash: "linear-gradient(180deg, rgba(150,108,192,0.16), rgba(112,72,160,0.2))", blend: "soft-light" },
+  // cold — the desaturated blue "bad half": drop light + saturation, push a cyan-navy multiply so the frame feels drained.
+  cold:   { filt: "brightness(0.82) saturate(0.68) contrast(1.06)", wash: "linear-gradient(180deg, rgba(40,80,140,0.34), rgba(18,40,90,0.46))", blend: "multiply" },
+  // bright — the lifted warm "good half": open the shadows, warm gold soft-light, gentle saturation for a sunny, alive feel.
+  bright: { filt: "brightness(1.08) saturate(1.08) contrast(1.02)", wash: "linear-gradient(180deg, rgba(255,214,150,0.16), rgba(255,180,120,0.2))", blend: "soft-light" },
+};
+
+// CRAFT — Ken Burns drift: a slow scale/translate applied over the WHOLE beat (interpolate on frame, eased) so no
+// clip stands still. `in`/`out` = push in / pull out; `left`/`right` = lateral pan. Returns the extra transform
+// string appended after the existing zoom scale — a beat WITHOUT `ken` gets "" (identity → legacy zoom unchanged).
+const kenTransform = (ken: string | undefined, f: number, dur: number): string => {
+  if (!ken) return "";
+  const t = interpolate(f, [0, Math.max(1, dur)], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp", easing: Easing.inOut(Easing.cubic) });
+  switch (ken) {
+    case "in":    return ` scale(${interpolate(t, [0, 1], [1.0, 1.12])})`;
+    case "out":   return ` scale(${interpolate(t, [0, 1], [1.12, 1.0])})`;
+    case "left":  return ` translateX(${interpolate(t, [0, 1], [3.5, -3.5])}%)`;
+    case "right": return ` translateX(${interpolate(t, [0, 1], [-3.5, 3.5])}%)`;
+    default:      return "";
+  }
+};
+
 // ── types ─────────────────────────────────────────────────────
 export type Theme = {
   bg: string;          // main scene background gradient
@@ -44,13 +74,19 @@ export type Theme = {
   baseColor: string;   // root bg solid
   captionClean?: boolean; // editorial thin-caption mode (optional — NOT the default for this shop)
   mist?: string;       // composite-mist clip (white-on-black smoke) blended at the hero/CTA bottle
+  grain?: boolean;     // OPT-IN film grain + vignette overlay (GrainOverlay). Default off → existing videos unchanged.
 };
 type VO = { src: string; offset: number };
 type Cap = { t: string; hot?: boolean };
 
 export type TransitionType = "cut" | "dissolve" | "fade_black" | "wipe" | "slide" | "zoom" | "whip";
-// fields every beat shares: entrance transition (adaptive-design P1) + optional VO lines
-type BeatCommon = { transitionIn?: TransitionType; vos?: VO[] };
+// CRAFT LAYER (ported from BrandFilm9, OPT-IN): a footage beat may declare a color `grade` (tone-map its clip
+// into one emotional world) and/or a `ken` Burns drift (constant slow motion so no shot stands still). Both are
+// OPTIONAL — a beat that omits them renders the exact legacy path. See GRADES table + Clip below.
+export type GradeType = "cool" | "warm" | "hook" | "glow" | "cold" | "bright";
+export type KenType = "in" | "out" | "left" | "right";
+// fields every beat shares: entrance transition (adaptive-design P1) + optional VO lines + optional craft grade/ken
+type BeatCommon = { transitionIn?: TransitionType; vos?: VO[]; grade?: GradeType; ken?: KenType };
 
 type Beat = BeatCommon & (
   | { type: "footageCaption"; dur: number; src: string; headline: Cap[]; pos?: number; size?: number; punch?: boolean; dark?: number; blur?: number; stickerTop?: number; stickerText?: string; bottle?: boolean; bottleH?: number; bottleYoff?: number; badges?: string[] }
@@ -114,15 +150,23 @@ const SceneTransition: React.FC<{ type: string; inFrames: number; outFrames?: nu
     </AbsoluteFill>;
   };
 
-const Clip: React.FC<{ t: Theme; src: string; dur: number; zoomFrom?: number; zoomTo?: number; blur?: number; dark?: number; punch?: boolean }> =
-  ({ t, src, dur, zoomFrom = 1.06, zoomTo = 1.14, blur = 0, dark = 0, punch }) => {
+const Clip: React.FC<{ t: Theme; src: string; dur: number; zoomFrom?: number; zoomTo?: number; blur?: number; dark?: number; punch?: boolean; grade?: GradeType; ken?: KenType }> =
+  ({ t, src, dur, zoomFrom = 1.06, zoomTo = 1.14, blur = 0, dark = 0, punch, grade, ken }) => {
     const f = useCurrentFrame();
     const base = interpolate(f, [0, dur], [zoomFrom, zoomTo]);
     const pk = punch ? interpolate(f, [0, 11], [1.14, 1], { extrapolateRight: "clamp", easing: Easing.out(Easing.cubic) }) : 1;
+    // CRAFT (opt-in): grade → tint the footage into an emotional world; ken → append a slow Burns drift.
+    // Both default to no-op — `g` is undefined and `kb` is "" when the beat omits them, so the transform/filter
+    // strings are byte-identical to the legacy path and existing videos (aloe/velvet) render unchanged.
+    const g = grade ? GRADES[grade] : undefined;
+    const kb = kenTransform(ken, f, dur);
+    const gradeFilt = g ? ` ${g.filt}` : "";
     return <AbsoluteFill style={{ backgroundColor: t.baseColor }}>
-      <AbsoluteFill style={{ transform: `scale(${base * pk})`, filter: blur ? `blur(${blur}px)` : undefined }}>
+      <AbsoluteFill style={{ transform: `scale(${base * pk})${kb}`, filter: (blur ? `blur(${blur}px)` : "") + gradeFilt || undefined }}>
         <OffthreadVideo src={staticFile(src)} muted style={{ width: "100%", height: "100%", objectFit: "cover" }} />
       </AbsoluteFill>
+      {/* grade wash — a blended color layer over the footage (below the vignette/scrim so captions stay legible) */}
+      {g && <AbsoluteFill style={{ background: g.wash, mixBlendMode: g.blend }} />}
       <AbsoluteFill style={{ background: "radial-gradient(ellipse 84% 72% at 50% 44%, transparent 42%, rgba(6,20,14,0.4))" }} />
       <AbsoluteFill style={{ background: `linear-gradient(180deg, ${t.fillBlend}, rgba(10,30,22,0.16)), rgba(6,20,14,${dark})`, mixBlendMode: dark ? "normal" : "soft-light" }} />
     </AbsoluteFill>;
@@ -231,7 +275,7 @@ const BeatView: React.FC<{ t: Theme; bottle: string; beat: Beat }> = ({ t, bottl
   switch (beat.type) {
     case "footageCaption":
       return <AbsoluteFill>
-        <Clip t={t} src={beat.src} dur={beat.dur} punch={beat.punch} dark={beat.dark} blur={beat.blur} zoomFrom={beat.punch ? 1.12 : 1.08} zoomTo={beat.punch ? 1.2 : 1.16} />
+        <Clip t={t} src={beat.src} dur={beat.dur} punch={beat.punch} dark={beat.dark} blur={beat.blur} grade={beat.grade} ken={beat.ken} zoomFrom={beat.punch ? 1.12 : 1.08} zoomTo={beat.punch ? 1.2 : 1.16} />
         {beat.bottle && <Bottle src={bottle} h={beat.bottleH ?? 1000} delay={4} yoff={beat.bottleYoff ?? 20} mist={t.mist} />}
         <KCap t={t} pos={beat.pos ?? 150} size={beat.size ?? 80} lines={beat.headline} />
         {beat.stickerText && <Sticker t={t} top={beat.stickerTop ?? 1480} rot={-2} delay={18} size={40}>{beat.stickerText}</Sticker>}
@@ -245,7 +289,7 @@ const BeatView: React.FC<{ t: Theme; bottle: string; beat: Beat }> = ({ t, bottl
 
     case "painList":
       return <AbsoluteFill>
-        <Clip t={t} src={beat.src} dur={beat.dur} dark={0.32} zoomFrom={1.12} zoomTo={1.04} />
+        <Clip t={t} src={beat.src} dur={beat.dur} dark={0.32} grade={beat.grade} ken={beat.ken} zoomFrom={1.12} zoomTo={1.04} />
         <KCap t={t} pos={160} size={74} lines={beat.headline} />
         <AbsoluteFill style={{ justifyContent: "flex-end", alignItems: "center", paddingBottom: 240, gap: 14 }}>
           {beat.pains.map((tx, i) => {
@@ -399,7 +443,7 @@ const BeatView: React.FC<{ t: Theme; bottle: string; beat: Beat }> = ({ t, bottl
     case "reviews": {
       const card = (d: number) => spring({ frame: f - d, fps, config: { damping: 16, stiffness: 150 } });
       return <AbsoluteFill>
-        <Clip t={t} src={beat.src} dur={beat.dur} blur={17} dark={0.56} zoomFrom={1.08} zoomTo={1.16} />
+        <Clip t={t} src={beat.src} dur={beat.dur} blur={17} dark={0.56} grade={beat.grade} ken={beat.ken} zoomFrom={1.08} zoomTo={1.16} />
         <div style={{ position: "absolute", top: 150, width: "100%", textAlign: "center", opacity: Math.min(1, card(0) * 1.3) }}>
           <div style={{ display: "inline-flex", alignItems: "center", gap: 10, background: "#fff", borderRadius: 12, padding: "10px 26px", fontFamily: MF, boxShadow: "0 8px 20px rgba(0,0,0,0.35)" }}>
             <span style={{ fontWeight: 900, fontSize: 36, color: t.orange }}>★ {beat.header}</span>
@@ -445,7 +489,7 @@ const BeatView: React.FC<{ t: Theme; bottle: string; beat: Beat }> = ({ t, bottl
         </AbsoluteFill>
       </>;
       return beat.bgSrc
-        ? <AbsoluteFill><Clip t={t} src={beat.bgSrc} dur={beat.dur} blur={16} dark={0.5} zoomFrom={1.08} zoomTo={1.16} />{inner}</AbsoluteFill>
+        ? <AbsoluteFill><Clip t={t} src={beat.bgSrc} dur={beat.dur} blur={16} dark={0.5} grade={beat.grade} ken={beat.ken} zoomFrom={1.08} zoomTo={1.16} />{inner}</AbsoluteFill>
         : <Bg t={t}><Sparkles />{inner}</Bg>;
     }
 
@@ -529,6 +573,20 @@ const JUNCTION_SFX: Record<string, { file: string; vol: number; dur: number } | 
   dissolve: null,
 };
 
+// CRAFT — film-grain + vignette finish (ported from BrandFilm9 §GradeOverlay). A top-level overlay: soft edge
+// vignette + a faint multiply darken + an animated fractalNoise grain (opacity 0.05, overlay). Gives the flat
+// digital render a "shot on a camera / graded in a suite" texture. OPT-IN via theme.grain — rendered ONCE over
+// the whole film, at the very end (above content, below LogoBar) only when enabled.
+const GrainOverlay: React.FC = () => {
+  const f = useCurrentFrame();
+  const gx = (f * 7) % 160, gy = (f * 13) % 160;   // drift the noise tile so grain shimmers instead of freezing
+  return <AbsoluteFill style={{ pointerEvents: "none" }}>
+    <AbsoluteFill style={{ background: "radial-gradient(ellipse 80% 68% at 50% 42%, transparent 46%, rgba(14,6,24,0.4))" }} />
+    <AbsoluteFill style={{ background: "linear-gradient(180deg, rgba(30,14,44,0.05), rgba(14,6,24,0.13))", mixBlendMode: "multiply" }} />
+    <AbsoluteFill style={{ opacity: 0.05, mixBlendMode: "overlay", backgroundImage: `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")`, backgroundPosition: `${gx}px ${gy}px` }} />
+  </AbsoluteFill>;
+};
+
 // white FLASH accent on the punchiest junctions (zoom/whip) — the "flash-cut" a human editor drops on big reveals
 const Flash: React.FC = () => {
   const f = useCurrentFrame();
@@ -577,6 +635,8 @@ export const NativeReel: React.FC<NativeReelProps & { brand?: string }> = ({ the
       {beats.map((b, i) => (i > 0 && (b.transitionIn === "zoom" || b.transitionIn === "whip"))
         ? <Sequence key={`fl${i}`} from={from[i]} durationInFrames={10}><Flash /></Sequence> : null)}
 
+      {/* CRAFT (opt-in): film grain + vignette finish over the whole film — only when theme.grain === true */}
+      {theme.grain && <GrainOverlay />}
       <LogoBar t={theme} logo={logo} />
     </AbsoluteFill>
   );

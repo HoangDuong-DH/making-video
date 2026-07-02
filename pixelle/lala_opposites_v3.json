@@ -1,0 +1,169 @@
+{
+ "brand": "LALALA BABY",
+ "bottle": "lala_opposites.png",
+ "logo": "lala_logo.png",
+ "bgm": "bgm.mp3",
+ "theme": {
+  "bg": "radial-gradient(125% 100% at 50% 30%, #E88DAD 0%, #C75E86 42%, #96375D 76%, #6E2444 100%)",
+  "goldBg": "radial-gradient(125% 100% at 50% 30%, #F7C99B 0%, #EFA55C 44%, #C97B33 78%, #8F5520 100%)",
+  "ink": "#4A1230",
+  "cardInk": "#8A2B55",
+  "accent": "#E85D8A",
+  "mint": "#FFD3E2",
+  "hot": "#FFE9A8",
+  "gold": "linear-gradient(135deg,#FBD9A8,#F0A35B)",
+  "orange": "#F58B4B",
+  "fillBlend": "rgba(232,141,173,0.16)",
+  "baseColor": "#6E2444",
+  "grain": true
+ },
+ "beats": [
+  {
+   "type": "footageCaption",
+   "dur": 78,
+   "src": "lala_b2.mp4",
+   "grade": "bright",
+   "ken": "in",
+   "blur": 18,
+   "dark": 0.12,
+   "headline": [
+    {"t": "LALALA BABY"}
+   ],
+   "pos": 150,
+   "size": 46,
+   "bottle": true,
+   "bottleH": 720,
+   "bottleYoff": 40,
+   "stickerText": "SÁCH VẢI SONG NGỮ CHO BÉ",
+   "stickerTop": 1500
+  },
+  {
+   "type": "footageCaption",
+   "dur": 132,
+   "transitionIn": "dissolve",
+   "src": "lala_cry.mp4",
+   "grade": "cold",
+   "ken": "in",
+   "dark": 0.42,
+   "punch": true,
+   "headline": [
+    {"t": "CRY"},
+    {"t": "KHÓC", "hot": true}
+   ],
+   "pos": 170,
+   "size": 72,
+   "vos": [{"src": "w1.wav", "offset": 8}]
+  },
+  {
+   "type": "footageCaption",
+   "dur": 132,
+   "transitionIn": "cut",
+   "src": "lala_laugh.mp4",
+   "grade": "bright",
+   "ken": "out",
+   "dark": 0.14,
+   "punch": true,
+   "headline": [
+    {"t": "LAUGH"},
+    {"t": "CƯỜI", "hot": true}
+   ],
+   "pos": 170,
+   "size": 72,
+   "vos": [{"src": "w2.wav", "offset": 8}]
+  },
+  {
+   "type": "footageCaption",
+   "dur": 143,
+   "transitionIn": "dissolve",
+   "src": "lala_noisy.mp4",
+   "grade": "hook",
+   "ken": "left",
+   "dark": 0.44,
+   "headline": [
+    {"t": "NOISY"},
+    {"t": "INH ỎI", "hot": true}
+   ],
+   "pos": 170,
+   "size": 72,
+   "vos": [{"src": "w3.wav", "offset": 8}]
+  },
+  {
+   "type": "footageCaption",
+   "dur": 174,
+   "transitionIn": "whip",
+   "src": "lala_b2.mp4",
+   "grade": "glow",
+   "ken": "in",
+   "dark": 0.16,
+   "headline": [
+    {"t": "CALM"},
+    {"t": "ÊM DỊU", "hot": true}
+   ],
+   "pos": 170,
+   "size": 72,
+   "bottle": true,
+   "bottleH": 760,
+   "bottleYoff": 300,
+   "vos": [{"src": "w4.wav", "offset": 8}]
+  },
+  {
+   "type": "footageCaption",
+   "dur": 142,
+   "transitionIn": "dissolve",
+   "src": "lala_screen.mp4",
+   "grade": "cold",
+   "ken": "right",
+   "dark": 0.48,
+   "headline": [
+    {"t": "SCREEN"},
+    {"t": "MÀN HÌNH", "hot": true}
+   ],
+   "pos": 170,
+   "size": 72,
+   "vos": [{"src": "w5.wav", "offset": 8}]
+  },
+  {
+   "type": "footageCaption",
+   "dur": 145,
+   "transitionIn": "cut",
+   "src": "lala_read1.mp4",
+   "grade": "warm",
+   "ken": "in",
+   "dark": 0.16,
+   "punch": true,
+   "headline": [
+    {"t": "BOOK"},
+    {"t": "TRANG SÁCH", "hot": true}
+   ],
+   "pos": 170,
+   "size": 72,
+   "bottle": true,
+   "bottleH": 760,
+   "bottleYoff": 300,
+   "badges": [
+    "SÁCH DẠY BÉ ĐỐI LẬP",
+    "MẸ CHỌN PHÍA NÀO?"
+   ],
+   "vos": [{"src": "w6.wav", "offset": 8}]
+  },
+  {
+   "type": "cta",
+   "dur": 144,
+   "transitionIn": "fade_black",
+   "grade": "bright",
+   "ken": "in",
+   "topSticker": "BÉ HỌC OPPOSITES · SONG NGỮ",
+   "urgency": "QUÀ ĐẦY THÁNG Ý NGHĨA",
+   "button": "CHỌN TRANG SÁCH",
+   "pills": [
+    "VẢI AN TOÀN",
+    "0-3 TUỔI",
+    "FREESHIP"
+   ],
+   "bgSrc": "lala_read2.mp4",
+   "bottleH": 620,
+   "bottleYoff": -290,
+   "vos": [{"src": "w7.wav", "offset": 8}]
+  }
+ ]
+}
