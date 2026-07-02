@@ -176,6 +176,12 @@ def test_no_fragile_glyph_on_clean_headline():
     assert not any(i["code"] == "fragile_glyph" for i in r["issues"])
 
 
+def test_fragile_glyph_circumflex_above_mark_flagged():  # serum evidence: Ấ (THẤM→THÂM), Ế (THIẾU→THIÊU)
+    for head in ("THẤM NHANH", "THIẾU SỨC"):
+        r = taste_floor(_with_beats([{**CLEAN["beats"][0], "headline": [{"t": head}]}] + CLEAN["beats"][1:]))
+        assert any(i["code"] == "fragile_glyph" for i in r["issues"]), head
+
+
 def test_tuyet_voi_superlative_flagged():  # audit C-M1: align superlative list with the ADAS evaluator
     r = taste_floor(_with_beats([{**CLEAN["beats"][0], "headline": [{"t": "Cảm giác tuyệt vời cho da"}]}] + CLEAN["beats"][1:]))
     assert any(i["code"] == "superlative" for i in r["issues"])

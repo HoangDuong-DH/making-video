@@ -1,0 +1,132 @@
+{
+ "brand": "BEAUTY VISAGE",
+ "bottle": "serum_bottle.png",
+ "logo": "beauty_visage_logo.png",
+ "bgm": "bgm.mp3",
+ "theme": {
+  "bg": "radial-gradient(125% 100% at 50% 28%, #6E4A9E 0%, #4A2E78 42%, #2A1A52 76%, #17102E 100%)",
+  "goldBg": "radial-gradient(125% 100% at 50% 30%, #B57EDC 0%, #8E6AC8 44%, #5A3E96 78%, #2A1A52 100%)",
+  "ink": "#17102E",
+  "cardInk": "#3A2566",
+  "accent": "#B57EDC",
+  "mint": "#E6D6FA",
+  "hot": "#EAD1FF",
+  "gold": "linear-gradient(135deg,#D6BCF5,#B57EDC)",
+  "orange": "#C24B8E",
+  "fillBlend": "rgba(181,126,220,0.16)",
+  "baseColor": "#17102E",
+  "grain": true
+ },
+ "beats": [
+  {
+   "type": "footageCaption",
+   "dur": 172,
+   "src": "serum_ai_hero.mp4",
+   "dark": 0.15,
+   "headline": [
+    {"t": "Retinol + Multivitamin"},
+    {"t": "Nghi Thức Đêm", "hot": true}
+   ],
+   "pos": 130,
+   "size": 60,
+   "vos": [{"src": "sv1.wav", "offset": 8}]
+  },
+  {
+   "type": "footageCaption",
+   "dur": 162,
+   "transitionIn": "slide",
+   "src": "serum_night.mp4",
+   "grade": "cold",
+   "ken": "in",
+   "dark": 0.4,
+   "punch": true,
+   "headline": [
+    {"t": "Cuối Ngày Da"},
+    {"t": "Thiếu Sức Sống?", "hot": true}
+   ],
+   "pos": 168,
+   "size": 68,
+   "vos": [{"src": "sv2.wav", "offset": 8}]
+  },
+  {
+   "type": "footageCaption",
+   "dur": 171,
+   "transitionIn": "zoom",
+   "src": "serum_ai_hero.mp4",
+   "dark": 0.18,
+   "headline": [
+    {"t": "Retinol · Multivitamin"},
+    {"t": "Thấm Nhanh, Nhẹ Dịu", "hot": true}
+   ],
+   "pos": 150,
+   "size": 58,
+   "vos": [{"src": "sv3.wav", "offset": 8}]
+  },
+  {
+   "type": "valueCards",
+   "dur": 170,
+   "transitionIn": "wipe",
+   "grain": true,
+   "headline": [
+    {"t": "Dưỡng Da Mỗi Đêm", "hot": true}
+   ],
+   "cards": [
+    {"n": "MỊN MƯỢT", "s": "Da mịn mượt hơn mỗi sáng", "c": "#B57EDC"},
+    {"n": "CĂNG BÓNG", "s": "Cấp ẩm, da căng bóng", "c": "#D6488C"},
+    {"n": "SÁNG KHỎE", "s": "Da sáng khỏe, tươi tắn hơn", "c": "#8E6AC8"}
+   ],
+   "subSticker": "NGHI THỨC DƯỠNG ĐÊM",
+   "bottleH": 470,
+   "bottleYoff": -480,
+   "vos": [{"src": "sv4.wav", "offset": 8}]
+  },
+  {
+   "type": "footageCaption",
+   "dur": 160,
+   "transitionIn": "fade_black",
+   "src": "serum_glow.mp4",
+   "grade": "glow",
+   "ken": "out",
+   "dark": 0.16,
+   "headline": [
+    {"t": "Sáng Dậy Da"},
+    {"t": "Mượt Mà, Rạng Rỡ", "hot": true}
+   ],
+   "pos": 168,
+   "size": 68,
+   "vos": [{"src": "sv5.wav", "offset": 8}]
+  },
+  {
+   "type": "trust",
+   "dur": 151,
+   "transitionIn": "fade_black",
+   "grade": "bright",
+   "ken": "in",
+   "origin": "ru",
+   "originText": "NHẬP KHẨU CHÍNH NGẠCH",
+   "stickerText": "CHÍNH HÃNG · HÀNG NHẬP NGA",
+   "cardTitle": "BEAUTY VISAGE",
+   "cardSub": "RETINOL + MULTIVITAMIN · CHÍNH HÃNG NGA",
+   "vos": [{"src": "sv6.wav", "offset": 8}]
+  },
+  {
+   "type": "cta",
+   "dur": 150,
+   "transitionIn": "fade_black",
+   "grade": "bright",
+   "ken": "in",
+   "topSticker": "SERUM RETINOL · DƯỠNG ĐÊM",
+   "urgency": "ƯU ĐÃI CÓ HẠN",
+   "button": "THÊM VÀO GIỎ",
+   "pills": [
+    "CHÍNH HÃNG NGA",
+    "KHÔNG NHỜN",
+    "FREESHIP"
+   ],
+   "bgSrc": "serum_night.mp4",
+   "bottleH": 600,
+   "bottleYoff": -300,
+   "vos": [{"src": "sv7.wav", "offset": 8}]
+  }
+ ]
+}

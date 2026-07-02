@@ -23,13 +23,13 @@ MIN_SECONDS = 30                      # video-min-duration rule
 MAX_CAPTION_WORDS = 12                # on-screen baked text stays readable
 JUDGE_PASS = 0.6                      # vision-judge score gate
 # glyphs Montserrat (the headline font, with text-shadow OUTLINE) drops a stacked mark on in ALL-CAPS —
-# verified by torture-render 2026-07-02: Ẫ→Â, Ề→Ê, Ằ→Ă drop; Ấ Ố Ớ Ô Ỉ Ậ render CORRECTLY (the earlier
-# Ỉ/Ấ failures were the Be Vietnam Pro detour + long-diagonal outline, both reverted). UPPERCASE only —
-# lowercase renders fine ("vẫn", "chỉ" are everyday Vietnamese). Flag so the author rewords BEFORE render.
-# + Ồ→Ô drop verified on the lala_opposites_v2 render 2026-07-02 ("ỒN ÀO" headline baked as "ÔN ÀO") —
-#   same grave-over-circumflex class as Ề. KCap headline path only (the cta urgency pill renders Ầ fine),
-#   but the floor can't tell surfaces apart, so only evidence-confirmed broken glyphs go in this set.
-_FRAGILE_GLYPHS = set("ẪỀẰỒ")
+# the whole CIRCUMFLEX/BREVE + ABOVE-MARK class: an above-mark (sắc/huyền/hỏi/ngã) stacked ON TOP of a
+# circumflex (Â/Ê/Ô) or breve (Ă) hat sits too high and the font clips it — verified by serum render
+# 2026-07-02: "THẤM"→"THÂM", "THIẾU"→"THIÊU", "CUỐI"→"CUÔI", "SỐNG"→"SÔNG", "MỖI"→"MÔI"; and by
+# lala_opposites_v2 ("ỒN ÀO"→"ÔN ÀO"). Also Ỉ (hook-above on plain i, no dot in caps) drops. UPPERCASE
+# only — lowercase renders fine ("vẫn", "chỉ", "thấm"). NOT the dot-below class (Ậ Ệ Ộ Ặ): the mark is
+# BELOW the hat so nothing clips → excluded. Flag so the author rewords / Title-Cases BEFORE render.
+_FRAGILE_GLYPHS = set("ẤẦẨẪẾỀỂỄỐỒỔỖẮẰẲẴỈ")
 
 # empty superlatives (word-boundary matched so "số 1" does NOT hit "số 12").
 # Keep ALIGNED with adas_domains/koc_authoring/evaluator.py _AI_TELL (isolation forbids importing across).
