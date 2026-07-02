@@ -23,11 +23,14 @@ MIN_SECONDS = 30                      # video-min-duration rule
 MAX_CAPTION_WORDS = 12                # on-screen baked text stays readable
 JUDGE_PASS = 0.6                      # vision-judge score gate
 # glyphs some webfonts (Be Vietnam Pro via Chromium/Remotion) render with a DROPPED diacritic in ALL-CAPS —
-# flag so a human rewords BEFORE render (confirmed by eye: Ẫ U+1EAA → renders as Ã). Extend as more are found.
-_FRAGILE_GLYPHS = set("ẪẫỈỉ")   # Ẫ→Ã, Ỉ→Í in caps via Be Vietnam Pro/Chromium; extend as more are found
+# flag so a human rewords BEFORE render (confirmed by eye: Ẫ U+1EAA → renders as Ã; Ỉ → Í). UPPERCASE only:
+# lowercase ẫ/ỉ render fine ("chỉ", "vẫn" are everyday Vietnamese — flagging them would be constant noise).
+_FRAGILE_GLYPHS = set("ẪỈ")
 
-# empty superlatives (word-boundary matched so "số 1" does NOT hit "số 12")
-_SUPERLATIVE_RE = re.compile(r"\b(?:tốt nhất|số 1|số một|hoàn hảo|thần kỳ|duy nhất|vô địch|đỉnh nhất)\b", re.IGNORECASE)
+# empty superlatives (word-boundary matched so "số 1" does NOT hit "số 12").
+# Keep ALIGNED with adas_domains/koc_authoring/evaluator.py _AI_TELL (isolation forbids importing across).
+_SUPERLATIVE_RE = re.compile(
+    r"\b(?:tốt nhất|số 1|số một|hoàn hảo|tuyệt vời|thần kỳ|duy nhất|vô địch|đỉnh nhất)\b", re.IGNORECASE)
 # Vietnamese = Latin + these diacritic letters; any other alpha char = a foreign-script leak (Hangul/kana/Han…)
 _VN_DIACRITICS = set("ăâđêôơưàáảãạằắẳẵặầấẩẫậèéẻẽẹềếểễệìíỉĩịòóỏõọồốổỗộờớởỡợùúủũụừứửữựỳýỷỹỵ")
 _ALLOWED_LETTERS = set(string.ascii_lowercase) | _VN_DIACRITICS
@@ -105,6 +108,10 @@ def taste_floor(data: dict, fps: int = 30) -> dict:
     present_trs = [b.get("transitionIn") for b in beats if b.get("transitionIn")]
     if len(beats) >= 3 and len(present_trs) == len(beats) and len(set(present_trs)) == 1:
         add("transition_monotony", "soft", "mọi shot dùng cùng 1 transition")   # unknown/absent ≠ uniform
+    if len(beats) >= 3 and not present_trs:
+        # the REAL production monotony (audit C-H3): nobody authored transitions → engine defaults every
+        # junction to the same dissolve. apply_transitions in editor.finalize should have filled these.
+        add("transition_unset", "soft", "chưa author transition — mọi junction sẽ là dissolve mặc định")
     durs = [b.get("dur") for b in beats if _is_num(b.get("dur"))]
     if len(durs) >= 3 and len(set(durs)) == 1:
         add("duration_uniform", "soft", "thời lượng shot đồng đều = máy móc")

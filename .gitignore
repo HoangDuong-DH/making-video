@@ -22,3 +22,7 @@ external_repos/moviepy/
 
 # verify smoke artifact
 _verify_smoke.png
+
+# run logs / error dumps
+*.err
+*.log

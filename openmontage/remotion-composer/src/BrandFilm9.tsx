@@ -9,7 +9,8 @@ import { wipe } from "@remotion/transitions/wipe";
 import { loadFont } from "@remotion/google-fonts/Montserrat";
 import { KARAOKE_VV } from "./karaokeVV";
 
-const transFor = (name: string) => {
+// returns mixed presentation kinds — a union of TransitionPresentation<T> breaks the generic; any is correct here
+const transFor = (name: string): import("@remotion/transitions").TransitionPresentation<any> => {
   switch (name) {
     case "slideU": return slide({ direction: "from-bottom" });
     case "slideR": return slide({ direction: "from-right" });

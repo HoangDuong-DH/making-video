@@ -10,8 +10,8 @@ description: Anti-AI-slop taste for KOC/Shopee product videos (VN cosmetics). Re
 ## 0. LISTING READ (đọc trước khi dựng — như "Brief Inference")
 Suy ra từ **chính listing** (đừng nhảy vào tông mặc định):
 - Loại sản phẩm (tẩy trang / serum / kem / SPF…), xuất xứ (Nga/EU = **nguồn gốc**, không phải hiệu quả).
-- **Tông bộ ảnh CỦA listing đó** (palette, mood) → **match nó** ([[match-listing-visual-identity]]).
-- Audience: feed Shopee VN xem **tắt tiếng** → subtitle mọi cảnh. Ràng buộc luật QC mỹ phẩm VN.
+- **Tông bộ ảnh CỦA listing đó** (palette, mood) → **match nó** ([[match-listing-visual-identity]], xem `docs/memory-glossary.md`).
+- Audience: feed Shopee VN xem **tắt tiếng** → **subtitle-VO nhỏ mọi cảnh** (feed tắt tiếng vẫn hiểu) — còn **HEADLINE overlay lớn thì tiết chế**, không phải cảnh nào cũng cần. Ràng buộc luật QC mỹ phẩm VN.
 - Xuất **một dòng "Video Read"**: *"Đọc như: [sản phẩm] cho [audience], tông [palette/mood theo listing], nghiêng [arc/energy]."* Mơ hồ → hỏi ĐÚNG 1 câu, không đoán bừa.
 
 ## 0.5 CHUẨN GU — ground-truth từ `openmontage/remotion-composer/out/ref` (QUAN TRỌNG NHẤT)
@@ -27,6 +27,8 @@ Học từ ref thật user cung cấp. Có **3 mode gu cao**, chung một tinh t
 - Nhồi chữ mọi cảnh, thiếu khoảng thở → **tiết chế**: nhiều shot KHÔNG cần chữ.
 > Nguyên tắc vàng: **"để hình ảnh nói, chữ chỉ điểm xuyết"** — ngược với template hiện tại (chữ hét, hình làm nền).
 
+**Bar của shop hiện tại = v16 bold-rich** (headline 2 tông + icon + thẻ + pill) — user chấm bản clean-minimal 4/10; clean/editorial (captionClean/mist) là TUỲ CHỌN trong engine, chỉ dùng khi listing yêu cầu.
+
 ## 1. BA DIAL (đặt sau Video Read; mọi quyết định layout/motion/density bị gate bởi đây)
 - **`SHOT_VARIANCE: 6`** (1 đối xứng đều → 10 phá cách): đa dạng shot-type/khung, **KHÔNG mọi shot căn giữa giống nhau**.
 - **`MOTION_ENERGY: 6`** (1 tĩnh → 10 điện ảnh): nhanh nhưng **có ĐỘNG CƠ**; transition đa dạng (cut/dissolve/slide/wipe/zoom/fade_black), **CTA lắng** (fade_black).
@@ -36,7 +38,7 @@ Dial inference: sang trọng/premium → 6–7 / 5–6 / 3 · trẻ/năng độn
 
 ## 2. ANTI-DEFAULT (danh sách "AI-tell" của VIDEO — cấm rơi vào mặc định)
 - Mọi shot **căn giữa / cùng một layout** → dùng `SHOT_VARIANCE`.
-- **MỘT transition lặp toàn bộ** (crossfade everywhere) → dùng transition library đã có (P1b).
+- **MỘT transition lặp toàn bộ** (crossfade everywhere) → transition đã được author tự động qua selector + engine (P1 DONE, wired trong `editor.finalize`).
 - Footage **stock generic** không khớp ingredient/sản phẩm; hook-clip trùng result-clip.
 - **"Phèn"**: quá nhiều particle/glow, gold chóe, oversaturate → tiết chế, vignette sâu, champagne-gold.
 - **Superlative rỗng**: tốt nhất / số 1 / hoàn hảo / thần kỳ / duy nhất.
@@ -50,7 +52,7 @@ Dial inference: sang trọng/premium → 6–7 / 5–6 / 3 · trẻ/năng độn
 ## 3. FLOOR CỨNG (không thương lượng)
 - **≥30s** ([[video-min-duration]]); arc **opening→benefit→proof→trust→cta**; CTA **lắng** (fade_black).
 - **Compliance VN fail-closed** (không trị/đặc trị/điều trị/100%/vĩnh viễn/tái tạo) — grounded `compliance.py`.
-- Text tiếng Việt **CÓ DẤU**, font phủ đủ glyph HOA (Montserrat rớt Ẫ/Ề/Ằ → headline dùng Be Vietnam Pro).
+- Text tiếng Việt **CÓ DẤU**. Headline dùng **outline bằng text-shadow (KHÔNG stroke)**; glyph HOA: Montserrat rớt Ẫ/Ề/Ằ, Be Vietnam Pro CŨNG rớt Ẫ→Ã, Ỉ→Í → **NÉ các glyph này trong copy** (QA tự bắt qua `taste_critic._FRAGILE_GLYPHS` trước render).
 
 ## 4. KHI NÀO GỌI SKILL NÀY
 Trước khi: (a) Bộ não soạn/ sửa **VideoPlan**; (b) **editor critic** chấm; (c) **taste-critic gate** (#2) chấm render. Nó là **rubric semantic** — tầng LLM của critic; tầng floor tất định kiểm các mục "cứng" ở trên.

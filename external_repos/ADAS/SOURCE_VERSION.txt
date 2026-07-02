@@ -1,0 +1,1 @@
+snapshot không VCS — upstream: https://github.com/ShengranHu/ADAS — acquired 2026-06/07, chưa pin

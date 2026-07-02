@@ -11,11 +11,13 @@ from adas_domains.video_plan_authoring.datasets import TOY_BRIEFS
 
 TASKS = TOY_BRIEFS[:1]
 
-_PLAN_JSON = ('{"theme":"aloe","target_seconds":20,"shots":['
-              '{"role":"opening","caption":"Da bạn cần làm sạch dịu nhẹ","seconds":4,"transition_in":"fade_black","asset_ref":"aloe_leaf"},'
-              '{"role":"benefit","caption":"Cấp ẩm tức thì cho da","seconds":6,"transition_in":"dissolve","asset_ref":"aloe_texture"},'
-              '{"role":"proof","caption":"Chiết xuất lô hội dịu nhẹ","seconds":5,"transition_in":"cut","asset_ref":"aloe_bottle"},'
-              '{"role":"cta","caption":"Thêm vào giỏ ngay hôm nay","seconds":5,"transition_in":"fade_black","asset_ref":"aloe_bottle"}],'
+_PLAN_JSON = ('{"theme":"aloe","target_seconds":34,"shots":['
+              '{"role":"opening","caption":"Da bạn cần làm sạch dịu nhẹ","seconds":5,"transition_in":"fade_black","asset_ref":"aloe_leaf"},'
+              '{"role":"benefit","caption":"Cấp ẩm tức thì cho da","seconds":6,"transition_in":"slide","asset_ref":"aloe_texture"},'
+              '{"role":"benefit","caption":"Sạch makeup một lần lau","seconds":6,"transition_in":"dissolve","asset_ref":"aloe_model"},'
+              '{"role":"proof","caption":"Chiết xuất lô hội dịu nhẹ","seconds":6,"transition_in":"cut","asset_ref":"aloe_bottle"},'
+              '{"role":"trust","caption":"Chính hãng nhập khẩu Châu Âu","seconds":5,"transition_in":"wipe","asset_ref":"aloe_bottle"},'
+              '{"role":"cta","caption":"Thêm vào giỏ ngay hôm nay","seconds":6,"transition_in":"fade_black","asset_ref":"aloe_leaf"}],'
               '"cta":{"text":"Thêm vào giỏ ngay"}}')
 _CAPTION_LIST = '["Da cần làm sạch dịu nhẹ","Cấp ẩm tức thì","Chiết xuất lô hội dịu nhẹ","Thêm vào giỏ ngay"]'
 

@@ -1,6 +1,11 @@
+from pathlib import Path
+
 from PIL import Image
-src = r"D:\KOC-Video-Studio\openmontage\remotion-composer\out\SẢ CHANH - DẠNG XỊT 500ML.png"
-dst = r"D:\KOC-Video-Studio\openmontage\remotion-composer\public\cut_sachanh.png"
+
+# relative to this script — the studio folder stays portable (audit A-L7: no absolute D:\ paths)
+_RC = Path(__file__).resolve().parent / "remotion-composer"
+src = str(_RC / "out" / "SẢ CHANH - DẠNG XỊT 500ML.png")
+dst = str(_RC / "public" / "cut_sachanh.png")
 img = Image.open(src).convert("RGBA")
 c = img.getpixel((5, 5))
 print("corner px:", c, flush=True)

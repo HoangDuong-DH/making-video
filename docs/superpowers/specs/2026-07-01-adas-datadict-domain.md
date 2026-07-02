@@ -1,5 +1,7 @@
 # ADAS domain #2 — DATA-DICT (video-plan) authoring  ·  PROPOSAL (plan-first, no code until approved)
 
+> **Status (2026-07-02):** ĐÃ BUILD (commit ace2059, ab32b74). Evaluator giờ có thêm **sàn thời lượng ≥30s** và đối chiếu `target_seconds` của brief. Chạy: `run_adas --domain video_plan`.
+
 > Extends the ADAS offline optimizer (P0 = COPY, DONE, commit ef1247a) to a second, harder domain: agents that
 > AUTHOR the video *plan* (the "brain" data dict) — shot list + captions + transitions + timing + structure —
 > BEFORE it compiles to NativeReel props. Same safety envelope as P0. **Render-free** — the fitness is a PROXY,
@@ -46,11 +48,11 @@ claimed as truth:
 - **arc** — expected beats present + ordered (opening first … cta last, ≥1 benefit, some trust/proof). Grounds:
   commercial-video narrative arc.
 - **pacing** — total within ±20% of target; avg shot in a sane band; duration VARIANCE > 0 (anti-uniform).
-  Grounds: [ref-video-technique] (quick pacing/staggered), [taste-guardrail] (anti-"máy móc").
+  Grounds: [ref-video-technique] (xem `docs/memory-glossary.md`) (quick pacing/staggered), [taste-guardrail] (anti-"máy móc").
 - **transition_fit** — not all-identical; opening isn't a hard cut; cta settles (fade_black); variety count.
   Grounds: `transitions.select_transition` intent + adaptive-design gap #1.
 - **caption_craft** — benefit coverage (captions mention brief benefits), NO AI-slop superlatives, VN diacritics,
-  on-screen length sane. Grounds: [taste-guardrail] + [clip-quality-and-baked-text].
+  on-screen length sane. Grounds: [taste-guardrail] + [clip-quality-bar-and-baked-text].
 - **asset_grounding** — fraction of shots referencing PROVIDED assets; penalize invented refs + over-reuse of one
   asset. Grounds: [match-listing-visual-identity] (use THIS listing's assets, no cross-product).
 - **anti_slop** — penalize duplicate captions + fully-templated uniformity (all shots same dur/transition).

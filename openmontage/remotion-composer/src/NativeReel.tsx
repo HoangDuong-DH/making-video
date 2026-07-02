@@ -38,25 +38,33 @@ export type Theme = {
   orange: string;      // CTA button
   fillBlend: string;   // Clip soft-light tint, e.g. "rgba(20,90,60,0.16)"
   baseColor: string;   // root bg solid
+  captionClean?: boolean; // editorial thin-caption mode (optional — NOT the default for this shop)
+  mist?: string;       // composite-mist clip (white-on-black smoke) blended at the hero/CTA bottle
 };
 type VO = { src: string; offset: number };
 type Cap = { t: string; hot?: boolean };
 
-type Beat =
-  | { type: "footageCaption"; dur: number; src: string; headline: Cap[]; pos?: number; size?: number; punch?: boolean; dark?: number; blur?: number; stickerTop?: number; stickerText?: string; bottle?: boolean; bottleH?: number; bottleYoff?: number; badges?: string[]; vos?: VO[] }
-  | { type: "painList"; dur: number; src: string; headline: Cap[]; pains: string[]; vos?: VO[] }
-  | { type: "productChips"; dur: number; stickerText: string; chips: string[]; subLine?: string; chipDelay?: number; subAt?: number; bottleH?: number; bottleYoff?: number; vos?: VO[] }
-  | { type: "valueCards"; dur: number; headline: Cap[]; bigNumber?: string; cards: { n: string; s: string; c: string }[]; subSticker?: string; bottleH?: number; bottleYoff?: number; vos?: VO[] }
-  | { type: "ingredientMacros"; dur: number; items: { src: string; name: string; sub: string; c: string }[]; vos?: VO[] }
-  | { type: "steps"; dur: number; headline: Cap[]; steps: { n?: string; tag?: string; t: string; c: string }[]; footerSticker?: string; bottleH?: number; bottleYoff?: number; vos?: VO[] }
-  | { type: "trust"; dur: number; stickerText: string; cardTitle: string; cardSub: string; bottleH?: number; bottleYoff?: number; vos?: VO[] }
-  | { type: "reviews"; dur: number; src: string; header: string; reviews: { u: string; c: string; t: string; v: string }[]; vos?: VO[] }
-  | { type: "cta"; dur: number; topSticker: string; urgency: string; button: string; pills: string[]; bgSrc?: string; bottleH?: number; bottleYoff?: number; vos?: VO[] }
-  | { type: "comboBottles"; dur: number; headline: Cap[]; bottles: { src: string; n: string; r: string; c: string }[]; footerSticker?: string; vos?: VO[] };
+export type TransitionType = "cut" | "dissolve" | "fade_black" | "wipe" | "slide" | "zoom" | "whip";
+// fields every beat shares: entrance transition (adaptive-design P1) + optional VO lines
+type BeatCommon = { transitionIn?: TransitionType; vos?: VO[] };
+
+type Beat = BeatCommon & (
+  | { type: "footageCaption"; dur: number; src: string; headline: Cap[]; pos?: number; size?: number; punch?: boolean; dark?: number; blur?: number; stickerTop?: number; stickerText?: string; bottle?: boolean; bottleH?: number; bottleYoff?: number; badges?: string[] }
+  | { type: "painList"; dur: number; src: string; headline: Cap[]; pains: string[] }
+  | { type: "productChips"; dur: number; stickerText: string; chips: string[]; subLine?: string; chipDelay?: number; subAt?: number; bottleH?: number; bottleYoff?: number }
+  | { type: "valueCards"; dur: number; headline: Cap[]; bigNumber?: string; cards: { n: string; s: string; c: string }[]; subSticker?: string; bottleH?: number; bottleYoff?: number }
+  | { type: "ingredientMacros"; dur: number; items: { src: string; name: string; sub: string; c: string }[] }
+  | { type: "steps"; dur: number; headline: Cap[]; steps: { n?: string; tag?: string; t: string; c: string }[]; footerSticker?: string; bottleH?: number; bottleYoff?: number }
+  | { type: "trust"; dur: number; stickerText: string; cardTitle: string; cardSub: string; bottleH?: number; bottleYoff?: number; origin?: "eu" | "ru" | "none"; originText?: string }
+  | { type: "reviews"; dur: number; src: string; header: string; reviews: { u: string; c: string; t: string; v: string }[] }
+  | { type: "cta"; dur: number; topSticker: string; urgency: string; button: string; pills: string[]; bgSrc?: string; bottleH?: number; bottleYoff?: number }
+  | { type: "comboBottles"; dur: number; headline: Cap[]; bottles: { src: string; n: string; r: string; c: string }[]; footerSticker?: string }
+);
 
 export type NativeReelProps = {
   theme: Theme;
   bottle: string;   // product cutout asset
+  logo?: string;    // co-brand strip logo (defaults to eveline_logo.png for back-compat)
   bgm: string;
   beats: Beat[];
 };
@@ -120,7 +128,7 @@ const KCap: React.FC<{ t: Theme; lines: Cap[]; pos: number; size?: number }> = (
   const f = useCurrentFrame(); const { fps } = useVideoConfig();
   // `theme.captionClean` → editorial/ref7 style: white, thin, soft shadow, NO stroke/gold-slab/underline
   // (opposite of the AI-slop template). Default (unset) keeps the legacy heavy hierarchy for existing videos.
-  const clean = !!(t as any).captionClean;
+  const clean = !!t.captionClean;
   return <AbsoluteFill style={{ justifyContent: "flex-start", alignItems: "center", paddingTop: pos, pointerEvents: "none" }}>
     <div style={{ textAlign: "center", fontFamily: HF, lineHeight: clean ? 1.16 : 1.04, padding: "0 44px" }}>
       {lines.map((ln, i) => {
@@ -220,7 +228,7 @@ const BeatView: React.FC<{ t: Theme; bottle: string; beat: Beat }> = ({ t, bottl
     case "footageCaption":
       return <AbsoluteFill>
         <Clip t={t} src={beat.src} dur={beat.dur} punch={beat.punch} dark={beat.dark} blur={beat.blur} zoomFrom={beat.punch ? 1.12 : 1.08} zoomTo={beat.punch ? 1.2 : 1.16} />
-        {beat.bottle && <Bottle src={bottle} h={beat.bottleH ?? 1000} delay={4} yoff={beat.bottleYoff ?? 20} mist={(t as any).mist} />}
+        {beat.bottle && <Bottle src={bottle} h={beat.bottleH ?? 1000} delay={4} yoff={beat.bottleYoff ?? 20} mist={t.mist} />}
         <KCap t={t} pos={beat.pos ?? 150} size={beat.size ?? 80} lines={beat.headline} />
         {beat.stickerText && <Sticker t={t} top={beat.stickerTop ?? 1480} rot={-2} delay={18} size={40}>{beat.stickerText}</Sticker>}
         {beat.badges && <AbsoluteFill style={{ justifyContent: "flex-end", alignItems: "center", paddingBottom: 250 }}>
@@ -327,7 +335,7 @@ const BeatView: React.FC<{ t: Theme; bottle: string; beat: Beat }> = ({ t, bottl
       const flagP = spring({ frame: f - 16, fps, config: { damping: 13, stiffness: 150 } });
       const wave = Math.sin(f / 14) * 3;
       const emblem = spring({ frame: f - 22, fps, config: { damping: 14, stiffness: 150 } });
-      const origin = (beat as any).origin ?? "eu";          // "eu" (EU+Poland) | "ru" (Russia) | "none" — data-driven, not hardcoded
+      const origin = beat.origin ?? "eu";          // "eu" (EU+Poland) | "ru" (Russia) | "none" — data-driven, not hardcoded
       const euStars = Array.from({ length: 12 }, (_, k) => { const ang = (k / 12) * 2 * Math.PI - Math.PI / 2; return [50 + 33 * Math.cos(ang), 50 + 33 * Math.sin(ang)]; });
       const Flag: React.FC<{ rot: number; children: React.ReactNode }> = ({ rot, children }) =>
         <div style={{ width: 132, height: 88, borderRadius: 9, overflow: "hidden", boxShadow: "0 10px 24px rgba(0,0,0,0.45)", border: "2px solid rgba(255,255,255,0.5)", transform: `rotate(${rot}deg)` }}>{children}</div>;
@@ -348,7 +356,7 @@ const BeatView: React.FC<{ t: Theme; bottle: string; beat: Beat }> = ({ t, bottl
               <span style={{ fontFamily: MF, fontWeight: 900, fontSize: 50, color: "#fff", letterSpacing: 1, whiteSpace: "nowrap" }}>CHÍNH HÃNG</span>
             </div>
             {/* origin pill hangs BELOW the circle (absolute) so the circle stays dead-center in the frame */}
-            <div style={{ position: "absolute", top: "100%", left: "50%", transform: "translateX(-50%)", marginTop: 26, whiteSpace: "nowrap", fontFamily: MF, fontWeight: 800, fontSize: 32, color: "#0e2750", background: "linear-gradient(135deg,#fff,#cfe2ff)", padding: "11px 36px", borderRadius: 999, boxShadow: "0 10px 26px rgba(0,0,0,0.42)" }}>{(beat as any).originText ?? "NHẬP KHẨU CHÂU ÂU"}</div>
+            <div style={{ position: "absolute", top: "100%", left: "50%", transform: "translateX(-50%)", marginTop: 26, whiteSpace: "nowrap", fontFamily: MF, fontWeight: 800, fontSize: 32, color: "#0e2750", background: "linear-gradient(135deg,#fff,#cfe2ff)", padding: "11px 36px", borderRadius: 999, boxShadow: "0 10px 26px rgba(0,0,0,0.42)" }}>{beat.originText ?? "NHẬP KHẨU CHÂU ÂU"}</div>
           </div>
         </AbsoluteFill>
         <Sticker t={t} top={120} rot={-3} bg="#fff" col="#16386E" delay={2} size={42}>{beat.stickerText}</Sticker>
@@ -416,7 +424,7 @@ const BeatView: React.FC<{ t: Theme; bottle: string; beat: Beat }> = ({ t, bottl
     case "cta": {
       const btn = 1 + Math.sin(f / 9) * 0.03;
       const inner = <>
-        <Bottle src={bottle} h={beat.bottleH ?? 600} delay={2} yoff={beat.bottleYoff ?? -300} mist={(t as any).mist} />
+        <Bottle src={bottle} h={beat.bottleH ?? 600} delay={2} yoff={beat.bottleYoff ?? -300} mist={t.mist} />
         <Sticker t={t} top={128} rot={-3} bg={`linear-gradient(135deg,${t.mint},${t.accent})`} col="#fff" delay={2} size={44}>{beat.topSticker}</Sticker>
         <AbsoluteFill style={{ justifyContent: "flex-end", alignItems: "center", paddingBottom: 210 }}>
           <div style={{ marginBottom: 14, fontFamily: MF, fontWeight: 900, fontSize: 32, color: "#fff", background: t.orange, padding: "8px 24px", borderRadius: 999, transform: "rotate(-2deg)", opacity: Math.min(1, spring({ frame: f - 44, fps, config: { damping: 14 } }) * 1.3) }}>{beat.urgency}</div>
@@ -488,7 +496,7 @@ const MacroSub: React.FC<{ t: Theme; src: string; name: string; sub: string; dur
   </AbsoluteFill>;
 };
 
-const LogoBar: React.FC<{ t: Theme; brand: string; logo?: string }> = ({ t, brand, logo = "eveline_logo.png" }) => (
+const LogoBar: React.FC<{ t: Theme; logo?: string }> = ({ t, logo = "eveline_logo.png" }) => (
   <div style={{ position: "absolute", top: 30, left: 0, width: "100%", display: "flex", justifyContent: "center", zIndex: 30 }}>
     <div style={{ background: "rgba(255,255,255,0.94)", borderRadius: 999, padding: "8px 24px", display: "flex", alignItems: "center", gap: 11, fontFamily: MF }}>
       <Img src={staticFile(logo)} style={{ height: 24, objectFit: "contain" }} />
@@ -505,26 +513,56 @@ export const calculateNativeMetadata: CalculateMetadataFunction<NativeReelProps 
   return { durationInFrames: Math.max(60, total) };
 };
 
-export const NativeReel: React.FC<NativeReelProps & { brand?: string; logo?: string }> = ({ theme, bottle, bgm, beats, brand = "BRAND", logo = "eveline_logo.png" }) => {
+// per-junction SFX (audit "output crude" #2: ONE whoosh at every cut = flat machine sound; BrandFilm9 varies
+// sound by what happens on screen). Keyed by the INCOMING beat's transition type. dissolve = silent (soft).
+const JUNCTION_SFX: Record<string, { file: string; vol: number; dur: number } | null> = {
+  cut: { file: "sfx/pop.wav", vol: 0.12, dur: 14 },
+  slide: { file: "sfx/whoosh.wav", vol: 0.12, dur: 22 },
+  wipe: { file: "sfx/whoosh.wav", vol: 0.12, dur: 22 },
+  whip: { file: "sfx/whoosh.wav", vol: 0.16, dur: 22 },
+  zoom: { file: "sfx/sparkle.wav", vol: 0.18, dur: 30 },
+  fade_black: { file: "sfx/impact.wav", vol: 0.14, dur: 20 },
+  dissolve: null,
+};
+
+// white FLASH accent on the punchiest junctions (zoom/whip) — the "flash-cut" a human editor drops on big reveals
+const Flash: React.FC = () => {
+  const f = useCurrentFrame();
+  const op = interpolate(f, [0, 9], [0.32, 0], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
+  return <AbsoluteFill style={{ background: "#fff", opacity: op, mixBlendMode: "screen", pointerEvents: "none" }} />;
+};
+
+export const NativeReel: React.FC<NativeReelProps & { brand?: string }> = ({ theme, bottle, bgm, beats, logo = "eveline_logo.png" }) => {
   const from: number[] = []; let acc = 0;
   for (const b of beats) { from.push(acc); acc += b.dur; }
   const total = acc;
-  const trans = from.slice(1);
+  const ctaStart = from.length ? from[from.length - 1] : 0;
+  // BGM breathes (audit "crude" #3): steady bed → DUCK just before the CTA → swell on it → out. The
+  // duck-then-drop is what makes the CTA "hit" (BrandFilm9 envelope). Falls back to flat for short reels.
+  const bgmPoints = ctaStart > 96
+    ? { at: [0, 30, ctaStart - 36, ctaStart - 8, ctaStart + 18, total - 30, total], v: [0, 0.08, 0.08, 0.035, 0.13, 0.12, 0] }
+    : { at: [0, 30, Math.max(31, total - 30), total], v: [0, 0.08, 0.1, 0] };
   return (
     <AbsoluteFill style={{ backgroundColor: theme.baseColor }}>
-      <Audio src={staticFile(bgm)} volume={(f) => interpolate(f, [0, 30, total - 150, total - 30, total], [0, 0.08, 0.08, 0.12, 0], { extrapolateLeft: "clamp", extrapolateRight: "clamp" })} />
+      <Audio src={staticFile(bgm)} volume={(f) => interpolate(f, bgmPoints.at, bgmPoints.v, { extrapolateLeft: "clamp", extrapolateRight: "clamp" })} />
       {beats.flatMap((b, i) => (b.vos ?? []).map((vo, j) => <Sequence key={`vo${i}_${j}`} from={from[i] + vo.offset}><Audio src={staticFile(vo.src)} /></Sequence>))}
 
       <Sequence from={0} durationInFrames={18}><Audio src={staticFile("sfx/impact.wav")} volume={0.12} /></Sequence>
-      {trans.map((c, i) => <Sequence key={`wh${i}`} from={c - 6} durationInFrames={22}><Audio src={staticFile("sfx/whoosh.wav")} volume={0.1} /></Sequence>)}
+      {beats.map((b, i) => {
+        if (i === 0) return null;
+        const sfx = JUNCTION_SFX[b.transitionIn ?? "dissolve"];
+        return sfx ? <Sequence key={`js${i}`} from={Math.max(0, from[i] - 6)} durationInFrames={sfx.dur}>
+          <Audio src={staticFile(sfx.file)} volume={sfx.vol} />
+        </Sequence> : null;
+      })}
       <Sequence from={total - 26} durationInFrames={38}><Audio src={staticFile("sfx/riser.wav")} volume={0.15} /></Sequence>
 
       {beats.map((b, i) => {
         const isLast = i === beats.length - 1;
         // transitionIn drives this beat's ENTRANCE; the outgoing beat only fades out when the NEXT entrance is a
         // crossfade/settle (dissolve/fade_black) — for cut/slide/wipe/zoom the incoming covers it (no double-fade).
-        const myTrans = i === 0 ? "cut" : ((b as any).transitionIn as string || "dissolve");
-        const nextTrans = isLast ? "" : ((beats[i + 1] as any).transitionIn as string || "dissolve");
+        const myTrans: TransitionType = i === 0 ? "cut" : (b.transitionIn ?? "dissolve");
+        const nextTrans = isLast ? "" : (beats[i + 1].transitionIn ?? "dissolve");
         const fadeOutForNext = nextTrans === "dissolve" || nextTrans === "fade_black";
         return <Sequence key={i} from={from[i]} durationInFrames={b.dur + (isLast ? 0 : OV)}>
           <SceneTransition type={myTrans} inFrames={i === 0 ? 0 : OV} outFrames={(isLast || !fadeOutForNext) ? 0 : OV} dur={b.dur}>
@@ -532,8 +570,10 @@ export const NativeReel: React.FC<NativeReelProps & { brand?: string; logo?: str
           </SceneTransition>
         </Sequence>;
       })}
+      {beats.map((b, i) => (i > 0 && (b.transitionIn === "zoom" || b.transitionIn === "whip"))
+        ? <Sequence key={`fl${i}`} from={from[i]} durationInFrames={10}><Flash /></Sequence> : null)}
 
-      <LogoBar t={theme} brand={brand} logo={logo} />
+      <LogoBar t={theme} logo={logo} />
     </AbsoluteFill>
   );
 };

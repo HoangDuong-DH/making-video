@@ -41,6 +41,8 @@ export const velvetData: NativeReelProps & { brand: string } = {
         { src: "vfx_cream.mp4", name: "VITAMIN E", sub: "CHỐNG OXY HÓA · DƯỠNG DA", c: "#9168C0" },
         { src: "vfx_olive.mp4", name: "DẦU OLIU", sub: "DƯỠNG ẨM · MỀM MỊN", c: "#F4ABD6" },
       ],
+      // audit: this beat shipped ~9 mute seconds — the two ingredient VO lines existed in public/ all along
+      vos: [{ src: "vo_vv3_p.mp3", offset: 8 }, { src: "vo_vv4_p.mp3", offset: 140 }],
     },
     {
       type: "steps", dur: 236, transitionIn: "dissolve", bottleH: 420, bottleYoff: -300,

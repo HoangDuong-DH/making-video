@@ -35,7 +35,9 @@ from typing import Any, Callable, Optional
 
 # Beat-type spec the LLM must follow (mirrors NativeReel.tsx Beat union).
 BEAT_SPEC = """
-NativeReel data = {theme, bottle, bgm, brand, beats[]}.
+NativeReel data = {theme, bottle, logo, bgm, brand, beats[]}.
+  - logo = brand co-brand strip image in public/ (e.g. "eveline_logo.png", "velvet_logo.png") — MUST match the
+    product's real brand (never another brand's logo).
 theme = {bg, goldBg, ink, cardInk, accent, mint, hot, gold, orange, fillBlend, baseColor}
   - bg/goldBg = CSS radial-gradient strings. Theme must be DEEP (not bright/glaring) so the product pops.
   - trust beat tone-SHIFTS to goldBg (warm gold/EU). hot = KCap highlight (light gold). ink = text stroke (very dark).
@@ -53,8 +55,13 @@ beats[] (each has integer `dur` in frames@30 and optional `vos:[{src, offset}]`)
 RULES (commercial-video skill TẦNG 10):
   - ALL-CAPS for design text within a scene (reviews stay sentence-case). Bottle prominent (hero ~1000, others >=500);
     sticker `top` must NOT overlap the bottle cap (push bottleYoff less negative). Arc = native-KOC (hook→pain→…→trust→cta).
-  - Each beat dur ≈ its VO dur (frames) + ~24f pad; place vos at offset ~6-8. Aim total ~30-45s.
-COMPLIANCE (HARD): no trị/đặc trị/chữa/100%/hiệu quả tuyệt đối/vĩnh viễn/tái tạo on-screen or in VO.
+  - Each beat dur ≈ its VO dur (frames) + ~24f pad; place vos at offset ~6-8. Total >= 30s ALWAYS (hard rule), aim 30-45s.
+  - Beats MAY set `transitionIn` (cut|dissolve|fade_black|wipe|slide|zoom|whip) per junction; any you leave unset
+    is filled automatically by the content-adaptive selector in editor.finalize — vary, never one type everywhere.
+  - GLYPH: on-screen text must NOT contain UPPERCASE "Ẫ" or "Ỉ" (render font drops a mark) — reword instead.
+COMPLIANCE (HARD — the deterministic FLOOR; the semantic judge in editor.finalize decides by MEANING/category,
+  so paraphrases are also caught — write clean copy, don't keyword-dodge): no trị/đặc trị/chữa/100%/hiệu quả
+  tuyệt đối/vĩnh viễn/tái tạo on-screen or in VO.
   "EU/Nga/Ba Lan" = ORIGIN only. No hard price (use "ưu đãi/combo"). Pains describe experience, not medical claims.
 """
 

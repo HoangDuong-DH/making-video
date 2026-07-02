@@ -20,14 +20,16 @@ export const heroTitleSchema = z.object({
 });
 
 export type HeroTitleProps = z.infer<typeof heroTitleSchema>;
+// overlay call-sites (Explainer/TalkingHead) only know title+subtitle — style fields default here
+type HeroTitleComponentProps = Pick<HeroTitleProps, "title" | "subtitle"> & Partial<Omit<HeroTitleProps, "title" | "subtitle">>;
 
-export const HeroTitle: React.FC<HeroTitleProps> = ({
+export const HeroTitle: React.FC<HeroTitleComponentProps> = ({
   title,
   subtitle,
-  accentColor,
-  textColor,
-  subtitleColor,
-  accentChars,
+  accentColor = "#22d3ee",
+  textColor = "#F8FAFC",
+  subtitleColor = "#94A3B8",
+  accentChars = 0,
 }) => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();

@@ -69,7 +69,8 @@ export type CommercialFilmProps = z.infer<typeof commercialFilmSchema>;
 type Theme = z.infer<typeof themeSchema>;
 
 // ───────────────────────────── HELPERS ─────────────────────────────
-const transFor = (name?: string) => {
+// returns mixed presentation kinds — a union of TransitionPresentation<T> breaks the generic; any is correct here
+const transFor = (name?: string): import("@remotion/transitions").TransitionPresentation<any> => {
   switch (name) {
     case "slideU": return slide({ direction: "from-bottom" });
     case "slideR": return slide({ direction: "from-right" });

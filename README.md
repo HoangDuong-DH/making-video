@@ -2,33 +2,11 @@
 
 Gathered, self-contained home for the Shopee-VN commercial-video pipeline
 (Eveline Aloe + other products). Two subsystems that talk **only via JSON + a
-render subprocess** (never import each other):
+render subprocess** (never import each other): `pixelle/` (Python brain + editor
+agent + QA + render bridge) and `openmontage/` (Remotion engine + assets + VieNeu-TTS).
 
-```
-KOC-Video-Studio/
-├── pixelle/                     # Python app — the "brain" + editor agent + QA + render bridge
-│   ├── pixelle_video/
-│   │   ├── paths.py             # ← single source of truth for cross-subsystem paths (portable)
-│   │   ├── pipelines/           # brief_to_native (Claude brain), native_koc, ...
-│   │   ├── agents/              # editor, editor_critic (taste, full-res), editor_edits, auto_patch
-│   │   └── services/            # remotion_render (bridge), qa, finishing
-│   ├── run_aloe_brain.py        # author data dict via Claude → render
-│   ├── run_editor.py            # editor-agent pass (deterministic + 1 vision) → render
-│   └── aloe_brain_authored.json # LIVE data for the Aloe video (edit THIS, not defaults)
-├── openmontage/                 # Remotion engine + assets + tooling
-│   ├── remotion-composer/
-│   │   ├── src/NativeReel.tsx    # THE composition (sole engine; data-driven beats)
-│   │   ├── public/              # assets (footage, cutouts, VO, bgm, sfx, logo)
-│   │   └── out/                 # renders (NativeReel_aloe_v16* = current Aloe final)
-│   ├── vieneu/                  # VieNeu-TTS — Vietnamese VO / voice-clone (gen_alovo2.py, ...)
-│   ├── bottle_cut.py cut_*.py   # rembg product-cutout scripts
-│   └── config.yaml Makefile ... # OpenMontage repo config
-├── requirements-pixelle.txt     # exact frozen deps (144) — Python 3.13
-├── requirements-vieneu.txt      # (62)
-├── requirements-openmontage.txt # (42) — rembg/onnxruntime/opencv
-├── setup.ps1                    # rebuild all 3 venvs + npm install
-└── README.md
-```
+Cấu trúc thư mục + pipeline chi tiết: **xem `START_HERE.md` (luôn cập nhật)** —
+README này không lặp lại cây thư mục để khỏi stale.
 
 ## First-time setup
 
@@ -40,18 +18,17 @@ setx ANTHROPIC_API_KEY "sk-ant-..."   # your Claude key (reopen shell after)
 ```
 
 `setup.ps1` recreates the 3 venvs (from the frozen `requirements-*.txt`) and runs
-`npm install` for Remotion. (If `torch` in vieneu fails from PyPI, install it from
-the appropriate index, then re-run — see vieneu docs.)
+`npm install` for Remotion.
 
 ## Run
 
 ```powershell
-# Render the Aloe video (editor-agent pass, no re-authoring):
+# Render the Aloe video (editor-agent pass, 0 token; --data <file.json> for other products):
 cd pixelle
-.\.venv\Scripts\python run_editor.py --from-json
+.\.venv\Scripts\python run_editor.py --no-vision
 
 # Re-author the data dict with Claude, then render:
-.\.venv\Scripts\python run_aloe_brain.py
+.\.venv\Scripts\python run_aloe_brain.py --from-json
 
 # Regenerate Vietnamese VO:
 cd ..\openmontage\vieneu ;  .\.venv\Scripts\python gen_alovo2.py

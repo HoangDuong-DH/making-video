@@ -27,8 +27,13 @@ REGRESSION_BAD_PLANS = [
                         {"role": "benefit", "caption": "Cấp ẩm", "seconds": 5, "transition_in": "cut"},
                         {"role": "cta", "caption": "Mua", "seconds": 5, "transition_in": "cut"}]}},
     {"expect": "medical caption (compliance hard)",
+     "plan": {"target_seconds": 34.0, "cta": {"text": "Mua ngay"},   # >=30s so COMPLIANCE is the firing gate
+              "shots": [{"role": "opening", "caption": "Đặc trị nám tận gốc", "seconds": 11, "transition_in": "cut"},
+                        {"role": "benefit", "caption": "Cấp ẩm", "seconds": 11, "transition_in": "cut"},
+                        {"role": "cta", "caption": "Mua ngay", "seconds": 12, "transition_in": "fade_black"}]}},
+    {"expect": "under 30s (video-min-duration hard)",
      "plan": {"target_seconds": 20.0, "cta": {"text": "Mua ngay"},
-              "shots": [{"role": "opening", "caption": "Đặc trị nám tận gốc", "seconds": 6, "transition_in": "cut"},
-                        {"role": "benefit", "caption": "Cấp ẩm", "seconds": 7, "transition_in": "cut"},
+              "shots": [{"role": "opening", "caption": "Làm sạch dịu nhẹ", "seconds": 6, "transition_in": "cut"},
+                        {"role": "benefit", "caption": "Cấp ẩm", "seconds": 7, "transition_in": "dissolve"},
                         {"role": "cta", "caption": "Mua ngay", "seconds": 7, "transition_in": "fade_black"}]}},
 ]

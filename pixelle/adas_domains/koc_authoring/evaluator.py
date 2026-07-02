@@ -19,7 +19,10 @@ from adas_domains.koc_authoring.compliance_probe import compliance_floor
 from adas_domains.koc_authoring.schemas import validate_output
 
 _ACTION_WORDS = ("giỏ", "mua", "bấm", "xem", "đặt", "sắm", "nhận", "inbox", "ghé", "thử", "khám phá", "chọn", "order", "chốt")
+# word-boundary matched ("số 1" must NOT hit "số 12" — audit C-M1). Keep ALIGNED with
+# pixelle_video/services/taste_critic.py _SUPERLATIVE_RE (isolation forbids importing across the boundary).
 _AI_TELL = ("tốt nhất", "số 1", "số một", "duy nhất", "hoàn hảo", "tuyệt vời", "thần kỳ", "đỉnh nhất", "vô địch")
+_AI_TELL_RE = re.compile(r"\b(?:" + "|".join(re.escape(w) for w in _AI_TELL) + r")\b", re.IGNORECASE)
 _VN_DIACRITICS = set("ăâđêôơưàáảãạằắẳẵặầấẩẫậèéẻẽẹềếểễệìíỉĩịòóỏõọồốổỗộờớởỡợùúủũụừứửữựỳýỷỹỵ")
 
 
@@ -40,7 +43,7 @@ def _rubric_score(out: dict, task: dict):
         score -= 0.2; reasons.append("body length ngoài 15-300")
     if not _has_vn(h + b):
         score -= 0.3; reasons.append("không phải tiếng Việt (thiếu dấu)")
-    tells = [w for w in _AI_TELL if w in (h + " " + b + " " + c).lower()]
+    tells = sorted({m.lower() for m in _AI_TELL_RE.findall(h + " " + b + " " + c)})
     if tells:
         score -= 0.2 * len(tells); reasons.append(f"AI-tell superlatives: {tells}")
     return max(0.0, round(score, 3)), reasons

@@ -18,11 +18,16 @@ from __future__ import annotations
 import string
 
 from adas_domains.koc_authoring.compliance_probe import compliance_floor
-from adas_domains.koc_authoring.evaluator import _AI_TELL, _VN_DIACRITICS, _has_vn, _tokens, bootstrap_ci  # shared
+from adas_domains.koc_authoring.evaluator import _AI_TELL_RE, _VN_DIACRITICS, _has_vn, _tokens, bootstrap_ci  # shared
 from adas_domains.video_plan_authoring.schemas import TRANSITIONS, validate_plan
 
 # --- tunable heuristics (documented; grounded in the specs, NOT magic quality numbers) ----------------------
 MIN_SHOTS = 3                         # a real ad needs >=3 beats (commercial-video arc)
+MIN_PLAN_SECONDS = 30                 # HARD floor (video-min-duration rule) — mirrors taste_critic.MIN_SECONDS
+# glyphs the render font drops a diacritic on in ALL-CAPS (Ẫ→Ã, Ỉ→Í) — UPPERCASE only: lowercase ẫ/ỉ render
+# fine ("chỉ" is everyday Vietnamese and must not be flagged). Keep ALIGNED with
+# pixelle_video/services/taste_critic.py _FRAGILE_GLYPHS (isolation forbids importing across).
+_FRAGILE_GLYPHS = set("ẪỈ")
 DUR_HARD = (0.4, 2.5)                 # total/target outside this ratio band = broken (hard fail)
 DUR_SOFT_TOL, DUR_SOFT_ZERO = 0.2, 0.6  # within +/-20% = full pacing marks; 0 at +/-60% (ref-video quick pacing)
 AVG_BAND = (1.2, 6.0)                 # healthy average shot length (s) — quick but readable
@@ -90,11 +95,12 @@ def _has_foreign_script(cap: str) -> bool:
 
 
 def _clean_caption(cap: str) -> float:
-    """Clean on-screen Vietnamese: no foreign script, proper capitalized start, no dangling unit fragment.
-    Grounded: clip-quality-and-baked-text (on-screen text must be clean/readable) + taste-guardrail."""
+    """Clean on-screen Vietnamese: no fragile glyph, capitalized start, no dangling unit fragment.
+    (Foreign script is a HARD gate in evaluate_plan now — audit C-M1 — so it is not re-penalized here.)
+    Grounded: clip-quality-bar-and-baked-text + taste-guardrail."""
     s = 1.0
-    if _has_foreign_script(cap):
-        s -= 0.6                                                  # leaked non-Vietnamese script — must not ship
+    if any(ch in _FRAGILE_GLYPHS for ch in (cap or "")):
+        s -= 0.25                                                 # font will drop a mark in caps (Ẫ→Ã, Ỉ→Í)
     toks = (cap or "").split()
     if toks and toks[0].lower().strip(".,!?:;") in _UNIT_PREFIX:
         s -= 0.25                                                 # "ml dùng…" — dangling unit fragment (garbled)
@@ -115,7 +121,7 @@ def _caption_metrics(shots: list, cta_text: str, task: dict) -> dict:
     for c in caps:
         captoks |= _tokens(c)
     coverage = 1.0 if not btoks else round(len(btoks & captoks) / len(btoks), 3)
-    tells = sum((c + " " + cta_text).lower().count(w) for c in caps for w in _AI_TELL)
+    tells = sum(len(_AI_TELL_RE.findall(c + " " + cta_text)) for c in caps)
     no_slop = max(0.0, 1.0 - 0.34 * tells)
     vn = 1.0 if _has_vn(" ".join(caps)) else 0.0
     length_ok = _mean(1.0 if len(c.split()) <= MAX_CAPTION_WORDS else 0.0 for c in caps)
@@ -159,20 +165,29 @@ def evaluate_plan(output, task: dict, *, cost_usd: float = 0.0, latency_s: float
     if not v["ok"]:
         return {"passed": False, "score": 0.0, "fail_reasons": [v["error"]], "metrics": {"schema": 0.0}, **base}
     plan = v["output"]
-    shots, target = plan["shots"], plan["target_seconds"]
+    shots = plan["shots"]
     cta_text = str(plan["cta"].get("text", ""))
+    # audit C-H4: NEVER trust the plan's self-declared target — the BRIEF's target is the reference when present
+    brief_target = task.get("target_seconds")
+    target = float(brief_target) if brief_target else float(plan["target_seconds"])
 
     # HARD GATE 2 — enough beats
     if len(shots) < MIN_SHOTS:
         return {"passed": False, "score": 0.0, "fail_reasons": [f"only {len(shots)} shots (<{MIN_SHOTS})"],
                 "metrics": {"schema": 1.0, "shots": len(shots)}, **base}
 
-    # HARD GATE 3 — duration not grossly off target
+    # HARD GATE 3a — absolute duration floor (video-min-duration: every product video >= 30s)
     total = sum(s["seconds"] for s in shots)
+    if total + 1e-6 < MIN_PLAN_SECONDS:
+        return {"passed": False, "score": 0.0,
+                "fail_reasons": [f"video {round(total,1)}s < {MIN_PLAN_SECONDS}s (hard rule video-min-duration)"],
+                "metrics": {"schema": 1.0, "shots": len(shots), "seconds": round(total, 1)}, **base}
+
+    # HARD GATE 3b — duration not grossly off the BRIEF target
     ratio = total / target if target > 0 else 0.0
     if not (DUR_HARD[0] <= ratio <= DUR_HARD[1]):
         return {"passed": False, "score": 0.0,
-                "fail_reasons": [f"total {round(total,1)}s vs target {target}s (ratio {round(ratio,2)}) grossly off"],
+                "fail_reasons": [f"total {round(total,1)}s vs brief target {target}s (ratio {round(ratio,2)}) grossly off"],
                 "metrics": {"schema": 1.0, "shots": len(shots), "duration_ratio": round(ratio, 2)}, **base}
 
     # HARD GATE 4 — compliance FLOOR on all captions + CTA (reused prod floor via subprocess probe)
@@ -183,6 +198,14 @@ def evaluate_plan(output, task: dict, *, cost_usd: float = 0.0, latency_s: float
                 "fail_reasons": ["compliance: " + "; ".join(comp.get("errors", []))],
                 "metrics": {"schema": 1.0, "shots": len(shots), "compliance": 0.0},
                 "compliance_probe_error": comp.get("probe_error", False), **base}
+
+    # HARD GATE 5 — foreign script in on-screen text must NOT ship (audit C-M1: was only a soft penalty here,
+    # while the production taste floor hard-fails it — the gates must agree or ADAS optimizes rejects)
+    bad_script = [t for t in texts if _has_foreign_script(t)]
+    if bad_script:
+        return {"passed": False, "score": 0.0,
+                "fail_reasons": [f"foreign script in on-screen text: {bad_script[0][:40]}"],
+                "metrics": {"schema": 1.0, "shots": len(shots), "compliance": 1.0, "clean_text": 0.0}, **base}
 
     # SOFT metrics (grounded)
     arc = _arc(shots)

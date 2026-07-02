@@ -1,0 +1,20 @@
+# INDEX — docs/superpowers (specs + plans)
+
+> Cập nhật 2026-07-02. Mỗi doc 1 dòng: tên · mục đích · trạng thái THẬT (đừng tin status ghi trong thân doc cũ nếu mâu thuẫn với đây — mỗi file cũng đã có dòng `Status (2026-07-02)` ở đầu).
+
+| File | Mục đích | Status |
+|---|---|---|
+| `specs/2026-07-01-adaptive-design-architecture.md` | Kiến trúc design 2-layer (primitive tất định + composer semantic); phasing P1–P4 | **P1 DONE** (transition selector + engine + wiring vào `editor.finalize`); P2–P4 **OPEN** |
+| `specs/2026-07-01-adas-integration-proposal.md` | Proposal đưa ADAS vào làm offline optimizer an toàn (sandbox + evaluator + human gate) | **P0 COPY DONE** (ef1247a); đã mở rộng video_plan + evolve/promotion human-gated |
+| `specs/2026-07-01-adas-datadict-domain.md` | ADAS domain #2: agent author VideoPlan (data dict), evaluator render-free | **DONE** (ace2059, ab32b74; evaluator có sàn ≥30s + đối chiếu brief target) |
+| `specs/2026-07-01-system-evolution-roadmap.md` | Roadmap tiến hoá: #2 taste-critic · #3 ADAS self-evolve · #4 TTS finetune | #2 **BUILT** (floor wired, vision judge opt-in) · #3 **BUILT** (eval_store + CLI `--from-store`) · #4 **scaffold BUILT** (chưa train thật) |
+| `specs/taste-guardrail.md` | Chuẩn anti-AI-slop (tell-list, dials, banded scoring, điểm áp) | **LIVE** ở critic + transitions (P1); prevention tại author/render = P2/P4 **OPEN** |
+| `specs/2026-07-01-compliance-rubric.md` | Grounding pháp lý QC mỹ phẩm VN (NĐ 342/2025, TT06/ASEAN) cho `compliance.py` | **DONE** — LIVE trong compliance judge |
+| `specs/2026-07-01-discipline-and-mas-design.md` | Design kỷ luật superpowers (test-net) + hướng MAS harness | Phase 1 (test-net) **DONE**; MAS harness **OPEN** |
+| `plans/2026-07-01-phase1-test-net.md` | Plan chi tiết Phase 1: pytest regression net + `verify.ps1` gate | **DONE** — suite chạy qua `verify.ps1` (nhánh canonical `phase1-test-net`) |
+
+## Enhancement kế tiếp (chưa làm)
+- Karaoke word-sync cho NativeReel.
+- Per-scene color grade + film grain.
+- BGM beat-sync thật (cut theo beat nhạc).
+- ADAS P2 art-director composer.

@@ -91,6 +91,12 @@ def check_render_rules(data: dict, public_dir: str = DEFAULT_PUBLIC, fps: int = 
                     {"beat": i, "type": bt, "kind": "vo_overrun", "hard": True,
                      "overrun": int(off + vf - dur), "min_dur": int(off + vf)})
 
+        # 2b) long SILENT beat — a >=8s stretch with no VO reads as dead air over quiet bgm (audit: the velvet
+        #     ingredientMacros port shipped 9 mute seconds and no gate noticed). Soft: taste, not correctness.
+        if dur >= 8 * fps and not (b.get("vos") or []):
+            add(f"[audio] {tag} runs {round(dur / fps, 1)}s with NO VO — long silent stretch (add vos or shorten)",
+                {"beat": i, "type": bt, "kind": "silent_beat", "hard": False, "dur": int(dur)})
+
         # 3) top sticker overlapping the bottle cap  — the "crop sai / sticker đè nắp" bug
         has_top_sticker = (
             (bt == "footageCaption" and b.get("stickerText") and (b.get("stickerTop", 1480) < 400))

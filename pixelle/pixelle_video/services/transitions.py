@@ -19,7 +19,7 @@ EASINGS = ("linear", "in_cubic", "out_cubic", "in_out_cubic", "out_back")
 
 _DUR = {"fast": 8, "medium": 14, "slow": 22}     # frames @30 by pacing tier
 _SECTION = {"trust", "cta"}                       # roles marking a MAJOR section / tone shift → fade through black
-_HIGH = {"cta", "pain"}                           # inherently high-energy roles
+_HIGH = {"cta", "pain", "painList"}               # inherently high-energy roles (painList = REAL NativeReel type)
 
 
 def _role(b) -> str:
@@ -70,3 +70,18 @@ def select_transition(prev: dict, nxt: dict, index: int, total: int) -> dict:
 def plan_transitions(beats: list) -> list:
     """Transition INTO each beat (index 0 = opening from black). Returns a list aligned 1:1 to beats."""
     return [select_transition(beats[i - 1] if i > 0 else None, b, i, len(beats)) for i, b in enumerate(beats)]
+
+
+def apply_transitions(data: dict) -> int:
+    """WIRE the selector into a NativeReel data dict: fill `transitionIn` on every junction (beats[1:]) that the
+    author/agent didn't set. Beat 0 is left alone (the engine hard-cuts the opening). Explicit values win
+    (select_transition honours them, so re-applying is a no-op). Returns how many junctions were filled."""
+    beats = (data or {}).get("beats") or []
+    filled = 0
+    for i in range(1, len(beats)):
+        b = beats[i]
+        if not isinstance(b, dict) or b.get("transitionIn") in TRANSITIONS:
+            continue
+        b["transitionIn"] = select_transition(beats[i - 1], b, i, len(beats))["type"]
+        filled += 1
+    return filled

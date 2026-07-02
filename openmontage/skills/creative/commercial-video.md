@@ -199,7 +199,7 @@ Ken-Burns mạnh liên tục (scale 1.04→1.22, dịch 42px — 10% là vô hì
 Cutout chai sắc nét (rembg) + clip khói/mist THẬT (Pexels white-on-black) blend `mixBlendMode:"screen"` ở vòi, opacity ramp, **2 lớp lệch** (1 lớp `scaleX(-1)`, `startFrom` khác). Xử lý mist NHẸ: `eq=contrast=1.22:brightness=-0.02` — KHÔNG crush curves kẻo khói biến mất. Sắc nét + motion thật, không softness AI.
 
 ### 9.5 Đồng bộ voice (narrative, "mượt không cục bộ")
-Viết 1 kịch bản LIỀN MẠCH → chia N câu (1/shot) → gen từng câu (VieNeu venv `D:\OpenMontage\vieneu\.venv`) → đo giây → `dur_shot = lead 8f + frames_câu + tail 14-30f` → đặt Audio tại `start_shot+8`. `start_i = Σdur[0..i-1] − Σtd[0..i-1]`; tổng = Σdur−Σtd → set Root `durationInFrames`. Số đọc thành CHỮ. Audio in-comp: bgm duck dưới giọng + whoosh tại cut.
+Viết 1 kịch bản LIỀN MẠCH → chia N câu (1/shot) → gen từng câu (VieNeu venv `openmontage\vieneu\.venv` — relative studio root) → đo giây → `dur_shot = lead 8f + frames_câu + tail 14-30f` → đặt Audio tại `start_shot+8`. `start_i = Σdur[0..i-1] − Σtd[0..i-1]`; tổng = Σdur−Σtd → set Root `durationInFrames`. Số đọc thành CHỮ. Audio in-comp: bgm duck dưới giọng + whoosh tại cut.
 
 ### 9.6 Thực tế chi phí AI (đã test RunningHub — bổ sung Tầng 5.0/6)
 i2v free coin-only QUÁ MỀM (Wan-lightning → chủ shop bác); app "Wan2.2/LTX all-in-one" = preset NHÂN VẬT (biến chai thành người mẫu) → vô dụng cho sản phẩm. Seedance/Kling = USD thật (~$3/lần; chủ shop $0 USD). → Ưu tiên composite-mist (9.4); chỉ Seedance khi chủ shop nạp tiền. API: OpenAPI v2 Bearer (upload→run→query); node-id ở trang "API call".
@@ -245,12 +245,18 @@ Verdict (đọc code thật): **moviepy SKIP** làm thư viện (bản cài 1.0.
 - `beat_filmstrip(mp4, beats)` — 1 frame/beat → contact sheet cho vision-agent duyệt go/no-go.
 Gate: `native_koc.render_native_checked()` (rules trước → render → audio+filmstrip sau, trả `qa_ok`). Brain→LLM thật: `brief_to_native.make_llm_complete(core)` (Gemini OpenAI-compat, cần key). **Quy trình mới**: author data → `check_render_rules` (sửa nếu warn) → render → `verify_audio` → ship. Từ ~6 vòng xuống ~1-2.
 
-> Liên quan: `[[serum-retinol-video]]`, `[[vieneu-tts]]` (SR trap), `[[match-listing-visual-identity]]`, `[[pixelle-openmontage-integration]]`.
+> Liên quan (wiki-link — xem `docs/memory-glossary.md`): `[[serum-retinol-video]]`, `[[vieneu-tts]]` (SR trap), `[[match-listing-visual-identity]]`, `[[pixelle-openmontage-integration]]`.
 
 ---
 ## TẦNG 11 — STANDARDS (2026-07, bổ sung — KHÔNG thay các tầng trên)
 - **NO HARDCODE** (rules/lists/design). 2-layer: primitive/floor TẤT ĐỊNH + judge/composer SEMANTIC grounded trong skills. Position = hàm của layout-system (flex/grid + safe-zone), KHÔNG literal px. Transition = chọn theo content qua `transitions.py` selector (opening=fade-black · same-role=cut · section=fade-black · high-energy=zoom · topic=dissolve · override-able), KHÔNG 1-crossfade `OV=12`. → `docs/superpowers/specs/2026-07-01-adaptive-design-architecture.md`.
 - **TASTE GUARDRAIL (anti-AI-slop)** = `docs/superpowers/specs/taste-guardrail.md`: cấm font/motion/layout "AI-tell"; **motion-must-be-motivated**; **density có TRẦN (tiết chế > nhồi)**; variety transition/layout. Áp ở: `editor_critic.py` (có) + art-director composer P2 + design-lint trong `qa.py` P4.
 - **SUPERPOWERS method** (`external_repos/superpowers`): brainstorm → spec → plan → **TDD (test đỏ trước)** → **verify bằng BẰNG CHỨNG** → subagent-review → finish-branch. Cổng "done" = `verify.ps1` XANH.
-- **COMPLIANCE = SEMANTIC** (`compliance.py`): thin floor + LLM judge theo NHÓM claim (grounded `NĐ 342/2025 + TT06/ASEAN`, `docs/.../2026-07-01-compliance-rubric.md`) — KHÔNG deny-list cứng; đã LIVE trong `editor.finalize`. Luật đổi liên tục → chấm theo nhóm, đừng hardcode số điều/từ.
+- **COMPLIANCE = SEMANTIC** (`compliance.py`): thin floor + LLM judge theo NHÓM claim (grounded `NĐ 342/2025 + TT06/ASEAN`, `docs/superpowers/specs/2026-07-01-compliance-rubric.md`) — KHÔNG deny-list cứng; đã LIVE trong `editor.finalize`. Luật đổi liên tục → chấm theo nhóm, đừng hardcode số điều/từ.
 - Dự án gom tại **`D:\KOC-Video-Studio`**; path portable qua `pixelle_video/paths.py`. Entrypoint agent: `CLAUDE.md` + `START_HERE.md`.
+
+---
+## TẦNG 12 — RECALIBRATION 2026-07-02 (bổ sung — SUPERSEDE vài kết luận TẦNG 10)
+- **Bar gu của shop = v16 bold-rich** (headline 2 tông + icon + thẻ + pill): user chấm template "PNG cutout dán nổi + HOA to + stroke đen dày" chỉ **4/10** → đừng quay lại kiểu đó; bản clean-minimal (captionClean/mist) cũng bị 4/10 → clean/editorial chỉ là TUỲ CHỌN khi listing yêu cầu. Đọc `.claude/skills/video-taste/SKILL.md` **§0.5** (3 mode gu + anti-pattern) trước khi dựng.
+- **SUPERSEDE:** verdict "Native-KOC lên 7-8" (TẦNG 10) và mẹo **10.6 "crossfade `OV≈12` mọi scene"** đã LỖI THỜI — transition giờ được **author tự động** qua `transitions.py` selector + engine per-beat, wired trong `editor.finalize` (**P1 DONE**). Đừng hardcode 1 kiểu crossfade nữa.
+- **Glyph tiếng Việt (bẫy font):** Montserrat rớt Ẫ/Ề/Ằ khi HOA; **Be Vietnam Pro CŨNG rớt Ẫ→Ã, Ỉ→Í khi HOA**. Fix hiện tại = outline bằng **text-shadow (không stroke)** + **NÉ 2 glyph đó trong copy**; QA tự bắt qua `taste_critic._FRAGILE_GLYPHS` trước render.

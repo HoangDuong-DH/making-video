@@ -594,7 +594,7 @@ const SceneRenderer: React.FC<{ cut: Cut; theme: ThemeConfig }> = ({ cut, theme 
   }
   if (cut.type === "hero_title" && cut.text) {
     return maybeWrapWithBg(
-      <HeroTitle title={cut.text} subtitle={cut.heroSubtitle || cut.subtitle} />
+      <HeroTitle title={cut.text} subtitle={cut.heroSubtitle || cut.subtitle || ""} />
     );
   }
   if (cut.type === "terminal_scene" && cut.steps) {
@@ -733,8 +733,8 @@ const OverlayRenderer: React.FC<{ overlay: Overlay }> = ({ overlay }) => {
   if (overlay.type === "section_title") {
     return (
       <SectionTitle
-        title={overlay.text}
-        subtitle={overlay.subtitle}
+        title={overlay.text ?? ""}
+        subtitle={overlay.subtitle ?? ""}
         accentColor={overlay.accentColor}
         position={(overlay.position as any) || "top-left"}
       />
@@ -743,15 +743,15 @@ const OverlayRenderer: React.FC<{ overlay: Overlay }> = ({ overlay }) => {
   if (overlay.type === "stat_reveal") {
     return (
       <StatReveal
-        stat={overlay.text}
-        label={overlay.subtitle}
+        stat={overlay.text ?? ""}
+        label={overlay.subtitle ?? ""}
         accentColor={overlay.accentColor}
         position={(overlay.position as any) || "bottom-right"}
       />
     );
   }
   if (overlay.type === "hero_title") {
-    return <HeroTitle title={overlay.text} subtitle={overlay.subtitle} />;
+    return <HeroTitle title={overlay.text ?? ""} subtitle={overlay.subtitle ?? ""} />;
   }
   if (overlay.type === "provider_chip" && overlay.providers) {
     return (

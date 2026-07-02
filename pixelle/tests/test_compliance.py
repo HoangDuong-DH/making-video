@@ -98,8 +98,10 @@ def test_semantic_failopen_on_judge_exception():
     assert r["ok"] is True and r["parsed"] is False                  # fail-OPEN to floor, no crash
 
 
-# ── LIVE RUBRIC adequacy (skipped without a key) — proves the judge actually catches paraphrases ──
-@pytest.mark.skipif(not os.environ.get("ANTHROPIC_API_KEY"), reason="needs ANTHROPIC_API_KEY for a live RUBRIC check")
+# ── LIVE RUBRIC adequacy — OPT-IN via KOC_LIVE_TESTS=1 (audit A-M4: keying on ANTHROPIC_API_KEY made every
+#    verify.ps1 run on a keyed machine burn a paid API call + flake with the network) ──
+@pytest.mark.skipif(not os.environ.get("KOC_LIVE_TESTS"),
+                    reason="live paid-API test — opt in with KOC_LIVE_TESTS=1 (needs ANTHROPIC_API_KEY)")
 def test_semantic_live_catches_redteam_paraphrases():
     from pixelle_video.pipelines.brief_to_native import make_claude_complete
     judge = make_claude_complete()  # reads ANTHROPIC_API_KEY from env

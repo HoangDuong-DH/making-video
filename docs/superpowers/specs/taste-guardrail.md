@@ -28,8 +28,8 @@ Khởi đầu 5. Liệt kê MỌI tell + delta TRƯỚC → `score = 5 + Σdelta
 | Điểm áp | Trạng thái |
 |---|---|
 | `editor_critic.py` CHECKLIST (chấm post-render theo A+C) | ✅ có |
-| `transitions.py` — variety, chống 1-crossfade-slop | ✅ P1a |
+| `transitions.py` — selector + engine + wiring vào `editor.finalize` (junction được author tự động) | ✅ P1 DONE |
 | **P2 art-director composer** — inject A+B vào system prompt khi author DATA | ⏳ chưa |
 | **P4 `qa.py` design-lint** — cưỡng chế: font-default, single-easing, layout-repetition, density-cap, hero-grounding | ⏳ chưa |
 
-→ "Đã áp taste như hành lang chưa": **post-hoc (critic) + variety (P1a) = RỒI; ngăn-ngừa tại author/render (P2/P4) = ĐANG xây.** Doc này là nguồn chung cho cả ba, để không mỗi nơi hiểu một kiểu.
+→ "Đã áp taste như hành lang chưa": **post-hoc (critic) + transition variety (P1 DONE: selector + engine + wiring) = RỒI; ngăn-ngừa tại author/render (P2/P4) = ĐANG xây.** Doc này là nguồn chung cho cả ba, để không mỗi nơi hiểu một kiểu.

@@ -1,5 +1,7 @@
 # Design — Adaptive (non-hardcoded) video-design architecture
 
+> **Status (2026-07-02):** **P1 DONE** = transition selector (734c586) + engine per-beat (86b21e8) + **wiring vào `editor.finalize`** (2026-07-02) — mọi video brain-authored giờ có transition đa dạng tự động. **P2 (art-director composer) · P3 (tension/music-sync) · P4 (layout-system + design-lint): OPEN.** (Nhãn "P1a/P1b" trong ghi chú cũ = alias của P1.)
+
 > Same 2-layer pattern that fixed compliance, applied to video DESIGN. Grounded in the design-skills inventory
 > + the VibeFrame teardown (both in this session's research). Goal: kill "máy móc"/templated output — design
 > decisions become AGENT-COMPOSED per content, not hardcoded pos/size/one-crossfade per beat.

@@ -174,3 +174,21 @@ def test_fragile_glyph_flagged():  # font renders Ẫ (U+1EAA) with a dropped ma
 def test_no_fragile_glyph_on_clean_headline():
     r = taste_floor(_with_beats([{**CLEAN["beats"][0], "headline": [{"t": "DA KHÓ CHỊU?"}]}] + CLEAN["beats"][1:]))
     assert not any(i["code"] == "fragile_glyph" for i in r["issues"])
+
+
+def test_tuyet_voi_superlative_flagged():  # audit C-M1: align superlative list with the ADAS evaluator
+    r = taste_floor(_with_beats([{**CLEAN["beats"][0], "headline": [{"t": "Cảm giác tuyệt vời cho da"}]}] + CLEAN["beats"][1:]))
+    assert any(i["code"] == "superlative" for i in r["issues"])
+
+
+def test_transition_unset_flagged():  # audit C-H3: the REAL monotony case = nobody authored transitions at all
+    beats = [{"type": "footageCaption", "dur": 300, "headline": [{"t": "Mở đầu nhẹ nhàng"}]},
+             {"type": "footageCaption", "dur": 320, "headline": [{"t": "Cấp ẩm tức thì"}]},
+             {"type": "cta", "dur": 330, "urgency": "Mua ngay hôm nay"}]  # no transitionIn anywhere
+    r = taste_floor(_with_beats(beats))
+    assert any(i["code"] == "transition_unset" for i in r["issues"])
+
+
+def test_transition_unset_not_flagged_when_authored():
+    r = taste_floor(CLEAN)  # CLEAN sets transitionIn on every beat
+    assert not any(i["code"] == "transition_unset" for i in r["issues"])

@@ -19,7 +19,8 @@ Signature (EXACTLY this, nothing else at top level):
 - Each shot: {"role","caption","seconds","transition_in","asset_ref"} (+ optional intent/energy/motion).
     role in {opening, benefit, ingredient, proof, trust, cta, ...}; transition_in in
     {cut,dissolve,fade_black,wipe,slide,zoom,whip}; asset_ref must be an id from taskInfo.assets (or "").
-- Return >= 4 shots; total seconds ~ target_seconds.
+- Return >= 4 shots; total seconds ~ target_seconds — and NEVER under 30s total (hard rule, auto-rejected).
+- On-screen text: KHÔNG dùng chữ HOA "Ẫ" hay "Ỉ" (font render rớt dấu — auto-flagged); reword thay thế.
 - LLM available:  text = self.llm(prompt_str)  (call it a few times, <= 6). Be robust: never crash on bad LLM text.
 - Imports ONLY from: json, math, re, random, collections, itertools, functools, string, typing, statistics,
   datetime, textwrap, dataclasses. NO os/sys/subprocess/socket/urllib/open/eval/exec/import tricks."""

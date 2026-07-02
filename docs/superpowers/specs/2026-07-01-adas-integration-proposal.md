@@ -1,5 +1,7 @@
 # ADAS integration — production-safe offline optimizer (PROPOSAL, plan-first)
 
+> **Status (2026-07-02):** P0 (domain COPY) DONE — commit ef1247a. Đã mở rộng sang domain `video_plan` (ace2059, ab32b74) + evolve/promotion **human-gated** (be87647, eval_store 281f12f). Vẫn offline/staging-only, không auto-deploy.
+
 > Status: **PROPOSAL — chờ human approval, CHƯA code.** Không đụng production runtime, không chạy model-generated
 > code ngoài sandbox, meta-agent không deploy. Grounded: `external_repos/ADAS` (đã đọc cơ chế: search loop, exec,
 > evaluator, bootstrap CI, OpenAI client, threading).

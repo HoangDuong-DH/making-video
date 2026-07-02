@@ -29,8 +29,9 @@ from pathlib import Path
 from typing import Any, Optional
 
 # Default location of the OpenMontage Remotion engine (override via env or constructor/config).
-from pixelle_video.paths import remotion_dir
-DEFAULT_REMOTION_DIR = remotion_dir()
+# Resolved LAZILY inside __init__ (audit A-L6: freezing it at import time made KOC_REMOTION_DIR set after
+# import silently ignored).
+from pixelle_video.paths import remotion_dir as _default_remotion_dir
 
 
 class RemotionRenderService:
@@ -39,7 +40,7 @@ class RemotionRenderService:
         self.remotion_dir = Path(
             remotion_dir
             or os.environ.get("REMOTION_COMPOSER_DIR")
-            or DEFAULT_REMOTION_DIR
+            or _default_remotion_dir()
         )
         self.public_dir = self.remotion_dir / "public"
         self.entry = "src/index.tsx"

@@ -293,7 +293,8 @@ const SHOTS: any[] = [
   { kind: "cta", dur: 188 },
 ];
 
-const transFor = (name: string) => {
+// returns mixed presentation kinds — a union of TransitionPresentation<T> breaks the generic; any is correct here
+const transFor = (name: string): import("@remotion/transitions").TransitionPresentation<any> => {
   if (name === "slideR") return slide({ direction: "from-right" });
   if (name === "slideL") return slide({ direction: "from-left" });
   if (name === "wipeB") return wipe({ direction: "from-bottom" });

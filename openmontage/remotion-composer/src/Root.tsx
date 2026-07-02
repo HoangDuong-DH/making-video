@@ -253,7 +253,7 @@ export const Root: React.FC = () => {
       <Composition
         id="NativeReel"
         component={NativeReel}
-        durationInFrames={1322}
+        durationInFrames={1572}
         fps={30}
         width={1080}
         height={1920}
@@ -263,7 +263,7 @@ export const Root: React.FC = () => {
       <Composition
         id="NativeReelVelvet"
         component={NativeReel}
-        durationInFrames={1550}
+        durationInFrames={1574}
         fps={30}
         width={1080}
         height={1920}

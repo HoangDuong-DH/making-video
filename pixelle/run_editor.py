@@ -18,10 +18,24 @@ for _s in (sys.stdout, sys.stderr):
 ROOT = Path(__file__).resolve().parent
 sys.path.insert(0, str(ROOT))
 
-DATA   = ROOT / "aloe_brain_authored.json"
+
+def _data_path() -> Path:
+    """--data <file.json> chọn data khác (mặc định: aloe_brain_authored.json). Audit A-H3: cờ cũ
+    `--from-json` không tồn tại ở đây (nó là của run_aloe_brain.py) — docs đã được sửa tương ứng."""
+    argv = sys.argv
+    if "--data" in argv:
+        i = argv.index("--data")
+        if i + 1 < len(argv):
+            return Path(argv[i + 1]).resolve()
+        raise SystemExit("✗ --data cần kèm đường dẫn file .json")
+    return ROOT / "aloe_brain_authored.json"
+
+
+DATA   = _data_path()
 from pixelle_video.paths import out_dir as _out_dir, public_dir as _public_dir
 from pathlib import Path as _P
-OUT    = str(_P(_out_dir()) / "NativeReel_aloe_edited.mp4")
+OUT    = str(_P(_out_dir()) / ("NativeReel_aloe_edited.mp4" if DATA.name == "aloe_brain_authored.json"
+                               else f"NativeReel_{DATA.stem}_edited.mp4"))
 PUBLIC = _public_dir()
 
 

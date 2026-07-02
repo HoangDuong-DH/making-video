@@ -73,11 +73,14 @@ def _fake_meta_vp(_p):
 
 
 def _fake_candidate_vp(_p):
-    return ('{"theme":"aloe","target_seconds":20,"shots":['
-            '{"role":"opening","caption":"Da bạn cần làm sạch dịu nhẹ","seconds":4,"transition_in":"fade_black","asset_ref":"aloe_leaf"},'
-            '{"role":"benefit","caption":"Cấp ẩm tức thì cho da","seconds":6,"transition_in":"dissolve","asset_ref":"aloe_texture"},'
-            '{"role":"proof","caption":"Chiết xuất lô hội dịu nhẹ","seconds":5,"transition_in":"cut","asset_ref":"aloe_bottle"},'
-            '{"role":"cta","caption":"Thêm vào giỏ ngay hôm nay","seconds":5,"transition_in":"fade_black","asset_ref":"aloe_bottle"}],'
+    # >=30s (video-min-duration hard gate) + 6 varied shots so the dry-run exercises the REAL gates
+    return ('{"theme":"aloe","target_seconds":34,"shots":['
+            '{"role":"opening","caption":"Da bạn cần làm sạch dịu nhẹ","seconds":5,"transition_in":"fade_black","asset_ref":"aloe_leaf"},'
+            '{"role":"benefit","caption":"Cấp ẩm tức thì cho da","seconds":6,"transition_in":"slide","asset_ref":"aloe_texture"},'
+            '{"role":"benefit","caption":"Sạch makeup một lần lau","seconds":6,"transition_in":"dissolve","asset_ref":"aloe_model"},'
+            '{"role":"proof","caption":"Chiết xuất lô hội dịu nhẹ","seconds":6,"transition_in":"cut","asset_ref":"aloe_bottle"},'
+            '{"role":"trust","caption":"Chính hãng nhập khẩu Châu Âu","seconds":5,"transition_in":"wipe","asset_ref":"aloe_bottle"},'
+            '{"role":"cta","caption":"Thêm vào giỏ ngay hôm nay","seconds":6,"transition_in":"fade_black","asset_ref":"aloe_leaf"}],'
             '"cta":{"text":"Thêm vào giỏ ngay"}}')
 
 
@@ -111,7 +114,14 @@ def main(argv=None):
     ap.add_argument("--seed", type=int, default=0)
     ap.add_argument("--out", default=None)
     ap.add_argument("--dry-run", action="store_true", help="use fakes, no key, 0 tokens")
+    ap.add_argument("--from-store", default=None, metavar="EVAL_JSONL",
+                    help="(video_plan) evolve over REAL shipped briefs from an eval_store JSONL "
+                         "(written by eval_store.record_outcome after each ship) instead of the toy set")
+    ap.add_argument("--min-rating", type=float, default=None,
+                    help="(with --from-store) keep only outcomes whose human_rating >= this")
     args = ap.parse_args(argv)
+    if args.from_store and args.domain != "video_plan":
+        raise SystemExit("--from-store chỉ dùng với --domain video_plan")
 
     dom = _domain(args.domain)
     tasks = dom["tasks"][: max(1, args.tasks)]
@@ -141,9 +151,16 @@ def main(argv=None):
               f"tasks={len(tasks)} n_gen={args.n_generation} max_cost=${args.max_cost}")
 
     try:
-        search(n_generation=args.n_generation, tasks=tasks, meta_llm=meta_llm, candidate_llm=candidate_llm,
-               registry=reg, timeout_s=args.timeout, log=print,
-               evaluate_fn=dom["evaluate_fn"], init_archive=dom["init_archive"], build_prompt=dom["build_prompt"])
+        if args.from_store:
+            # ADAS #3: learn from REAL shipped projects (eval_store) instead of the toy briefs
+            from adas_domains.video_plan_authoring.evolve import evolve_from_store
+            evolve_from_store(args.from_store, meta_llm=meta_llm, candidate_llm=candidate_llm,
+                              registry=reg, n_generation=args.n_generation,
+                              min_rating=args.min_rating, timeout_s=args.timeout, log=print)
+        else:
+            search(n_generation=args.n_generation, tasks=tasks, meta_llm=meta_llm, candidate_llm=candidate_llm,
+                   registry=reg, timeout_s=args.timeout, log=print,
+                   evaluate_fn=dom["evaluate_fn"], init_archive=dom["init_archive"], build_prompt=dom["build_prompt"])
     except RuntimeError as e:
         print(f"[stopped] {e}")
 

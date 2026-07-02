@@ -62,6 +62,14 @@ def finalize(data: dict, *, out_path: str, public_dir: Optional[str] = None, ser
     if deter_log:
         log.append({"stage": "auto_patch", "passes": deter_log})
 
+    # 1b) TRANSITION authoring (adaptive-design P1 wiring) — fill every junction the author/agent left unset,
+    #     so no video ships with the old uniform default-dissolve. Explicit transitionIn values win.
+    from pixelle_video.services.transitions import apply_transitions
+    n_trans = apply_transitions(data)
+    if n_trans:
+        log.append({"stage": "transitions", "authored_junctions": n_trans,
+                    "plan": [b.get("transitionIn") for b in data.get("beats", [])]})
+
     # 2) compliance — FLOOR always + SEMANTIC category judge when a key is available (fail CLOSED)
     judge = None
     if api_key:
@@ -94,6 +102,11 @@ def finalize(data: dict, *, out_path: str, public_dir: Optional[str] = None, ser
         if vision and vision.get("applied"):
             log.append({"stage": "vision_patch", "score": vision.get("score"), "applied": vision["applied"]})
             data = data2
+            # audit C-M2: a vision copy-edit only re-passed the FLOOR inside editor_edits — re-run the FULL
+            # compliance review (floor + semantic judge) on the edited data so `accepted` reflects reality.
+            comp = review_captions(data, judge=judge)
+            if not comp.get("ok"):
+                log.append({"stage": "compliance", "note": "post-vision re-check FAILED — video not accepted"})
             res = render_native_sync(data, out_path=out_path, service=service, asset_manifest=asset_manifest)
             out = res["video_segment_path"]
             strip = beat_filmstrip(out, data.get("beats", []), str(Path(out).with_suffix("")) + "_qa.png")

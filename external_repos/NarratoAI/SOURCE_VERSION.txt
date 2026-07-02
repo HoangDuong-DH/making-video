@@ -1,0 +1,1 @@
+snapshot không VCS — upstream: https://github.com/linyqh/NarratoAI — acquired 2026-06/07, chưa pin

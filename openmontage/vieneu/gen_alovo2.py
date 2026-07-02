@@ -22,7 +22,8 @@ def trim_sil(a, thr_ratio=0.02, pad=int(0.05*SR)):
     amp=np.abs(a); thr=max(1e-4, amp.max()*thr_ratio); idx=np.where(amp>thr)[0]
     if idx.size==0: return a
     return a[max(0,idx[0]-pad):min(len(a),idx[-1]+pad)]
-out = r"D:\KOC-Video-Studio\openmontage\remotion-composer\public"
+from pathlib import Path as _P
+out = str(_P(__file__).resolve().parents[1] / "remotion-composer" / "public")  # portable (audit A-L7)
 report=[]
 for n,t in lines.items():
     nchar=len(t); best=None
