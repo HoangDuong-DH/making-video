@@ -26,3 +26,8 @@ _verify_smoke.png
 # run logs / error dumps
 *.err
 *.log
+
+# Superpowers SDD handoff scratch files; keep .superpowers/sdd/progress.md tracked.
+.superpowers/sdd/task-*-brief.md
+.superpowers/sdd/task-*-report.md
+.superpowers/sdd/task-*-review-package.md
