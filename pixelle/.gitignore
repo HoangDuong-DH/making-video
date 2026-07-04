@@ -69,6 +69,10 @@ tmp/
 site/
 
 data
+!data/
+data/*
+!data/products.index.json
+!data/assets.manifest.json
 output
 
 plans/

@@ -1,0 +1,39 @@
+{
+  "schema_version": 1,
+  "assets": {
+    "snail_product_cutout": {
+      "product_id": "snail_serum",
+      "kind": "product_cutout",
+      "path": "openmontage/remotion-composer/public/cut_snail_full.png",
+      "status": "present",
+      "provenance": "local_asset"
+    },
+    "snail_hero_image": {
+      "product_id": "snail_serum",
+      "kind": "listing_image",
+      "path": "openmontage/remotion-composer/public/sn_hero.png",
+      "status": "present",
+      "provenance": "local_asset"
+    },
+    "snail_native_koc_footage": {
+      "product_id": "snail_serum",
+      "kind": "native_koc_footage",
+      "path": "",
+      "status": "missing",
+      "provenance": "needs_capture_or_source",
+      "human_gate": "provide footage or approve generated replacement"
+    },
+    "snail_final_vo": {
+      "product_id": "snail_serum",
+      "kind": "voiceover",
+      "path": "",
+      "status": "generatable",
+      "provenance": "vieneu_local",
+      "generation": {
+        "provider": "vieneu",
+        "voice_recommendation": "Ngọc Lan",
+        "requires_token_api": false
+      }
+    }
+  }
+}

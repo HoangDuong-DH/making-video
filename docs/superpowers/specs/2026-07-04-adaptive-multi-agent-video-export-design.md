@@ -1,6 +1,10 @@
 # Design - Adaptive Multi-Agent Video Export Pipeline
 
-Status: design approved by user on 2026-07-04. Implementation not started.
+Status: implemented as a planner/report layer through Phase 1-5 on 2026-07-04.
+runtime orchestration is intentionally not implemented here. The runtime E2E
+orchestrator is specified in
+`2026-07-04-e2e-orchestrator-foundation-design.md` and must build on the
+contracts in this document instead of creating parallel context/router formats.
 
 ## Purpose
 

@@ -1,0 +1,46 @@
+{
+  "schema_version": 1,
+  "products": {
+    "snail_serum": {
+      "id": "snail_serum",
+      "display_name": "Serum Ốc Sên Beauty Visage",
+      "category": "skincare_serum",
+      "market": "Shopee VN",
+      "brand": "Beauty Visage",
+      "origin": "Russia",
+      "listing_context": {
+        "status": "local_evidence_only",
+        "source_note": "Derived from local snail-serum assets and oc sen listing text; current shop stats require human verification."
+      },
+      "listing_visual_identity": {
+        "palette": [
+          "cream",
+          "navy",
+          "gold"
+        ],
+        "tone": "soft skincare trust",
+        "typography_notes": "Vietnamese clean sans, restrained headline density, avoid all-caps spam.",
+        "reference_image_order": [
+          "sn_hero.png",
+          "sn_pain.png",
+          "sn_quality.png",
+          "sn_usage.png",
+          "sn_review.png"
+        ]
+      },
+      "brain_data": [],
+      "vo_scripts": [
+        "openmontage/vieneu/gen_snail.py",
+        "openmontage/vieneu/gen_snail2.py",
+        "openmontage/vieneu/gen_snfix.py"
+      ],
+      "latest_outputs": [
+        "openmontage/remotion-composer/out/SnailSerum_trial_BrandFilm7.mp4"
+      ],
+      "compliance_notes": [
+        "Treat shop stats, sold count, return duration, and ingredients beyond local listing text as needs_verify.",
+        "Prefer soft cosmetic copy: giúp cấp ẩm, hỗ trợ làm dịu, da mềm mượt hơn."
+      ]
+    }
+  }
+}

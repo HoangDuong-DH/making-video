@@ -1,0 +1,36 @@
+{
+  "schema_version": 1,
+  "canonical_branch": "phase1-test-net",
+  "onboarding_docs": [
+    "START_HERE.md",
+    "AGENTS.md",
+    "CLAUDE.md",
+    "README.md"
+  ],
+  "indexes": [
+    "docs/superpowers/INDEX.md",
+    "docs/memory-glossary.md",
+    "openmontage/skills/INDEX.md",
+    "openmontage/PROJECT_CONTEXT.md",
+    "openmontage/AGENT_GUIDE.md"
+  ],
+  "runtime_modules": [
+    "pixelle/pixelle_video/agents/contracts.py",
+    "pixelle/pixelle_video/agents/router.py",
+    "pixelle/pixelle_video/pipelines/adaptive_video_export.py",
+    "pixelle/pixelle_video/agents/editor.py",
+    "pixelle/pixelle_video/pipelines/native_koc.py",
+    "pixelle/pixelle_video/services/qa.py",
+    "pixelle/pixelle_video/services/compliance.py",
+    "pixelle/pixelle_video/services/taste_critic.py"
+  ],
+  "commands": [
+    "verify.ps1",
+    "pixelle/run_editor.py",
+    "pixelle/run_aloe_brain.py"
+  ],
+  "product_registry": "pixelle/data/products.index.json",
+  "asset_manifest": "pixelle/data/assets.manifest.json",
+  "run_root": "pixelle/runs",
+  "e2e_spec": "docs/superpowers/specs/2026-07-04-e2e-orchestrator-foundation-design.md"
+}
