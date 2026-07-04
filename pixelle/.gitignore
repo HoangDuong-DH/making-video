@@ -73,6 +73,7 @@ data
 data/*
 !data/products.index.json
 !data/assets.manifest.json
+!data/category_profiles.json
 output
 runs/
 

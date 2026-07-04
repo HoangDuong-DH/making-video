@@ -64,6 +64,7 @@ def generate_project_index(root: Path) -> dict[str, Any]:
         "commands": _existing(root, COMMAND_PATHS),
         "module_commands": list(COMMAND_MODULES),
         "product_registry": "pixelle/data/products.index.json",
+        "category_profiles": "pixelle/data/category_profiles.json",
         "asset_manifest": "pixelle/data/assets.manifest.json",
         "run_root": "pixelle/runs",
         "e2e_spec": "docs/superpowers/specs/2026-07-04-e2e-orchestrator-foundation-design.md",
@@ -78,7 +79,7 @@ def validate_project_index(root: Path, index: Mapping[str, Any]) -> list[str]:
             value = str(value)
             if not (root / value).exists():
                 missing.append(str(value))
-    for field in ("product_registry", "asset_manifest", "e2e_spec"):
+    for field in ("product_registry", "category_profiles", "asset_manifest", "e2e_spec"):
         value = index.get(field)
         if value and not (root / str(value)).exists():
             missing.append(str(value))
@@ -97,3 +98,7 @@ def write_project_index(root: Path) -> Path:
         encoding="utf-8",
     )
     return path
+
+
+if __name__ == "__main__":
+    write_project_index(find_repo_root())

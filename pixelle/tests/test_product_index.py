@@ -32,3 +32,27 @@ def test_product_registry_validation_requires_listing_visual_identity():
 def test_unknown_product_raises_key_error():
     with pytest.raises(KeyError):
         get_product(ROOT, "serum_oc_sen")
+
+
+def test_product_registry_validation_requires_category_profile_id():
+    products = load_products(ROOT)
+    broken = dict(products)
+    snail = dict(broken["snail_serum"])
+    snail.pop("category_profile_id", None)
+    broken["snail_serum"] = snail
+
+    errors = validate_products(ROOT, broken)
+
+    assert "product snail_serum missing category_profile_id" in errors
+
+
+def test_product_registry_validation_rejects_unknown_category_profile_id():
+    products = load_products(ROOT)
+    broken = dict(products)
+    snail = dict(broken["snail_serum"])
+    snail["category_profile_id"] = "unknown_profile"
+    broken["snail_serum"] = snail
+
+    errors = validate_products(ROOT, broken)
+
+    assert "product snail_serum category_profile_id unknown_profile not found" in errors

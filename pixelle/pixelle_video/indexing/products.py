@@ -4,6 +4,8 @@ import json
 from pathlib import Path
 from typing import Any, Mapping
 
+from pixelle_video.indexing.category_profiles import load_category_profiles
+
 
 PRODUCTS_PATH = Path("pixelle/data/products.index.json")
 
@@ -23,11 +25,19 @@ def get_product(root: Path, product_id: str) -> dict[str, Any]:
 def validate_products(root: Path, products: Mapping[str, Any]) -> list[str]:
     root = Path(root)
     errors: list[str] = []
+    category_profiles = load_category_profiles(root)
     for product_id, product in products.items():
         if product_id != product.get("id"):
             errors.append(f"{product_id}.id mismatch")
         if not product.get("display_name"):
             errors.append(f"{product_id}.display_name missing")
+        profile_id = product.get("category_profile_id")
+        if not profile_id:
+            errors.append(f"product {product_id} missing category_profile_id")
+        elif profile_id not in category_profiles:
+            errors.append(
+                f"product {product_id} category_profile_id {profile_id} not found"
+            )
         if not product.get("listing_visual_identity"):
             errors.append(f"{product_id}.listing_visual_identity missing")
         for script in product.get("vo_scripts", ()):

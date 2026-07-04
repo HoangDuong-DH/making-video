@@ -1,0 +1,50 @@
+{
+  "schema_version": 1,
+  "profiles": {
+    "cosmetics_vn": {
+      "id": "cosmetics_vn",
+      "market": "VN",
+      "compliance_domain": "cosmetics_vn",
+      "claim_posture": "soft cosmetic support claims only",
+      "required_human_gates": [
+        "listing_verification"
+      ],
+      "bgm_registry": [
+        "skincare_soft_trust",
+        "night_luxe_serum"
+      ],
+      "asset_generation_policy": {
+        "paid_i2v_allowed": true,
+        "requires_approval": true
+      },
+      "concept_requirements": [
+        "listing_read",
+        "core_tension",
+        "proof_source"
+      ]
+    },
+    "baby_toys": {
+      "id": "baby_toys",
+      "market": "VN",
+      "compliance_domain": "baby_toys",
+      "claim_posture": "child-safe product claims require explicit evidence",
+      "required_human_gates": [
+        "listing_verification",
+        "safety_claim_verification"
+      ],
+      "bgm_registry": [
+        "gentle_playful",
+        "warm_family"
+      ],
+      "asset_generation_policy": {
+        "paid_i2v_allowed": true,
+        "requires_approval": true
+      },
+      "concept_requirements": [
+        "age_range",
+        "safety_evidence",
+        "parent_benefit"
+      ]
+    }
+  }
+}

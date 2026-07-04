@@ -8,7 +8,9 @@ ROOT = Path(__file__).resolve().parents[2]
 
 
 def test_validate_all_returns_no_errors():
-    assert [error for error in validate_all(ROOT) if not error.startswith("warn:")] == []
+    errors = [error for error in validate_all(ROOT) if not error.startswith("warn:")]
+    assert not [error for error in errors if "category profile" in error.lower()]
+    assert errors == []
 
 
 def test_validate_module_cli_exits_zero():
@@ -52,7 +54,8 @@ def test_machine_local_media_missing_is_warning_not_error():
 
 def test_latest_outputs_missing_is_warning_not_error():
     from pixelle_video.indexing.products import validate_products
-    products = {"p": {"id": "p", "display_name": "P", "listing_visual_identity": {"palette": ["x"]},
+    products = {"p": {"id": "p", "display_name": "P", "category_profile_id": "cosmetics_vn",
+                      "listing_visual_identity": {"palette": ["x"]},
                       "vo_scripts": [], "latest_outputs": ["no/such/out.mp4"]}}
     out = validate_products(ROOT, products)
     assert any(e.startswith("warn:") and "latest_outputs" in e for e in out)
