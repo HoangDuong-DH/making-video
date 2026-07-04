@@ -16,6 +16,18 @@ def _step(name: str, reason: str) -> AgentStep:
     return AgentStep(name=name, reason=reason)
 
 
+def _compliance_reason(product_context: Mapping[str, object]) -> str:
+    category_profile = product_context.get("category_profile")
+    compliance_domain = ""
+    if isinstance(category_profile, Mapping):
+        compliance_domain = str(category_profile.get("compliance_domain") or "").strip()
+    if not compliance_domain:
+        compliance_domain = str(product_context.get("compliance_domain") or "").strip()
+    if compliance_domain:
+        return f"Check VN claim safety for compliance_domain={compliance_domain}."
+    return "Check VN claim safety for unknown compliance_domain; require human category-profile gate."
+
+
 def route_agents(context: ContextCapsule) -> AgentPlan:
     risks: list[str] = []
     steps: list[AgentStep] = [
@@ -51,7 +63,7 @@ def route_agents(context: ContextCapsule) -> AgentPlan:
                 _step("ListingReader", "Ground the brief in the listing."),
                 _step("CreativeBriefAgent", "Create product-specific creative brief."),
                 _step("VideoPlanAgent", "Author a data-only video plan."),
-                _step("ComplianceJudge", "Check VN cosmetic claim safety."),
+                _step("ComplianceJudge", _compliance_reason(context.product_context)),
                 _step("RenderAgent", "Render only from validated plan data."),
                 _step("QAAgent", "Run post-render QA evidence."),
             ]

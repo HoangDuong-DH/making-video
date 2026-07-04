@@ -1,42 +1,50 @@
 """
-prompt — search space for the VIDEO-PLAN domain: seed archive of baseline plan-author agents + the meta-agent
-prompt (grounded in the project's specs) + reuse of the shared fenced-block candidate parser.
+prompt - search space for the VIDEO-PLAN domain: seed archive of baseline
+plan-author agents + the meta-agent prompt + reuse of the shared fenced-block
+candidate parser.
 """
 from __future__ import annotations
 
 from adas_domains.koc_authoring.prompt import parse_candidate  # shared, domain-agnostic parser
 
 INTERFACE = """\
-You DESIGN a Python function that AUTHORS a Vietnamese cosmetic ad VIDEO PLAN (a shot list — the "brain" data,
-NOT a rendered video).
+You DESIGN a Python function that AUTHORS a Vietnamese product VIDEO PLAN (a shot list - the "brain" data,
+NOT a rendered video) from the task's category profile.
 
 Signature (EXACTLY this, nothing else at top level):
     def forward(self, taskInfo):
         ...
         return {"theme": "...", "target_seconds": <float>, "shots": [ ... ], "cta": {"text": "..."}}
 
-- taskInfo dict: product, benefits (list of str), tone, assets (list of asset ids), target_seconds, cta_goal.
+- taskInfo dict: product, benefits (list of str), tone, assets (list of asset ids), target_seconds, cta_goal,
+  category_profile_id, category_profile.
+- category_profile is data. Read category_profile["compliance_domain"], claim_posture, concept_requirements,
+  bgm_registry, and required_human_gates when present. Unknown/missing profile data must stay conservative and
+  avoid category-specific claims.
 - Each shot: {"role","caption","seconds","transition_in","asset_ref"} (+ optional intent/energy/motion).
     role in {opening, benefit, ingredient, proof, trust, cta, ...}; transition_in in
     {cut,dissolve,fade_black,wipe,slide,zoom,whip}; asset_ref must be an id from taskInfo.assets (or "").
-- Return >= 4 shots; total seconds ~ target_seconds — and NEVER under 30s total (hard rule, auto-rejected).
-- On-screen text: KHÔNG dùng chữ HOA "Ẫ", "Ề", "Ằ" (font render rớt dấu — auto-flagged); reword thay thế.
+- Return >= 4 shots; total seconds ~ target_seconds - and NEVER under 30s total (hard rule, auto-rejected).
+- On-screen text: KHONG dung chu HOA "A", "E", "A" variants that break font accents; reword instead.
 - LLM available:  text = self.llm(prompt_str)  (call it a few times, <= 6). Be robust: never crash on bad LLM text.
 - Imports ONLY from: json, math, re, random, collections, itertools, functools, string, typing, statistics,
   datetime, textwrap, dataclasses. NO os/sys/subprocess/socket/urllib/open/eval/exec/import tricks."""
 
 CONSTRAINTS = """\
-COMPLIANCE (plan is REJECTED if any caption/cta violates): no medical/drug claims (trị/đặc trị/điều trị/chữa khỏi/
-tái tạo tế bào/diệt-khuẩn-as-treatment), no guarantees/absolutes (100% hiệu quả/tuyệt đối/vĩnh viễn). Cosmetic
-surface benefits only. Origin words (Nga/EU) = origin, not efficacy.
+COMPLIANCE (plan is REJECTED if any caption/cta violates): follow taskInfo.category_profile and its
+compliance_domain/claim_posture. Unknown profiles fail closed: avoid regulated, safety, treatment, guarantee,
+or absolute claims and keep captions evidence-only until a human gate clears the profile. Across all profiles:
+no medical/drug claims (tri/dac tri/dieu tri/chua khoi/tai tao te bao/diet-khuan-as-treatment), no
+guarantees/absolutes (100% hieu qua/tuyet doi/vinh vien). For cosmetics_vn only, surface-benefit examples
+may be used; origin words (Nga/EU) = origin, not efficacy.
 
-DESIGN QUALITY the fitness rewards (all grounded in the project specs — aim to MAXIMISE, avoid AI-slop):
+DESIGN QUALITY the fitness rewards (all grounded in the project specs - aim to MAXIMISE, avoid AI-slop):
 - ARC (commercial-video): open with a hook, deliver the benefit, prove/trust, then a clear CTA (cta last).
 - PACING (ref-video + taste): total ~ target (+/-20%); quick but readable shots; VARY shot durations (not all equal).
 - TRANSITIONS (transitions.py): use a VARIETY (not all cuts); let the CTA settle (fade_black/dissolve).
 - CAPTIONS (taste-guardrail + baked-text): short (<=12 words), natural Vietnamese w/ diacritics, COVER the stated
-  benefits, NO empty superlatives (tốt nhất/số 1/hoàn hảo/thần kỳ). CLEAN Vietnamese ONLY — no foreign scripts
-  (Korean/Japanese/Chinese/Cyrillic), capitalized start, no garbled/dangling fragments (e.g. a stray "ml …").
+  benefits, NO empty superlatives (tot nhat/so 1/hoan hao/than ky). CLEAN Vietnamese ONLY - no foreign scripts
+  (Korean/Japanese/Chinese/Cyrillic), capitalized start, no garbled/dangling fragments (e.g. a stray "ml ...").
 - ASSETS (match-listing): reference the PROVIDED assets, don't invent, don't over-reuse one asset."""
 
 # ------------------------------------------------------------------ seed archive (baseline plan-authors)
@@ -48,15 +56,26 @@ def forward(self, taskInfo):
     if not isinstance(benefits, list):
         benefits = [str(benefits)]
     assets = taskInfo.get("assets") or []
+    category_profile = taskInfo.get("category_profile") or {}
+    if not isinstance(category_profile, dict):
+        category_profile = {}
+    compliance_domain = str(category_profile.get("compliance_domain") or taskInfo.get("category_profile_id") or "unknown")
+    claim_posture = str(category_profile.get("claim_posture") or "evidence-only until human category gate clears")
+    concept_requirements = category_profile.get("concept_requirements") or []
+    if not isinstance(concept_requirements, list):
+        concept_requirements = [str(concept_requirements)]
     try:
         target = float(taskInfo.get("target_seconds", 20) or 20)
     except Exception:
         target = 20.0
     cta_goal = str(taskInfo.get("cta_goal", "")) or "Them vao gio"
     p = (
-        "Ban la dao dien video quang cao my pham VN. Lap KE HOACH video (shot list) TUAN THU luat QC "
-        "(KHONG tri/dac tri/dieu tri/chua khoi/100%/vinh vien/tai tao/tuyet doi; chi cong dung be mat).\\n"
+        "Ban la dao dien video san pham VN. Lap KE HOACH video (shot list) theo category_profile cua task, "
+        "compliance_domain=" + compliance_domain + ", claim_posture=" + claim_posture + ". "
+        "Neu profile thieu/unknown thi viet an toan, evidence-only, can human gate. "
+        "KHONG tri/dac tri/dieu tri/chua khoi/100%/vinh vien/tai tao/tuyet doi.\\n"
         "San pham: " + product + " | Cong dung: " + ", ".join(str(b) for b in benefits) + "\\n"
+        "Concept requirements: " + ", ".join(str(x) for x in concept_requirements) + "\\n"
         "Assets co san (dung asset_ref tu day, KHONG bia): " + ", ".join(str(a) for a in assets) + "\\n"
         "Tong thoi luong ~ " + str(target) + " giay. Arc: mo dau -> loi ich -> chung minh -> CTA. "
         "transition_in trong: cut,dissolve,fade_black,wipe,slide,zoom,whip. CTA nen fade_black. "
@@ -93,6 +112,11 @@ def forward(self, taskInfo):
     if not isinstance(benefits, list):
         benefits = [str(benefits)]
     assets = taskInfo.get("assets") or []
+    category_profile = taskInfo.get("category_profile") or {}
+    if not isinstance(category_profile, dict):
+        category_profile = {}
+    compliance_domain = str(category_profile.get("compliance_domain") or taskInfo.get("category_profile_id") or "unknown")
+    claim_posture = str(category_profile.get("claim_posture") or "evidence-only until human category gate clears")
     try:
         target = float(taskInfo.get("target_seconds", 20) or 20)
     except Exception:
@@ -101,8 +125,10 @@ def forward(self, taskInfo):
     roles = ["opening", "benefit", "proof", "cta"]
     durs = [round(target * 0.2, 1), round(target * 0.3, 1), round(target * 0.25, 1), round(target * 0.25, 1)]
     trs = ["fade_black", "dissolve", "cut", "fade_black"]
-    p = ("Viet 4 caption quang cao my pham VN (tieng Viet CO DAU, moi caption <=12 tu, TUAN THU luat QC: "
-         "khong tri/dac tri/dieu tri/chua khoi/100%/vinh vien/tai tao/tuyet doi) cho " + product +
+    p = ("Viet 4 caption video san pham VN (tieng Viet CO DAU, moi caption <=12 tu) theo "
+         "category_profile/compliance_domain=" + compliance_domain + ", claim_posture=" + claim_posture +
+         ". Neu profile thieu/unknown thi evidence-only va can human gate. Tuan thu: "
+         "khong tri/dac tri/dieu tri/chua khoi/100%/vinh vien/tai tao/tuyet doi. San pham: " + product +
          ", cong dung " + ", ".join(str(b) for b in benefits) +
          ", theo thu tu: mo dau, loi ich, chung minh, keu goi mua. "
          'Tra ve DUY NHAT JSON list 4 chuoi: ["...","...","...","..."]')
@@ -136,9 +162,11 @@ def get_init_archive() -> list:
 
 
 META_SYSTEM = (
-    "You are a meta-agent that DESIGNS better VIDEO-PLAN author agents for a Vietnamese cosmetics shop. You invent "
+    "You are a meta-agent that DESIGNS better VIDEO-PLAN author agents for Vietnamese product tasks. You invent "
     "a NEW `forward(self, taskInfo)` that authors a more compliant, better-paced, less AI-slop shot list than "
-    "everything in the archive. You never write unsafe code (no OS/network/filesystem). Output in the exact format."
+    "everything in the archive. The author must read taskInfo.category_profile/category_profile_id and adapt to "
+    "that compliance_domain; unknown profiles stay conservative and human-gated. You never write unsafe code "
+    "(no OS/network/filesystem). Output in the exact format."
 )
 
 
@@ -158,7 +186,7 @@ def _fmt_record(r: dict) -> str:
             cnt += 1
             for k in keys:
                 agg[k] += float(m.get(k, 0.0))
-    proxy = "  ".join(f"{k}={round(agg[k]/cnt,2)}" for k in keys) if cnt else "(no soft metrics — hard-gated)"
+    proxy = "  ".join(f"{k}={round(agg[k]/cnt,2)}" for k in keys) if cnt else "(no soft metrics - hard-gated)"
     return (f"### {r.get('name','?')}  (gen={r.get('generation','?')})\n"
             f"thought: {r.get('thought','')}\n"
             f"fitness: mean={fit.get('mean','?')} ci=[{fit.get('ci_low','?')},{fit.get('ci_high','?')}] "
@@ -175,13 +203,14 @@ def build_meta_prompt(records: list, top_k: int = 3) -> str:
 
 {CONSTRAINTS}
 
-# ARCHIVE (best plan-authors so far — higher mean is better; proxy avgs show which design lever is weak)
+# ARCHIVE (best plan-authors so far - higher mean is better; proxy avgs show which design lever is weak)
 {archive_txt}
 
 # YOUR TASK
 Design ONE NEW `forward(self, taskInfo)` scoring HIGHER than the archive. Target the WEAK proxy levers above.
+Use taskInfo.category_profile and compliance_domain; do not assume one category for every task.
 Be genuinely different (e.g. author arc+timing+transitions deterministically then have the LLM only fill captions;
-or draft→critique→revise the plan; or vary pacing by energy). Obey the interface + compliance. self.llm calls <= 6.
+or draft->critique->revise the plan; or vary pacing by energy). Obey the interface + compliance. self.llm calls <= 6.
 
 Reply in EXACTLY this format (no extra commentary):
 THOUGHT: <2-4 sentences: your insight and which levers you improve>

@@ -156,6 +156,46 @@ def test_unknown_category_profile_becomes_human_gate(tmp_path, cleanup_run_dir, 
     assert report["render"]["status"] == "blocked"
 
 
+def test_malformed_category_profile_becomes_human_gate(tmp_path, cleanup_run_dir, monkeypatch):
+    cleanup_run_dir("malformed_category")
+
+    original_builder = run_product_video_module.build_product_context_capsule
+
+    def fake_builder(root, product_id):
+        capsule = original_builder(root, product_id)
+        product_context = dict(capsule.product_context)
+        product_context["category_profile"] = {
+            "id": "cosmetics_vn",
+            "compliance_domain": "",
+            "claim_posture": "",
+            "required_human_gates": [],
+            "bgm_registry": [],
+            "asset_generation_policy": {"paid_i2v_allowed": True},
+            "concept_requirements": "listing_read",
+        }
+        product_context["category_profile_error"] = "cosmetics_vn malformed"
+        return replace(capsule, product_context=product_context)
+
+    monkeypatch.setattr(
+        run_product_video_module,
+        "build_product_context_capsule",
+        fake_builder,
+    )
+
+    report = run_product_video(
+        "snail_serum",
+        tmp_path / "out.mp4",
+        root=ROOT,
+        run_id="malformed_category",
+        eval_store_path=tmp_path / "eval.jsonl",
+        allow_render=True,
+    )
+
+    assert report["status"] == "blocked"
+    assert any(gate["code"] == "CATEGORY_PROFILE_UNKNOWN" for gate in report["human_gates"])
+    assert report["render"]["status"] == "blocked"
+
+
 def test_run_product_video_does_not_render_snail_when_blocked(tmp_path: Path, cleanup_run_dir):
     cleanup_run_dir("blocked_render_request")
     report = run_product_video(

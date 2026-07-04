@@ -30,3 +30,4 @@ Product Authoring D0-D1:
 - [x] Task 2 complete (commit d90dec8, focused 10 passed, verify.ps1 GREEN, review approved)
 - [x] Task 3 complete (commit 8ff881f, focused 23 passed, verify.ps1 GREEN, final review approved)
 - [x] Task 4 complete (focused 36 passed, INDEX VALIDATION OK, verify.ps1 GREEN: 351 passed, 1 skipped)
+- [x] Final review fixes complete (router/profile-domain + ADAS domain-neutral prompt + malformed-profile fail-closed; focused 40 passed, ADAS nearby 31 passed, verify.ps1 GREEN: 358 passed, 1 skipped)

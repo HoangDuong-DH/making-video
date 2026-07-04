@@ -74,6 +74,40 @@ def test_listing_to_video_routes_listing_and_compliance_agents():
     ]
 
 
+def test_listing_to_video_compliance_reason_uses_profile_domain():
+    context = ContextCapsule(
+        task_intent="product_video_from_listing",
+        product_context={
+            "listing_text": "Sách vải kích thích thị giác zig zag",
+            "category_profile": {
+                "id": "baby_toys",
+                "compliance_domain": "baby_toys",
+            },
+        },
+        assets=("texture-book.png",),
+    )
+
+    plan = route_agents(context)
+    reason = next(step.reason for step in plan.steps if step.name == "ComplianceJudge")
+
+    assert "baby_toys" in reason
+    assert "cosmetic" not in reason.lower()
+
+
+def test_listing_to_video_compliance_reason_fails_closed_without_profile_domain():
+    context = ContextCapsule(
+        task_intent="product_video_from_listing",
+        product_context={"listing_text": "Unknown profile listing"},
+        assets=("hero.png",),
+    )
+
+    plan = route_agents(context)
+    reason = next(step.reason for step in plan.steps if step.name == "ComplianceJudge")
+
+    assert "unknown" in reason.lower()
+    assert "human" in reason.lower()
+
+
 def test_listing_to_video_reports_missing_listing_context_risks():
     plan = route_agents(ContextCapsule(task_intent="product_video_from_listing"))
 

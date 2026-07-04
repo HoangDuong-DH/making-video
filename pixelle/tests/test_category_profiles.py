@@ -38,3 +38,21 @@ def test_category_profiles_validate_required_fields():
     errors = validate_category_profiles(ROOT, registry)
 
     assert errors == []
+
+
+def test_category_profiles_reject_malformed_known_profile():
+    registry = load_category_profiles(ROOT)
+    malformed = dict(registry)
+    broken = dict(malformed["cosmetics_vn"])
+    broken["compliance_domain"] = ""
+    broken["claim_posture"] = ""
+    broken["bgm_registry"] = []
+    broken["concept_requirements"] = "listing_read"
+    malformed["cosmetics_vn"] = broken
+
+    errors = validate_category_profiles(ROOT, malformed)
+
+    assert "category profile cosmetics_vn compliance_domain must be a non-empty string" in errors
+    assert "category profile cosmetics_vn claim_posture must be a non-empty string" in errors
+    assert "category profile cosmetics_vn bgm_registry must be a non-empty list" in errors
+    assert "category profile cosmetics_vn concept_requirements must be a non-empty list" in errors

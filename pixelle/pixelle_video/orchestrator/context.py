@@ -4,7 +4,10 @@ from pathlib import Path
 
 from pixelle_video.agents.contracts import ContextCapsule
 from pixelle_video.indexing.assets import asset_gap_report
-from pixelle_video.indexing.category_profiles import get_category_profile
+from pixelle_video.indexing.category_profiles import (
+    get_category_profile,
+    validate_category_profile,
+)
 from pixelle_video.indexing.products import get_product
 
 
@@ -55,11 +58,17 @@ def build_product_context_capsule(root: Path, product_id: str) -> ContextCapsule
     }
     if category_profile_id:
         try:
-            product_context["category_profile"] = get_category_profile(
-                root, str(category_profile_id)
-            )
+            profile = get_category_profile(root, str(category_profile_id))
         except KeyError:
             product_context["category_profile_error"] = str(category_profile_id)
+        else:
+            validation_errors = validate_category_profile(str(category_profile_id), profile)
+            if validation_errors:
+                product_context["category_profile_error"] = (
+                    f"{category_profile_id} malformed: {'; '.join(validation_errors)}"
+                )
+            else:
+                product_context["category_profile"] = profile
     else:
         product_context["category_profile_error"] = "missing"
     return ContextCapsule(
