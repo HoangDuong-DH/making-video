@@ -6,14 +6,16 @@
       "kind": "product_cutout",
       "path": "openmontage/remotion-composer/public/cut_snail_full.png",
       "status": "present",
-      "provenance": "local_asset"
+      "provenance": "local_asset",
+      "machine_local": true
     },
     "snail_hero_image": {
       "product_id": "snail_serum",
       "kind": "listing_image",
       "path": "openmontage/remotion-composer/public/sn_hero.png",
       "status": "present",
-      "provenance": "local_asset"
+      "provenance": "local_asset",
+      "machine_local": true
     },
     "snail_native_koc_footage": {
       "product_id": "snail_serum",

@@ -21,7 +21,11 @@ def validate_asset_manifest(root: Path, manifest: Mapping[str, Any]) -> list[str
         status = asset.get("status")
         path = asset.get("path", "")
         if status == "present" and (not path or not (root / path).exists()):
-            errors.append(f"{asset_id}.path missing")
+            # machine-local media (footage/renders are gitignored by design) must not fail a fresh clone (F2)
+            if asset.get("machine_local"):
+                errors.append(f"warn: {asset_id}.path missing on this machine (machine_local)")
+            else:
+                errors.append(f"{asset_id}.path missing")
         if status == "generatable" and not asset.get("generation"):
             errors.append(f"{asset_id}.generation missing")
         if status not in {"present", "missing", "generatable"}:

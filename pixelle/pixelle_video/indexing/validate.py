@@ -36,8 +36,19 @@ def validate_all(root: Path) -> list[str]:
 
 
 def main(argv: Sequence[str] | None = None) -> int:
-    root = Path.cwd()
-    errors = validate_all(root)
+    from pixelle_video.indexing.project_index import find_repo_root
+
+    try:
+        root = find_repo_root()
+        results = validate_all(root)
+    except Exception as exc:  # a broken index must FAIL cleanly, never a raw traceback (F1)
+        print("INDEX VALIDATION: FAIL")
+        print(f"- exception: {exc}")
+        return 1
+    warnings = [r for r in results if r.startswith("warn:")]
+    errors = [r for r in results if not r.startswith("warn:")]
+    for warning in warnings:
+        print(f"- {warning}")
     if errors:
         print("INDEX VALIDATION: FAIL")
         for error in errors:

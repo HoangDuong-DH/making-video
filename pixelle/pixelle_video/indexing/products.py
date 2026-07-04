@@ -35,5 +35,6 @@ def validate_products(root: Path, products: Mapping[str, Any]) -> list[str]:
                 errors.append(f"{product_id}.vo_scripts missing {script}")
         for output in product.get("latest_outputs", ()):
             if output and not (root / output).exists():
-                errors.append(f"{product_id}.latest_outputs missing {output}")
+                # renders live in gitignored out/ — absence on a fresh clone is expected, not an error (F2)
+                errors.append(f"warn: {product_id}.latest_outputs missing {output}")
     return errors

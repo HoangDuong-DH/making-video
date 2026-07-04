@@ -5,6 +5,12 @@ from pathlib import Path
 from typing import Any, Mapping
 
 
+def find_repo_root() -> Path:
+    """Repo root resolved from this module's location (…/pixelle/pixelle_video/indexing/ → 3 parents up),
+    NOT from Path.cwd() — the validator must work no matter which directory it is invoked from (F1)."""
+    return Path(__file__).resolve().parents[3]
+
+
 ONBOARDING_DOCS = (
     "START_HERE.md",
     "AGENTS.md",
