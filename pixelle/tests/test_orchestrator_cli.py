@@ -7,6 +7,7 @@ from pathlib import Path
 import pytest
 
 from adas_domains.video_plan_authoring.eval_store import load_eval_set
+from adas_domains.video_plan_authoring.eval_store import to_tasks
 from pixelle_video.orchestrator.run_product_video import run_product_video
 
 
@@ -60,6 +61,22 @@ def test_run_product_video_writes_blocked_report_and_eval_seed(tmp_path: Path, c
     assert len(records) == 1
     assert records[0]["brief"]["run_id"] == "test_run"
     assert records[0]["brief"]["product"] == "snail_serum"
+    assert records[0]["brief"]["category_profile"] == {
+        "category": "skincare_serum",
+        "market": "Shopee VN",
+        "brand": "Beauty Visage",
+        "origin": "Russia",
+    }
+    assert records[0]["brief"]["listing_visual_identity"]["palette"] == [
+        "cream",
+        "navy",
+        "gold",
+    ]
+    assert records[0]["brief"]["quality_bar"]["visual_density"] == 4
+    assert records[0]["brief"]["status"] == "blocked"
+    assert records[0]["brief"]["human_gates"][0]["code"] == "MISSING_REQUIRED_ASSET"
+    assert records[0]["brief"]["attempt_findings"] == ["MISSING_RENDER_GATE"]
+    assert to_tasks(records)[0]["category_profile"]["category"] == "skincare_serum"
 
 
 def test_run_product_video_does_not_render_snail_when_blocked(tmp_path: Path, cleanup_run_dir):

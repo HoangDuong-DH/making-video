@@ -24,6 +24,22 @@ def _default_eval_store(root: Path) -> Path:
     return root / "pixelle" / "runs" / "eval_store.jsonl"
 
 
+def _category_profile(product_context: dict) -> dict:
+    return {
+        "category": product_context.get("category", ""),
+        "market": product_context.get("market", ""),
+        "brand": product_context.get("brand", ""),
+        "origin": product_context.get("origin", ""),
+    }
+
+
+def _accepted_render_path(attempts: list[dict]) -> str:
+    for attempt in attempts:
+        if attempt.get("status") == "accepted" and attempt.get("render_path"):
+            return str(attempt["render_path"])
+    return ""
+
+
 def run_product_video(
     product_id: str,
     output_path: Path,
@@ -53,15 +69,26 @@ def run_product_video(
         allow_llm=allow_llm,
         editor_finalize=editor_finalize,
     )
+    product_context = dict(capsule.product_context)
 
     eval_record = seed_eval_store(
         eval_store_path,
         product_id=product_id,
         run_id=run_id,
         report_brief={
-            "display_name": capsule.product_context.get("display_name"),
-            "asset_gap": capsule.product_context.get("asset_gap", {}),
+            "display_name": product_context.get("display_name"),
+            "category_profile": _category_profile(product_context),
+            "listing_visual_identity": product_context.get("listing_visual_identity", {}),
+            "quality_bar": dict(capsule.quality_bar),
+            "asset_gap": product_context.get("asset_gap", {}),
             "render_allowed": allowed_to_render,
+            "status": render_status,
+            "human_gates": list(gates),
+            "attempt_findings": [
+                attempt.get("finding_code")
+                for attempt in attempts
+                if attempt.get("finding_code")
+            ],
         },
         report_plan={
             "agent_plan": {
@@ -70,7 +97,10 @@ def run_product_video(
                 "risks": list(agent_plan.risks),
             },
             "allow_render_requested": allow_render,
+            "allow_llm_requested": allow_llm,
+            "render_status": render_status,
         },
+        render_path=_accepted_render_path(attempts),
     )
     report = build_run_report(
         product_id=product_id,
