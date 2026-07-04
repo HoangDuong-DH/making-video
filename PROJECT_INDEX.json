@@ -18,6 +18,7 @@
     "pixelle/pixelle_video/agents/contracts.py",
     "pixelle/pixelle_video/agents/router.py",
     "pixelle/pixelle_video/pipelines/adaptive_video_export.py",
+    "pixelle/pixelle_video/orchestrator/run_product_video.py",
     "pixelle/pixelle_video/agents/editor.py",
     "pixelle/pixelle_video/pipelines/native_koc.py",
     "pixelle/pixelle_video/services/qa.py",
@@ -27,7 +28,8 @@
   "commands": [
     "verify.ps1",
     "pixelle/run_editor.py",
-    "pixelle/run_aloe_brain.py"
+    "pixelle/run_aloe_brain.py",
+    "pixelle_video.orchestrator.run_product_video"
   ],
   "product_registry": "pixelle/data/products.index.json",
   "asset_manifest": "pixelle/data/assets.manifest.json",

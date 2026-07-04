@@ -30,6 +30,7 @@ RUNTIME_MODULES = (
     "pixelle/pixelle_video/agents/contracts.py",
     "pixelle/pixelle_video/agents/router.py",
     "pixelle/pixelle_video/pipelines/adaptive_video_export.py",
+    "pixelle/pixelle_video/orchestrator/run_product_video.py",
     "pixelle/pixelle_video/agents/editor.py",
     "pixelle/pixelle_video/pipelines/native_koc.py",
     "pixelle/pixelle_video/services/qa.py",
@@ -37,10 +38,14 @@ RUNTIME_MODULES = (
     "pixelle/pixelle_video/services/taste_critic.py",
 )
 
-COMMANDS = (
+COMMAND_PATHS = (
     "verify.ps1",
     "pixelle/run_editor.py",
     "pixelle/run_aloe_brain.py",
+)
+
+COMMAND_MODULES = (
+    "pixelle_video.orchestrator.run_product_video",
 )
 
 
@@ -56,7 +61,7 @@ def generate_project_index(root: Path) -> dict[str, Any]:
         "onboarding_docs": _existing(root, ONBOARDING_DOCS),
         "indexes": _existing(root, INDEXES),
         "runtime_modules": _existing(root, RUNTIME_MODULES),
-        "commands": _existing(root, COMMANDS),
+        "commands": [*_existing(root, COMMAND_PATHS), *COMMAND_MODULES],
         "product_registry": "pixelle/data/products.index.json",
         "asset_manifest": "pixelle/data/assets.manifest.json",
         "run_root": "pixelle/runs",
@@ -69,7 +74,10 @@ def validate_project_index(root: Path, index: Mapping[str, Any]) -> list[str]:
     missing: list[str] = []
     for field in ("onboarding_docs", "indexes", "runtime_modules", "commands"):
         for value in index.get(field, ()):
-            if not (root / str(value)).exists():
+            value = str(value)
+            if field == "commands" and value in COMMAND_MODULES:
+                continue
+            if not (root / value).exists():
                 missing.append(str(value))
     for field in ("product_registry", "asset_manifest", "e2e_spec"):
         value = index.get(field)

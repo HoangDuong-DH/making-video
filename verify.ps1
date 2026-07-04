@@ -16,9 +16,9 @@ Write-Host "[1/5] pytest (test-net)" -ForegroundColor Cyan
 & $py -m pytest "$root\pixelle\tests" -q
 if ($LASTEXITCODE -ne 0) { $fail = 1; Write-Host "  pytest FAILED" -ForegroundColor Red }
 
-Write-Host "[2/5] index validation" -ForegroundColor Cyan
+Write-Host "[2/5] index + orchestrator validation" -ForegroundColor Cyan
 & $py -m pixelle_video.indexing.validate
-if ($LASTEXITCODE -ne 0) { $fail = 1; Write-Host "  index validation FAILED" -ForegroundColor Red }
+if ($LASTEXITCODE -ne 0) { $fail = 1; Write-Host "  index + orchestrator validation FAILED" -ForegroundColor Red }
 
 Write-Host "[3/5] qa self-test" -ForegroundColor Cyan
 & $py -m pixelle_video.services.qa | Out-Null

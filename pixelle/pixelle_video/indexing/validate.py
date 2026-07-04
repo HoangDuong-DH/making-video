@@ -1,7 +1,9 @@
 from __future__ import annotations
 
 import json
+import shutil
 from pathlib import Path
+from tempfile import TemporaryDirectory
 from typing import Sequence
 
 from pixelle_video.indexing.assets import load_asset_manifest, validate_asset_manifest
@@ -11,6 +13,33 @@ from pixelle_video.indexing.project_index import (
     load_project_index,
     validate_project_index,
 )
+from pixelle_video.orchestrator.run_product_video import run_product_video
+
+
+def validate_orchestrator_dry_run(root: Path) -> list[str]:
+    errors: list[str] = []
+    with TemporaryDirectory(prefix="koc_orchestrator_validate_") as tmp:
+        tmp_path = Path(tmp)
+        report = run_product_video(
+            "snail_serum",
+            tmp_path / "snail.mp4",
+            root=root,
+            run_id="verify_dry_run",
+            eval_store_path=tmp_path / "eval_store.jsonl",
+        )
+        if report.get("product_id") != "snail_serum":
+            errors.append("orchestrator dry-run product_id mismatch")
+        if report.get("status") not in {"blocked", "ready_to_render"}:
+            errors.append("orchestrator dry-run invalid status")
+        if not report.get("human_gates"):
+            errors.append("orchestrator dry-run missing human_gates")
+        if not (Path(report["paths"]["run_dir"]) / "report.json").exists():
+            errors.append("orchestrator dry-run missing report.json")
+        run_dir = Path(report["paths"]["run_dir"])
+        run_root = Path(root) / "pixelle" / "runs"
+        if run_dir.exists() and run_root in run_dir.parents:
+            shutil.rmtree(run_dir)
+    return errors
 
 
 def validate_all(root: Path) -> list[str]:
@@ -32,6 +61,7 @@ def validate_all(root: Path) -> list[str]:
     errors.extend(validate_project_index(root, committed))
     errors.extend(validate_products(root, load_products(root)))
     errors.extend(validate_asset_manifest(root, load_asset_manifest(root)))
+    errors.extend(validate_orchestrator_dry_run(root))
     return errors
 
 

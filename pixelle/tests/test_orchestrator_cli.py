@@ -1,0 +1,88 @@
+import json
+import shutil
+import subprocess
+from pathlib import Path
+
+import pytest
+
+from adas_domains.video_plan_authoring.eval_store import load_eval_set
+from pixelle_video.orchestrator.run_product_video import run_product_video
+
+
+ROOT = Path(__file__).resolve().parents[2]
+
+
+def _remove_run_dir(run_id: str) -> None:
+    shutil.rmtree(ROOT / "pixelle" / "runs" / "snail_serum" / run_id, ignore_errors=True)
+
+
+@pytest.fixture
+def cleanup_run_dir():
+    run_ids: list[str] = []
+
+    def register(run_id: str) -> None:
+        run_ids.append(run_id)
+        _remove_run_dir(run_id)
+
+    yield register
+
+    for run_id in run_ids:
+        _remove_run_dir(run_id)
+
+
+def test_run_product_video_writes_blocked_report_and_eval_seed(tmp_path: Path, cleanup_run_dir):
+    cleanup_run_dir("test_run")
+    report = run_product_video(
+        "snail_serum",
+        tmp_path / "snail.mp4",
+        root=ROOT,
+        run_id="test_run",
+        eval_store_path=tmp_path / "eval_store.jsonl",
+    )
+
+    report_path = Path(report["paths"]["run_dir"]) / "report.json"
+    capsule_path = Path(report["paths"]["run_dir"]) / "context_capsule.json"
+    route_path = Path(report["paths"]["run_dir"]) / "routing_decision.json"
+
+    assert report["status"] == "blocked"
+    assert report["render_allowed"] is False
+    assert report_path.exists()
+    assert capsule_path.exists()
+    assert route_path.exists()
+    assert report["eval_store_seed"]["human_rating"] is None
+
+    records = load_eval_set(tmp_path / "eval_store.jsonl")
+    assert len(records) == 1
+    assert records[0]["brief"]["run_id"] == "test_run"
+    assert records[0]["brief"]["product"] == "snail_serum"
+
+
+def test_orchestrator_cli_works_from_pixelle_cwd(tmp_path: Path, cleanup_run_dir):
+    cleanup_run_dir("cli_run")
+    out_path = tmp_path / "snail.mp4"
+    eval_path = tmp_path / "eval_store.jsonl"
+    result = subprocess.run(
+        [
+            str(ROOT / "pixelle/.venv/Scripts/python.exe"),
+            "-m",
+            "pixelle_video.orchestrator.run_product_video",
+            "--product",
+            "snail_serum",
+            "--out",
+            str(out_path),
+            "--run-id",
+            "cli_run",
+            "--eval-store",
+            str(eval_path),
+        ],
+        cwd=ROOT / "pixelle",
+        capture_output=True,
+        text=True,
+    )
+
+    assert result.returncode == 0, result.stderr[-400:]
+    payload = json.loads(result.stdout[result.stdout.index("{") :])
+    assert payload["run_id"] == "cli_run"
+    assert payload["status"] == "blocked"
+    assert payload["human_gates"]
+    assert Path(payload["paths"]["run_dir"]).exists()

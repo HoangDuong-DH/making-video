@@ -22,3 +22,6 @@ Phase 2 (adaptive-design) — approved, building P1->P4 continuously:
 - [ ] P2 style-preset + design-RUBRIC + art-director composer (LLM authors design DATA)
 - [ ] P3 tension/pacing curve + music-sync
 - [ ] P4 layout system + seeded variation + design-lint in QA
+
+Phase B - E2E orchestrator dry-run runtime:
+- [x] Runtime orchestrator dry-run (ContextCapsule reuse, run artifacts, human gates, ADAS seed, verify integration) - commit pending; verify.ps1 GREEN (323 passed, 1 skipped).

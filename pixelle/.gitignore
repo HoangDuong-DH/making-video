@@ -74,6 +74,7 @@ data/*
 !data/products.index.json
 !data/assets.manifest.json
 output
+runs/
 
 plans/
 examples/
