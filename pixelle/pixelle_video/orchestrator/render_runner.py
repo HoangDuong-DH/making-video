@@ -78,7 +78,13 @@ def run_render_attempts(
         blocking = ",".join(
             str(gate.get("code"))
             for gate in human_gates
-            if gate.get("code") in {"MISSING_REQUIRED_ASSET", "LISTING_VERIFICATION_REQUIRED"}
+            if gate.get("code")
+            in {
+                "CATEGORY_PROFILE_UNKNOWN",
+                "CONCEPT_GATE_FAILED",
+                "MISSING_REQUIRED_ASSET",
+                "LISTING_VERIFICATION_REQUIRED",
+            }
         )
         return (
             "blocked",

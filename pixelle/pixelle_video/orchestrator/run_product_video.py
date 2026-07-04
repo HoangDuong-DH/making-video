@@ -8,6 +8,7 @@ from typing import Sequence
 
 from pixelle_video.agents.router import route_agents
 from pixelle_video.indexing.project_index import find_repo_root
+from pixelle_video.orchestrator.concept import build_concept_artifact
 from pixelle_video.orchestrator.context import build_product_context_capsule
 from pixelle_video.orchestrator.eval_seed import seed_eval_store
 from pixelle_video.orchestrator.reporting import (
@@ -36,6 +37,17 @@ def _accepted_render_path(attempts: list[dict]) -> str:
     return ""
 
 
+def _concept_gate(concept: dict) -> dict[str, str] | None:
+    taste_gate = concept.get("taste_gate", {})
+    if not isinstance(taste_gate, dict) or taste_gate.get("status") != "failed":
+        return None
+    return {
+        "code": "CONCEPT_GATE_FAILED",
+        "severity": "blocking",
+        "message": "Concept gate failed; fix product-grounded concept before render.",
+    }
+
+
 def run_product_video(
     product_id: str,
     output_path: Path,
@@ -54,8 +66,12 @@ def run_product_video(
     eval_store_path = Path(eval_store_path) if eval_store_path else _default_eval_store(root)
 
     capsule = build_product_context_capsule(root, product_id)
+    concept = build_concept_artifact(capsule)
     agent_plan = route_agents(capsule)
     gates = human_gates_from_capsule(capsule)
+    concept_gate = _concept_gate(concept)
+    if concept_gate:
+        gates.append(concept_gate)
     allowed_to_render = render_allowed(capsule, gates)
     render_status, attempts = run_render_attempts(
         capsule=capsule,
@@ -78,6 +94,7 @@ def run_product_video(
             "listing_visual_identity": product_context.get("listing_visual_identity", {}),
             "quality_bar": dict(capsule.quality_bar),
             "asset_gap": product_context.get("asset_gap", {}),
+            "concept": concept,
             "render_allowed": allowed_to_render,
             "status": render_status,
             "human_gates": list(gates),
@@ -111,6 +128,7 @@ def run_product_video(
         eval_record=eval_record,
     )
     report["status"] = render_status
+    report["concept"] = concept
     report["attempts"] = attempts
     report["render"] = {
         "status": render_status,
@@ -118,6 +136,7 @@ def run_product_video(
     }
 
     write_json(run_dir / "context_capsule.json", report["context_capsule"])
+    write_json(run_dir / "concept.json", concept)
     write_json(run_dir / "routing_decision.json", report["agent_plan"])
     write_json(run_dir / "asset_gap.json", report["asset_gap"])
     write_json(run_dir / "human_gates.json", {"human_gates": report["human_gates"]})

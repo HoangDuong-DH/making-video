@@ -51,6 +51,28 @@ def test_render_runner_does_not_call_editor_when_gate_blocks(tmp_path: Path):
     assert attempts[0]["status"] == "skipped"
 
 
+def test_render_runner_preserves_concept_gate_code_in_blocked_attempt_detail(
+    tmp_path: Path,
+):
+    status, attempts = run_render_attempts(
+        capsule=_renderable_capsule(),
+        output_path=tmp_path / "out.mp4",
+        human_gates=[
+            {
+                "code": "CONCEPT_GATE_FAILED",
+                "severity": "blocking",
+                "message": "Concept gate failed; fix product-grounded concept before render.",
+            }
+        ],
+        allow_render=True,
+        editor_finalize=_fail_if_called,
+    )
+
+    assert status == "blocked"
+    assert attempts[0]["finding_code"] == "MISSING_RENDER_GATE"
+    assert "CONCEPT_GATE_FAILED" in attempts[0]["detail"]
+
+
 def test_render_runner_calls_editor_when_gate_passes(tmp_path: Path):
     calls = []
 

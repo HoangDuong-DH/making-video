@@ -56,6 +56,7 @@ def render_allowed(
 ) -> bool:
     blocking_codes = {
         "CATEGORY_PROFILE_UNKNOWN",
+        "CONCEPT_GATE_FAILED",
         "MISSING_REQUIRED_ASSET",
         "LISTING_VERIFICATION_REQUIRED",
     }

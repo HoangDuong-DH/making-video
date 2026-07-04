@@ -68,6 +68,61 @@ def test_eval_seed_contains_full_category_profile(tmp_path, cleanup_run_dir):
     assert report["eval_store_seed"]["brief"]["category_profile"]["id"] == "cosmetics_vn"
 
 
+def test_orchestrator_writes_concept_artifact(tmp_path, cleanup_run_dir):
+    cleanup_run_dir("concept_run")
+    report = run_product_video(
+        "snail_serum",
+        tmp_path / "out.mp4",
+        root=ROOT,
+        run_id="concept_run",
+        eval_store_path=tmp_path / "eval.jsonl",
+    )
+
+    concept_path = Path(report["paths"]["run_dir"]) / "concept.json"
+
+    assert concept_path.exists()
+    assert report["concept"]["taste_gate"]["status"] in {"passed", "pending"}
+
+
+def test_concept_gate_failure_blocks_render(tmp_path, cleanup_run_dir, monkeypatch):
+    cleanup_run_dir("concept_gate_failed")
+
+    def failing_concept(capsule):
+        return {
+            "product_id": capsule.product_context["id"],
+            "category_profile_id": capsule.product_context["category_profile_id"],
+            "listing_read": "",
+            "core_tension": "",
+            "visual_world": "",
+            "proof_source": "",
+            "angle_name": "",
+            "angle_rationale": "",
+            "anti_template_checks": {
+                "no_prior_project_as_standard": True,
+                "product_grounded": False,
+            },
+            "taste_gate": {
+                "status": "failed",
+                "findings": ["listing_read is empty", "concept is not product-grounded"],
+            },
+        }
+
+    monkeypatch.setattr(run_product_video_module, "build_concept_artifact", failing_concept)
+
+    report = run_product_video(
+        "snail_serum",
+        tmp_path / "out.mp4",
+        root=ROOT,
+        run_id="concept_gate_failed",
+        eval_store_path=tmp_path / "eval.jsonl",
+        allow_render=True,
+    )
+
+    assert report["status"] == "blocked"
+    assert any(gate["code"] == "CONCEPT_GATE_FAILED" for gate in report["human_gates"])
+    assert report["render"]["status"] == "blocked"
+
+
 def test_unknown_category_profile_becomes_human_gate(tmp_path, cleanup_run_dir, monkeypatch):
     cleanup_run_dir("unknown_category")
 
