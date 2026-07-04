@@ -17,9 +17,12 @@ The target command shape is:
 pixelle\.venv\Scripts\python -m pixelle_video.orchestrator.run_product_video --product snail_serum --out C:\Users\Admin\Desktop\snail_serum_final.mp4
 ```
 
-The command must produce an MP4 and a run directory containing the context
-capsule, routing decision log, render report, QA/taste/compliance evidence,
-human-gate state, and ADAS eval-store seed.
+The command must produce an MP4 when renderable and always create a run
+directory under `pixelle/runs/<product_id>/<run_id>/`. The run directory
+contains the context capsule, routing decision log, render report,
+QA/taste/compliance evidence, human-gate state, and ADAS eval-store seed.
+The `report.json` file records absolute paths for the run directory and final
+output.
 
 ## Existing Work To Reuse
 
@@ -75,10 +78,13 @@ Products use canonical ASCII ids. Display names may keep Vietnamese text.
 
 Initial required product:
 - id: `snail_serum`
-- display name: `Serum oc sen Beauty Visage`
+- display name: `Serum Ốc Sên Beauty Visage`
 
 `products.index.json` maps product id to listing context, brain data, public
-assets, VO scripts, latest output, and compliance notes.
+assets, VO scripts, latest output, compliance notes, and listing visual
+identity. The `listing_visual_identity` field is required and includes palette,
+tone, typography notes, and reference image order so planners do not guess the
+listing mood.
 
 `assets.manifest.json` maps public assets to product ownership, asset kind,
 source/provenance, usage references, and known gaps. The first snail-serum run
@@ -122,7 +128,9 @@ WIP reports remain meaningful.
 
 ### 5. Runtime Orchestrator
 
-The orchestrator consumes a product id and produces a run directory.
+The orchestrator consumes a product id and produces a run directory at
+`pixelle/runs/<product_id>/<run_id>/`. The run id is stable for one invocation
+and is written into every artifact produced by that run.
 
 Flow:
 
@@ -133,6 +141,7 @@ product id
 -> asset-gap report
 -> rule-based agent plan
 -> adaptive export plan
+-> VieNeu VO generation when script and local voice are available
 -> render through NativeReel/editor.finalize when renderable
 -> QA/taste/compliance report
 -> bounded retry or human-gate pending
@@ -141,6 +150,17 @@ product id
 
 If required assets or human approvals are missing, the run must stop with a
 useful report instead of rendering a misleading low-quality clip.
+
+VieNeu voiceover generation is an allowed automatic local step because it is
+local, free, and does not call a token API. Missing voice reference material or
+a required human voice decision becomes a human gate. Missing generated VO does
+not permanently block a new product when a script, voice profile, and VieNeu
+runtime are available.
+
+Semantic or vision patching is disabled by default. Runs are zero-token by
+default and may enable semantic retries only with an explicit `--allow-llm`
+flag. Deterministic checks and local VieNeu generation remain allowed without
+that flag.
 
 ## Retry And Patch Rules
 
@@ -183,8 +203,10 @@ Every product-video run writes an outcome seed into the existing ADAS eval-store
 path with `human_rating=None`. The report must include the eval-store record id
 or path.
 
-When the user later rates the output, that rating updates the existing outcome
-record instead of creating an unrelated second report format.
+The eval-store is append-only JSONL. When the user later rates the output, the
+system appends a follow-up outcome record that references the original `run_id`
+instead of mutating the original line. Consumers resolve the latest rating by
+grouping records by `run_id` and taking the newest rated record.
 
 This keeps self-evolution grounded in real outputs while preserving the current
 human-gated promotion model.
@@ -213,6 +235,7 @@ The run must not assume footage and VO are complete. It must first emit:
 - missing assets
 - missing listing/shop verification
 - voice options and recommended voice
+- whether local VieNeu can generate the missing VO
 - whether render is allowed or blocked
 
 If render is blocked, the command still succeeds as an evidence-producing dry
