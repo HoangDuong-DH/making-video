@@ -16,6 +16,7 @@ from pixelle_video.orchestrator.reporting import (
     render_allowed,
     write_json,
 )
+from pixelle_video.orchestrator.render_runner import run_render_attempts
 from pixelle_video.orchestrator.run_state import ensure_run_dir, make_run_id
 
 
@@ -30,7 +31,9 @@ def run_product_video(
     root: Path | None = None,
     run_id: str | None = None,
     allow_render: bool = False,
+    allow_llm: bool = False,
     eval_store_path: Path | None = None,
+    editor_finalize=None,
 ) -> dict:
     root = Path(root) if root else find_repo_root()
     run_id = run_id or make_run_id()
@@ -42,6 +45,14 @@ def run_product_video(
     agent_plan = route_agents(capsule)
     gates = human_gates_from_capsule(capsule)
     allowed_to_render = render_allowed(capsule, gates)
+    render_status, attempts = run_render_attempts(
+        capsule=capsule,
+        output_path=output_path,
+        human_gates=gates,
+        allow_render=allow_render,
+        allow_llm=allow_llm,
+        editor_finalize=editor_finalize,
+    )
 
     eval_record = seed_eval_store(
         eval_store_path,
@@ -72,6 +83,8 @@ def run_product_video(
         eval_store_path=eval_store_path,
         eval_record=eval_record,
     )
+    report["status"] = render_status
+    report["attempts"] = attempts
 
     write_json(run_dir / "context_capsule.json", report["context_capsule"])
     write_json(run_dir / "routing_decision.json", report["agent_plan"])
@@ -93,6 +106,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     parser.add_argument("--run-id")
     parser.add_argument("--eval-store")
     parser.add_argument("--allow-render", action="store_true")
+    parser.add_argument("--allow-llm", action="store_true")
     args = parser.parse_args(argv)
 
     report = run_product_video(
@@ -100,6 +114,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         Path(args.out),
         run_id=args.run_id,
         allow_render=args.allow_render,
+        allow_llm=args.allow_llm,
         eval_store_path=Path(args.eval_store) if args.eval_store else None,
     )
     print(json.dumps(report, ensure_ascii=False, indent=2))

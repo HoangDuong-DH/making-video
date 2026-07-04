@@ -17,6 +17,10 @@ def _remove_run_dir(run_id: str) -> None:
     shutil.rmtree(ROOT / "pixelle" / "runs" / "snail_serum" / run_id, ignore_errors=True)
 
 
+def _fail_if_called(*args, **kwargs):
+    raise AssertionError("editor_finalize should not be called")
+
+
 @pytest.fixture
 def cleanup_run_dir():
     run_ids: list[str] = []
@@ -56,6 +60,47 @@ def test_run_product_video_writes_blocked_report_and_eval_seed(tmp_path: Path, c
     assert len(records) == 1
     assert records[0]["brief"]["run_id"] == "test_run"
     assert records[0]["brief"]["product"] == "snail_serum"
+
+
+def test_run_product_video_does_not_render_snail_when_blocked(tmp_path: Path, cleanup_run_dir):
+    cleanup_run_dir("blocked_render_request")
+    report = run_product_video(
+        "snail_serum",
+        tmp_path / "snail.mp4",
+        root=ROOT,
+        run_id="blocked_render_request",
+        allow_render=True,
+        eval_store_path=tmp_path / "eval_store.jsonl",
+        editor_finalize=_fail_if_called,
+    )
+
+    assert report["status"] == "blocked"
+    assert report["render_allowed"] is False
+    assert report["attempts"][0]["finding_code"] == "MISSING_RENDER_GATE"
+
+
+def test_run_product_video_records_ready_attempt_when_render_not_requested(
+    tmp_path: Path, cleanup_run_dir, monkeypatch
+):
+    cleanup_run_dir("ready_no_render")
+    monkeypatch.setattr(
+        "pixelle_video.orchestrator.run_product_video.human_gates_from_capsule",
+        lambda capsule: [{"code": "ADAS_HUMAN_RATING_PENDING", "status": "pending"}],
+    )
+
+    report = run_product_video(
+        "snail_serum",
+        tmp_path / "snail.mp4",
+        root=ROOT,
+        run_id="ready_no_render",
+        allow_render=False,
+        eval_store_path=tmp_path / "eval_store.jsonl",
+        editor_finalize=_fail_if_called,
+    )
+
+    assert report["status"] == "ready_to_render"
+    assert report["render_allowed"] is True
+    assert report["attempts"][0]["finding_code"] == "RENDER_NOT_REQUESTED"
 
 
 def test_orchestrator_cli_works_from_pixelle_cwd(tmp_path: Path, cleanup_run_dir):
