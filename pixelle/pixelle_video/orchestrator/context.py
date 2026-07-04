@@ -4,6 +4,7 @@ from pathlib import Path
 
 from pixelle_video.agents.contracts import ContextCapsule
 from pixelle_video.indexing.assets import asset_gap_report
+from pixelle_video.indexing.category_profiles import get_category_profile
 from pixelle_video.indexing.products import get_product
 
 
@@ -40,6 +41,7 @@ def build_product_context_capsule(root: Path, product_id: str) -> ContextCapsule
     product = get_product(root, product_id)
     gap = asset_gap_report(root, product_id)
     present_assets = tuple(gap["present_asset_ids"])
+    category_profile_id = product.get("category_profile_id")
     product_context = {
         **product,
         "listing_text": _listing_text(product),
@@ -51,6 +53,15 @@ def build_product_context_capsule(root: Path, product_id: str) -> ContextCapsule
             "asset_gap": "confirmed",
         },
     }
+    if category_profile_id:
+        try:
+            product_context["category_profile"] = get_category_profile(
+                root, str(category_profile_id)
+            )
+        except KeyError:
+            product_context["category_profile_error"] = str(category_profile_id)
+    else:
+        product_context["category_profile_error"] = "missing"
     return ContextCapsule(
         task_intent="product_video_from_listing",
         product_context=product_context,

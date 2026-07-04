@@ -30,6 +30,12 @@ def test_context_capsule_includes_asset_gap_evidence_without_rendering():
     assert capsule.product_context["asset_gap"]["generatable_asset_ids"] == ["snail_final_vo"]
 
 
+def test_context_capsule_includes_category_profile():
+    capsule = build_product_context_capsule(ROOT, "snail_serum")
+    assert capsule.product_context["category_profile"]["id"] == "cosmetics_vn"
+    assert capsule.product_context["category_profile"]["compliance_domain"] == "cosmetics_vn"
+
+
 def test_quality_bar_is_derived_from_product_identity():
     capsule = build_product_context_capsule(ROOT, "snail_serum")
 

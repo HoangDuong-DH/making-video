@@ -25,12 +25,8 @@ def _default_eval_store(root: Path) -> Path:
 
 
 def _category_profile(product_context: dict) -> dict:
-    return {
-        "category": product_context.get("category", ""),
-        "market": product_context.get("market", ""),
-        "brand": product_context.get("brand", ""),
-        "origin": product_context.get("origin", ""),
-    }
+    profile = product_context.get("category_profile")
+    return dict(profile) if isinstance(profile, dict) else {}
 
 
 def _accepted_render_path(attempts: list[dict]) -> str:
@@ -77,6 +73,7 @@ def run_product_video(
         run_id=run_id,
         report_brief={
             "display_name": product_context.get("display_name"),
+            "category_profile_id": product_context.get("category_profile_id"),
             "category_profile": _category_profile(product_context),
             "listing_visual_identity": product_context.get("listing_visual_identity", {}),
             "quality_bar": dict(capsule.quality_bar),
@@ -115,6 +112,10 @@ def run_product_video(
     )
     report["status"] = render_status
     report["attempts"] = attempts
+    report["render"] = {
+        "status": render_status,
+        "allowed": allowed_to_render,
+    }
 
     write_json(run_dir / "context_capsule.json", report["context_capsule"])
     write_json(run_dir / "routing_decision.json", report["agent_plan"])

@@ -1,39 +1,20 @@
 import json
 import os
-import shutil
 import subprocess
+from dataclasses import replace
 from pathlib import Path
-
-import pytest
 
 from adas_domains.video_plan_authoring.eval_store import load_eval_set
 from adas_domains.video_plan_authoring.eval_store import to_tasks
+import pixelle_video.orchestrator.run_product_video as run_product_video_module
 from pixelle_video.orchestrator.run_product_video import run_product_video
 
 
 ROOT = Path(__file__).resolve().parents[2]
 
 
-def _remove_run_dir(run_id: str) -> None:
-    shutil.rmtree(ROOT / "pixelle" / "runs" / "snail_serum" / run_id, ignore_errors=True)
-
-
 def _fail_if_called(*args, **kwargs):
     raise AssertionError("editor_finalize should not be called")
-
-
-@pytest.fixture
-def cleanup_run_dir():
-    run_ids: list[str] = []
-
-    def register(run_id: str) -> None:
-        run_ids.append(run_id)
-        _remove_run_dir(run_id)
-
-    yield register
-
-    for run_id in run_ids:
-        _remove_run_dir(run_id)
 
 
 def test_run_product_video_writes_blocked_report_and_eval_seed(tmp_path: Path, cleanup_run_dir):
@@ -61,12 +42,8 @@ def test_run_product_video_writes_blocked_report_and_eval_seed(tmp_path: Path, c
     assert len(records) == 1
     assert records[0]["brief"]["run_id"] == "test_run"
     assert records[0]["brief"]["product"] == "snail_serum"
-    assert records[0]["brief"]["category_profile"] == {
-        "category": "skincare_serum",
-        "market": "Shopee VN",
-        "brand": "Beauty Visage",
-        "origin": "Russia",
-    }
+    assert records[0]["brief"]["category_profile_id"] == "cosmetics_vn"
+    assert records[0]["brief"]["category_profile"]["id"] == "cosmetics_vn"
     assert records[0]["brief"]["listing_visual_identity"]["palette"] == [
         "cream",
         "navy",
@@ -76,7 +53,52 @@ def test_run_product_video_writes_blocked_report_and_eval_seed(tmp_path: Path, c
     assert records[0]["brief"]["status"] == "blocked"
     assert records[0]["brief"]["human_gates"][0]["code"] == "MISSING_REQUIRED_ASSET"
     assert records[0]["brief"]["attempt_findings"] == ["MISSING_RENDER_GATE"]
-    assert to_tasks(records)[0]["category_profile"]["category"] == "skincare_serum"
+    assert to_tasks(records)[0]["category_profile_id"] == "cosmetics_vn"
+
+
+def test_eval_seed_contains_full_category_profile(tmp_path, cleanup_run_dir):
+    cleanup_run_dir("category_seed")
+    report = run_product_video(
+        "snail_serum",
+        tmp_path / "out.mp4",
+        root=ROOT,
+        run_id="category_seed",
+        eval_store_path=tmp_path / "eval.jsonl",
+    )
+    assert report["eval_store_seed"]["brief"]["category_profile"]["id"] == "cosmetics_vn"
+
+
+def test_unknown_category_profile_becomes_human_gate(tmp_path, cleanup_run_dir, monkeypatch):
+    cleanup_run_dir("unknown_category")
+
+    original_builder = run_product_video_module.build_product_context_capsule
+
+    def fake_builder(root, product_id):
+        capsule = original_builder(root, product_id)
+        product_context = dict(capsule.product_context)
+        product_context["category_profile_id"] = "unknown_profile"
+        product_context["category_profile_error"] = "unknown_profile"
+        product_context.pop("category_profile", None)
+        return replace(capsule, product_context=product_context)
+
+    monkeypatch.setattr(
+        run_product_video_module,
+        "build_product_context_capsule",
+        fake_builder,
+    )
+
+    report = run_product_video(
+        "snail_serum",
+        tmp_path / "out.mp4",
+        root=ROOT,
+        run_id="unknown_category",
+        eval_store_path=tmp_path / "eval.jsonl",
+        allow_render=True,
+    )
+
+    assert report["status"] == "blocked"
+    assert any(gate["code"] == "CATEGORY_PROFILE_UNKNOWN" for gate in report["human_gates"])
+    assert report["render"]["status"] == "blocked"
 
 
 def test_run_product_video_does_not_render_snail_when_blocked(tmp_path: Path, cleanup_run_dir):

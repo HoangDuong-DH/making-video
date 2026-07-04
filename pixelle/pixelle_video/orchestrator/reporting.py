@@ -21,6 +21,17 @@ def _plain(value: Any) -> Any:
 def human_gates_from_capsule(capsule: ContextCapsule) -> list[dict[str, str]]:
     gap = capsule.product_context.get("asset_gap", {})
     gates: list[dict[str, str]] = []
+    if capsule.product_context.get("category_profile_error"):
+        gates.append(
+            {
+                "code": "CATEGORY_PROFILE_UNKNOWN",
+                "severity": "blocking",
+                "message": (
+                    "Product category_profile_id is missing or unknown; verify product "
+                    "registry before render."
+                ),
+            }
+        )
     for asset_id in gap.get("missing_required_asset_ids", ()):
         gates.append(
             {
@@ -43,7 +54,11 @@ def human_gates_from_capsule(capsule: ContextCapsule) -> list[dict[str, str]]:
 def render_allowed(
     capsule: ContextCapsule, human_gates: Sequence[Mapping[str, str]]
 ) -> bool:
-    blocking_codes = {"MISSING_REQUIRED_ASSET", "LISTING_VERIFICATION_REQUIRED"}
+    blocking_codes = {
+        "CATEGORY_PROFILE_UNKNOWN",
+        "MISSING_REQUIRED_ASSET",
+        "LISTING_VERIFICATION_REQUIRED",
+    }
     return not any(gate.get("code") in blocking_codes for gate in human_gates)
 
 
