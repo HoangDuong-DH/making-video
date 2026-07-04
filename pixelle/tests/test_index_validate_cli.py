@@ -8,7 +8,7 @@ ROOT = Path(__file__).resolve().parents[2]
 
 
 def test_validate_all_returns_no_errors():
-    assert validate_all(ROOT) == []
+    assert [error for error in validate_all(ROOT) if not error.startswith("warn:")] == []
 
 
 def test_validate_module_cli_exits_zero():

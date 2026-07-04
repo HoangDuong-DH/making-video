@@ -28,7 +28,9 @@
   "commands": [
     "verify.ps1",
     "pixelle/run_editor.py",
-    "pixelle/run_aloe_brain.py",
+    "pixelle/run_aloe_brain.py"
+  ],
+  "module_commands": [
     "pixelle_video.orchestrator.run_product_video"
   ],
   "product_registry": "pixelle/data/products.index.json",

@@ -20,6 +20,8 @@
 - Semantic or vision patching is off by default. Phase B must not call an LLM or render engine.
 - The eval-store is append-only JSONL. Phase B appends a seed record with `human_rating=None`; it does not mutate previous records.
 - Human-gate pending is a valid successful CLI end state when render is not allowed.
+- CLI JSON output must be Windows-safe: reconfigure stdout/stderr to UTF-8 and run subprocess CLI tests with `PYTHONIOENCODING=utf-8`.
+- Generated project index keeps path commands in `commands` and importable module commands in `module_commands`; module command strings are not path-validated.
 
 ---
 
@@ -193,6 +195,14 @@ def test_context_capsule_includes_asset_gap_evidence_without_rendering():
         "snail_native_koc_footage"
     ]
     assert capsule.product_context["asset_gap"]["generatable_asset_ids"] == ["snail_final_vo"]
+
+
+def test_quality_bar_is_derived_from_product_identity():
+    capsule = build_product_context_capsule(ROOT, "snail_serum")
+
+    assert capsule.product_context["display_name"] in capsule.quality_bar["video_read"]
+    assert "cream/navy/gold" in capsule.quality_bar["video_read"]
+    assert capsule.product_context["listing_visual_identity"]["tone"] in capsule.quality_bar["video_read"]
 ```
 
 - [ ] **Step 2: Run test to verify it fails**
@@ -233,6 +243,21 @@ def _listing_text(product: dict) -> str:
     ).strip()
 
 
+def _quality_bar(product: dict) -> dict:
+    identity = product.get("listing_visual_identity", {})
+    palette = "/".join(identity.get("palette", ()))
+    display_name = product.get("display_name", product.get("id", "product"))
+    category = product.get("category", "product")
+    market = product.get("market", "")
+    tone = identity.get("tone", "product-specific trust")
+    return {
+        "video_read": f"{display_name} cho {category} {market}, tông {palette}, nghiêng {tone}.",
+        "shot_variance": 6,
+        "motion_energy": 5,
+        "visual_density": 4,
+    }
+
+
 def build_product_context_capsule(root: Path, product_id: str) -> ContextCapsule:
     product = get_product(root, product_id)
     gap = asset_gap_report(root, product_id)
@@ -253,12 +278,7 @@ def build_product_context_capsule(root: Path, product_id: str) -> ContextCapsule
         product_context=product_context,
         assets=present_assets,
         prior_outputs=tuple(product.get("latest_outputs", ())),
-        quality_bar={
-            "video_read": "Serum Ốc Sên Beauty Visage cho skincare Shopee VN, tông cream/navy/gold, nghiêng trust-soft.",
-            "shot_variance": 6,
-            "motion_energy": 5,
-            "visual_density": 4,
-        },
+        quality_bar=_quality_bar(product),
     )
 ```
 
@@ -513,8 +533,12 @@ Create `pixelle/tests/test_orchestrator_cli.py`:
 
 ```python
 import json
+import os
+import shutil
 import subprocess
 from pathlib import Path
+
+import pytest
 
 from adas_domains.video_plan_authoring.eval_store import load_eval_set
 from pixelle_video.orchestrator.run_product_video import run_product_video
@@ -523,7 +547,26 @@ from pixelle_video.orchestrator.run_product_video import run_product_video
 ROOT = Path(__file__).resolve().parents[2]
 
 
-def test_run_product_video_writes_blocked_report_and_eval_seed(tmp_path: Path):
+def _remove_run_dir(run_id: str) -> None:
+    shutil.rmtree(ROOT / "pixelle" / "runs" / "snail_serum" / run_id, ignore_errors=True)
+
+
+@pytest.fixture
+def cleanup_run_dir():
+    run_ids: list[str] = []
+
+    def register(run_id: str) -> None:
+        run_ids.append(run_id)
+        _remove_run_dir(run_id)
+
+    yield register
+
+    for run_id in run_ids:
+        _remove_run_dir(run_id)
+
+
+def test_run_product_video_writes_blocked_report_and_eval_seed(tmp_path: Path, cleanup_run_dir):
+    cleanup_run_dir("test_run")
     report = run_product_video(
         "snail_serum",
         tmp_path / "snail.mp4",
@@ -549,7 +592,8 @@ def test_run_product_video_writes_blocked_report_and_eval_seed(tmp_path: Path):
     assert records[0]["brief"]["product"] == "snail_serum"
 
 
-def test_orchestrator_cli_works_from_pixelle_cwd(tmp_path: Path):
+def test_orchestrator_cli_works_from_pixelle_cwd(tmp_path: Path, cleanup_run_dir):
+    cleanup_run_dir("cli_run")
     out_path = tmp_path / "snail.mp4"
     eval_path = tmp_path / "eval_store.jsonl"
     result = subprocess.run(
@@ -567,13 +611,16 @@ def test_orchestrator_cli_works_from_pixelle_cwd(tmp_path: Path):
             str(eval_path),
         ],
         cwd=ROOT / "pixelle",
+        env={**os.environ, "PYTHONIOENCODING": "utf-8"},
         capture_output=True,
         text=True,
+        encoding="utf-8",
     )
 
     assert result.returncode == 0, result.stderr[-400:]
     payload = json.loads(result.stdout[result.stdout.index("{"):])
     assert payload["run_id"] == "cli_run"
+    assert "Serum Ốc Sên Beauty Visage" in result.stdout
     assert payload["status"] == "blocked"
     assert payload["human_gates"]
     assert Path(payload["paths"]["run_dir"]).exists()
@@ -633,6 +680,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import sys
 from pathlib import Path
 from typing import Sequence
 
@@ -643,6 +691,7 @@ from pixelle_video.orchestrator.eval_seed import seed_eval_store
 from pixelle_video.orchestrator.reporting import (
     build_run_report,
     human_gates_from_capsule,
+    render_allowed,
     write_json,
 )
 from pixelle_video.orchestrator.run_state import ensure_run_dir, make_run_id
@@ -670,6 +719,7 @@ def run_product_video(
     capsule = build_product_context_capsule(root, product_id)
     agent_plan = route_agents(capsule)
     gates = human_gates_from_capsule(capsule)
+    allowed_to_render = render_allowed(capsule, gates)
 
     eval_record = seed_eval_store(
         eval_store_path,
@@ -678,7 +728,7 @@ def run_product_video(
         report_brief={
             "display_name": capsule.product_context.get("display_name"),
             "asset_gap": capsule.product_context.get("asset_gap", {}),
-            "render_allowed": False,
+            "render_allowed": allowed_to_render,
         },
         report_plan={
             "agent_plan": {
@@ -710,6 +760,11 @@ def run_product_video(
 
 
 def main(argv: Sequence[str] | None = None) -> int:
+    if hasattr(sys.stdout, "reconfigure"):
+        sys.stdout.reconfigure(encoding="utf-8")
+    if hasattr(sys.stderr, "reconfigure"):
+        sys.stderr.reconfigure(encoding="utf-8")
+
     parser = argparse.ArgumentParser(description="Run an E2E product-video orchestration dry-run.")
     parser.add_argument("--product", required=True)
     parser.add_argument("--out", required=True)
@@ -760,6 +815,8 @@ git commit -m "feat: add product video orchestrator dry run"
 - Modify: `pixelle/pixelle_video/indexing/validate.py`
 - Modify: `verify.ps1`
 - Modify: `docs/superpowers/INDEX.md`
+- Modify: `pixelle/tests/test_index_validate_cli.py`
+- Modify: `pixelle/tests/test_project_index.py`
 - Create: `pixelle/tests/test_orchestrator_validate.py`
 
 **Interfaces:**
@@ -789,7 +846,7 @@ def test_project_index_includes_orchestrator_runtime():
     index = generate_project_index(ROOT)
 
     assert "pixelle/pixelle_video/orchestrator/run_product_video.py" in index["runtime_modules"]
-    assert "pixelle_video.orchestrator.run_product_video" in index["commands"]
+    assert "pixelle_video.orchestrator.run_product_video" in index["module_commands"]
 
 
 def test_validate_orchestrator_dry_run_returns_no_errors():
@@ -797,7 +854,7 @@ def test_validate_orchestrator_dry_run_returns_no_errors():
 
 
 def test_validate_all_includes_orchestrator_dry_run():
-    assert validate_all(ROOT) == []
+    assert [error for error in validate_all(ROOT) if not error.startswith("warn:")] == []
 ```
 
 - [ ] **Step 2: Run test to verify it fails**
@@ -827,13 +884,26 @@ RUNTIME_MODULES = (
     "pixelle/pixelle_video/services/taste_critic.py",
 )
 
-COMMANDS = (
+COMMAND_PATHS = (
     "verify.ps1",
     "pixelle/run_editor.py",
     "pixelle/run_aloe_brain.py",
+)
+
+COMMAND_MODULES = (
     "pixelle_video.orchestrator.run_product_video",
 )
 ```
+
+Also update `generate_project_index()` so it returns:
+
+```python
+"commands": _existing(root, COMMAND_PATHS),
+"module_commands": list(COMMAND_MODULES),
+```
+
+Keep `validate_project_index()` path-checking `commands`, but do not path-check
+`module_commands`; they are importable module entrypoints, not filesystem paths.
 
 Then regenerate `PROJECT_INDEX.json`:
 

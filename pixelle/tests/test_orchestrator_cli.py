@@ -1,4 +1,5 @@
 import json
+import os
 import shutil
 import subprocess
 from pathlib import Path
@@ -76,13 +77,16 @@ def test_orchestrator_cli_works_from_pixelle_cwd(tmp_path: Path, cleanup_run_dir
             str(eval_path),
         ],
         cwd=ROOT / "pixelle",
+        env={**os.environ, "PYTHONIOENCODING": "utf-8"},
         capture_output=True,
         text=True,
+        encoding="utf-8",
     )
 
     assert result.returncode == 0, result.stderr[-400:]
     payload = json.loads(result.stdout[result.stdout.index("{") :])
     assert payload["run_id"] == "cli_run"
+    assert "Serum Ốc Sên Beauty Visage" in result.stdout
     assert payload["status"] == "blocked"
     assert payload["human_gates"]
     assert Path(payload["paths"]["run_dir"]).exists()

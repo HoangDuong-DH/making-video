@@ -61,7 +61,8 @@ def generate_project_index(root: Path) -> dict[str, Any]:
         "onboarding_docs": _existing(root, ONBOARDING_DOCS),
         "indexes": _existing(root, INDEXES),
         "runtime_modules": _existing(root, RUNTIME_MODULES),
-        "commands": [*_existing(root, COMMAND_PATHS), *COMMAND_MODULES],
+        "commands": _existing(root, COMMAND_PATHS),
+        "module_commands": list(COMMAND_MODULES),
         "product_registry": "pixelle/data/products.index.json",
         "asset_manifest": "pixelle/data/assets.manifest.json",
         "run_root": "pixelle/runs",
@@ -75,8 +76,6 @@ def validate_project_index(root: Path, index: Mapping[str, Any]) -> list[str]:
     for field in ("onboarding_docs", "indexes", "runtime_modules", "commands"):
         for value in index.get(field, ()):
             value = str(value)
-            if field == "commands" and value in COMMAND_MODULES:
-                continue
             if not (root / value).exists():
                 missing.append(str(value))
     for field in ("product_registry", "asset_manifest", "e2e_spec"):

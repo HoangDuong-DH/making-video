@@ -82,6 +82,11 @@ def run_product_video(
 
 
 def main(argv: Sequence[str] | None = None) -> int:
+    if hasattr(sys.stdout, "reconfigure"):
+        sys.stdout.reconfigure(encoding="utf-8")
+    if hasattr(sys.stderr, "reconfigure"):
+        sys.stderr.reconfigure(encoding="utf-8")
+
     parser = argparse.ArgumentParser(description="Run an E2E product-video orchestration dry-run.")
     parser.add_argument("--product", required=True)
     parser.add_argument("--out", required=True)
@@ -97,9 +102,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         allow_render=args.allow_render,
         eval_store_path=Path(args.eval_store) if args.eval_store else None,
     )
-    if hasattr(sys.stdout, "reconfigure"):
-        sys.stdout.reconfigure(encoding="utf-8")
-    print(json.dumps(report, ensure_ascii=True, indent=2))
+    print(json.dumps(report, ensure_ascii=False, indent=2))
     return 0
 
 
