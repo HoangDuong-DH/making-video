@@ -4,6 +4,7 @@
 
 | File | Mục đích | Status |
 |---|---|---|
+| `specs/2026-07-04-e2e-orchestrator-foundation-design.md` | E2E orchestrator foundation: generated indexes, product/asset registry, persistent context, rule-based routing, bounded render loop, ADAS outcome seed | **SPEC WRITTEN**; pending user review before Phase A0/A implementation plan |
 | `specs/2026-07-01-adaptive-design-architecture.md` | Kiến trúc design 2-layer (primitive tất định + composer semantic); phasing P1–P4 | **P1 DONE** (transition selector + engine + wiring vào `editor.finalize`); P2–P4 **OPEN** |
 | `specs/2026-07-01-adas-integration-proposal.md` | Proposal đưa ADAS vào làm offline optimizer an toàn (sandbox + evaluator + human gate) | **P0 COPY DONE** (ef1247a); đã mở rộng video_plan + evolve/promotion human-gated |
 | `specs/2026-07-01-adas-datadict-domain.md` | ADAS domain #2: agent author VideoPlan (data dict), evaluator render-free | **DONE** (ace2059, ab32b74; evaluator có sàn ≥30s + đối chiếu brief target) |
