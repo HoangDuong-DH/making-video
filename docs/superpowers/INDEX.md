@@ -5,8 +5,10 @@
 | File | Mục đích | Status |
 |---|---|---|
 | `specs/2026-07-04-e2e-orchestrator-foundation-design.md` | E2E orchestrator foundation: generated indexes, product/asset registry, persistent context, rule-based routing, bounded render loop, ADAS outcome seed | **SPEC REVIEW FIXES APPLIED**; Phase A0/A plan written |
+| `specs/2026-07-04-product-authoring-guardrails-amendment.md` | Binding amendment before Phase D: category profiles, compliance domains, concept-before-beats gate, paid asset gate, human input CLI, BGM registry, backup | **AMENDMENT WRITTEN**; D0/D1 must precede Product Authoring Layer |
 | `plans/2026-07-04-e2e-orchestrator-phase-a.md` | Phase A0/A implementation plan: reconcile WIP, generate project index, add product registry, add asset manifest, wire cheap validator into `verify.ps1` | **PLAN WRITTEN**; ready for subagent-driven implementation |
 | `plans/2026-07-04-e2e-orchestrator-phase-b.md` | Phase B implementation plan: runtime dry-run orchestrator, run artifacts, human gates, ADAS eval-store seed, cheap verify integration | **PLAN WRITTEN**; ready for implementation |
+| `plans/2026-07-04-product-authoring-d0-d1-plan.md` | Implementation plan for D0/D1: category profile registry, compliance-domain plumbing, concept/angle artifact before beat authoring | **PLAN WRITTEN**; execute before Phase D |
 | `specs/2026-07-04-adaptive-multi-agent-video-export-design.md` | Adaptive export contracts/planner: ContextCapsule, router, script scoring, visual beat planning, patch action report | **PLANNER DONE**; runtime orchestration moved to `2026-07-04-e2e-orchestrator-foundation-design.md` |
 | `specs/2026-07-01-adaptive-design-architecture.md` | Kiến trúc design 2-layer (primitive tất định + composer semantic); phasing P1–P4 | **P1 DONE** (transition selector + engine + wiring vào `editor.finalize`); P2–P4 **OPEN** |
 | `specs/2026-07-01-adas-integration-proposal.md` | Proposal đưa ADAS vào làm offline optimizer an toàn (sandbox + evaluator + human gate) | **P0 COPY DONE** (ef1247a); đã mở rộng video_plan + evolve/promotion human-gated |
