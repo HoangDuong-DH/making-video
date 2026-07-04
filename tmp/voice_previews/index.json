@@ -1,0 +1,72 @@
+[
+  {
+    "voice_id": "Ngọc Lan",
+    "label": "Ngọc Lan — nữ, giọng dịu dàng",
+    "path": "D:\\KOC-Video-Studio\\tmp\\voice_previews\\ng_c_lan.wav",
+    "duration_seconds": 6.16,
+    "chars_per_second": 15.1
+  },
+  {
+    "voice_id": "Gia Bảo",
+    "label": "Gia Bảo — nam, giọng mượt mà",
+    "path": "D:\\KOC-Video-Studio\\tmp\\voice_previews\\gia_b_o.wav",
+    "duration_seconds": 6.08,
+    "chars_per_second": 15.3
+  },
+  {
+    "voice_id": "Thái Sơn",
+    "label": "Thái Sơn — nam, giọng chắc khỏe",
+    "path": "D:\\KOC-Video-Studio\\tmp\\voice_previews\\th_i_s_n.wav",
+    "duration_seconds": 6.4,
+    "chars_per_second": 14.5
+  },
+  {
+    "voice_id": "Đức Trí",
+    "label": "Đức Trí — nam, giọng rõ ràng",
+    "path": "D:\\KOC-Video-Studio\\tmp\\voice_previews\\c_tr.wav",
+    "duration_seconds": 6.24,
+    "chars_per_second": 14.9
+  },
+  {
+    "voice_id": "Mỹ Duyên",
+    "label": "Mỹ Duyên — nữ, giọng mượt mà",
+    "path": "D:\\KOC-Video-Studio\\tmp\\voice_previews\\m_duy_n.wav",
+    "duration_seconds": 6.4,
+    "chars_per_second": 14.5
+  },
+  {
+    "voice_id": "Trúc Ly",
+    "label": "Trúc Ly — nữ, giọng trẻ trung",
+    "path": "D:\\KOC-Video-Studio\\tmp\\voice_previews\\tr_c_ly.wav",
+    "duration_seconds": 5.76,
+    "chars_per_second": 16.1
+  },
+  {
+    "voice_id": "Xuân Vĩnh",
+    "label": "Xuân Vĩnh — nam, giọng vui tươi",
+    "path": "D:\\KOC-Video-Studio\\tmp\\voice_previews\\xu_n_v_nh.wav",
+    "duration_seconds": 6.08,
+    "chars_per_second": 15.3
+  },
+  {
+    "voice_id": "Trọng Hữu",
+    "label": "Trọng Hữu — nam, giọng uyên bác",
+    "path": "D:\\KOC-Video-Studio\\tmp\\voice_previews\\tr_ng_h_u.wav",
+    "duration_seconds": 5.92,
+    "chars_per_second": 15.7
+  },
+  {
+    "voice_id": "Bình An",
+    "label": "Bình An — nam, giọng điềm đạm",
+    "path": "D:\\KOC-Video-Studio\\tmp\\voice_previews\\b_nh_an.wav",
+    "duration_seconds": 6.08,
+    "chars_per_second": 15.3
+  },
+  {
+    "voice_id": "Ngọc Linh",
+    "label": "Ngọc Linh — nữ, giọng tươi sáng",
+    "path": "D:\\KOC-Video-Studio\\tmp\\voice_previews\\ng_c_linh.wav",
+    "duration_seconds": 5.92,
+    "chars_per_second": 15.7
+  }
+]

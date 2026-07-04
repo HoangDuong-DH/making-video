@@ -1,5 +1,5 @@
 # ============================================================================
-#  verify.ps1 — the "DONE" gate (superpowers: no completion claim without evidence).
+#  verify.ps1 - the "DONE" gate (superpowers: no completion claim without evidence).
 #  Runs: (1) pytest test-net  (2) qa self-test  (3) tsc typecheck  (4) frame-0 smoke render.
 #  Usage:  powershell -ExecutionPolicy Bypass -File .\verify.ps1  [-NoRender]
 #  Exit 0 = GREEN (safe to claim done); exit 1 = something failed.
@@ -10,7 +10,7 @@ $root = $PSScriptRoot
 $py   = "$root\pixelle\.venv\Scripts\python.exe"
 $fail = 0
 
-if (-not (Test-Path $py)) { Write-Host "venv missing — run setup.ps1 first" -ForegroundColor Red; exit 1 }
+if (-not (Test-Path $py)) { Write-Host "venv missing - run setup.ps1 first" -ForegroundColor Red; exit 1 }
 
 Write-Host "[1/4] pytest (test-net)" -ForegroundColor Cyan
 & $py -m pytest "$root\pixelle\tests" -q

@@ -1,0 +1,17 @@
+[
+  {
+    "pattern": "LALA VISUAL",
+    "replacement": "thẻ kích thích thị giác zig zag",
+    "flags": ["ignore_case"]
+  },
+  {
+    "pattern": "9 hình/mặt",
+    "replacement": "chín hình trên một mặt",
+    "flags": ["ignore_case"]
+  },
+  {
+    "pattern": "9 hinh/mat",
+    "replacement": "chín hình trên một mặt",
+    "flags": ["ignore_case"]
+  }
+]
