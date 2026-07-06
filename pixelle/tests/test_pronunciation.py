@@ -7,7 +7,8 @@ from pixelle_video.services.pronunciation import (
 
 
 def test_replaces_toy_visual_term_from_data_file():
-    rules_path = Path("pixelle/pixelle_video/resources/pronunciation/vi_koc.json")
+    # module-relative, NOT cwd-relative — pytest must pass from repo root AND from pixelle/ (F1 lesson)
+    rules_path = Path(__file__).resolve().parents[1] / "pixelle_video" / "resources" / "pronunciation" / "vi_koc.json"
 
     rules = load_pronunciation_rules(rules_path)
     normalized = normalize_pronunciation(
