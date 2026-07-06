@@ -9,6 +9,7 @@ from pixelle_video.indexing.category_profiles import (
     validate_category_profile,
 )
 from pixelle_video.indexing.products import get_product
+from pixelle_video.orchestrator import verify_listing
 
 
 def _listing_text(product: dict) -> str:
@@ -45,14 +46,22 @@ def build_product_context_capsule(root: Path, product_id: str) -> ContextCapsule
     gap = asset_gap_report(root, product_id)
     present_assets = tuple(gap["present_asset_ids"])
     category_profile_id = product.get("category_profile_id")
+    # human listing-verification evidence lives in an append-only ledger, never in
+    # products.index.json — attribute lookups stay on the module so tests can
+    # monkeypatch verify_listing.default_ledger_path with a tmp ledger
+    listing_verified = verify_listing.is_listing_verified(
+        product_id, ledger_path=verify_listing.default_ledger_path(root)
+    )
     product_context = {
         **product,
         "listing_text": _listing_text(product),
+        "listing_verified": listing_verified,
         "asset_gap": gap,
         "provenance": {
             "product": "confirmed",
             "listing_visual_identity": "confirmed",
             "listing_text": "inferred",
+            "listing_verified": "confirmed",
             "asset_gap": "confirmed",
         },
     }

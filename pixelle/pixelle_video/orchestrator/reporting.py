@@ -40,7 +40,13 @@ def human_gates_from_capsule(capsule: ContextCapsule) -> list[dict[str, str]]:
                 "status": "pending",
             }
         )
-    if capsule.product_context.get("listing_context", {}).get("status") != "verified":
+    listing_context_verified = (
+        capsule.product_context.get("listing_context", {}).get("status") == "verified"
+    )
+    # listing_verified comes from the append-only ledger (verify_listing CLI) via the
+    # context builder — human evidence clears the gate without mutating products.index
+    ledger_verified = capsule.product_context.get("listing_verified") is True
+    if not (listing_context_verified or ledger_verified):
         gates.append(
             {
                 "code": "LISTING_VERIFICATION_REQUIRED",
