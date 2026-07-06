@@ -57,6 +57,11 @@ File then chốt:
 KHÔNG: trị/đặc trị · 100% (như hiệu quả) · vĩnh viễn · tái tạo · tuyệt đối · hiệu quả tuyệt đối.
 "Nga/EU/Ba Lan" = **XUẤT XỨ** (không phải công dụng). Không giá cứng → dùng "ưu đãi". `compliance.py` chặn tự động.
 
+## Backup (tài sản trả tiền + data học — gitignored, mất là mất)
+- Chạy: `pixelle\.venv\Scripts\python tools\backup_studio.py` (thêm `--dry-run` để xem trước, `--dest <dir>` đổi đích; mặc định `D:\KOC-Backup\<timestamp>\`).
+- Backup gì: `pixelle/runs/` (run reports + eval_store.jsonl), media trong `openmontage/remotion-composer/public/` (*.wav *.mp3 *.png *.mp4 — VO đã sinh, clip AI trả tiền, cutouts), `pixelle/data/*.json` + `pixelle/*.json` (registries/brain).
+- Khuyến nghị: chạy sau MỖI buổi làm việc có sinh VO hoặc clip AI trả tiền.
+
 ## Prompt mồi cho session Claude mới (copy-paste)
 > Dự án ở `D:\KOC-Video-Studio` (đã setup, key trong env `ANTHROPIC_API_KEY`). Đọc `START_HERE.md`,
 > skill `openmontage/skills/creative/commercial-video.md` và `.claude/skills/video-taste/SKILL.md`. Tôi muốn làm video KOC dọc cho
