@@ -14,6 +14,7 @@ REQUIRED_PROFILE_FIELDS = (
     "claim_posture",
     "required_human_gates",
     "bgm_registry",
+    "voice_persona",
     "asset_generation_policy",
     "concept_requirements",
 )
@@ -40,6 +41,25 @@ def validate_category_profile(profile_id: str, profile: Mapping[str, Any]) -> li
         elif not all(isinstance(item, str) and item.strip() for item in value):
             errors.append(
                 f"category profile {profile_id} {field} must contain non-empty strings"
+            )
+
+    persona = profile.get("voice_persona")
+    if not isinstance(persona, Mapping):
+        errors.append(f"category profile {profile_id} voice_persona must be an object")
+    else:
+        default = persona.get("default")
+        if not isinstance(default, Mapping):
+            errors.append(
+                f"category profile {profile_id} voice_persona.default must be an object"
+            )
+            errors.append(
+                f"category profile {profile_id} voice_persona.default.voice_name must be a non-empty string"
+            )
+        elif not isinstance(default.get("voice_name"), str) or not default.get(
+            "voice_name", ""
+        ).strip():
+            errors.append(
+                f"category profile {profile_id} voice_persona.default.voice_name must be a non-empty string"
             )
 
     policy = profile.get("asset_generation_policy")

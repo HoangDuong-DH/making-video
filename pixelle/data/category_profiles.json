@@ -13,6 +13,13 @@
         "skincare_soft_trust",
         "night_luxe_serum"
       ],
+      "voice_persona": {
+        "default": {
+          "voice_name": "Trúc Ly",
+          "emotion": "cheerful",
+          "tempo": "warm_consultative"
+        }
+      },
       "asset_generation_policy": {
         "paid_i2v_allowed": true,
         "requires_approval": true
@@ -36,6 +43,13 @@
         "gentle_playful",
         "warm_family"
       ],
+      "voice_persona": {
+        "default": {
+          "voice_name": "Trúc Ly",
+          "emotion": "cheerful",
+          "tempo": "gentle_playful"
+        }
+      },
       "asset_generation_policy": {
         "paid_i2v_allowed": true,
         "requires_approval": true

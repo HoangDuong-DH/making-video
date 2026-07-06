@@ -19,6 +19,7 @@ def test_snail_serum_declares_cosmetics_profile():
     profile = get_category_profile(ROOT, product["category_profile_id"])
     assert profile["compliance_domain"] == "cosmetics_vn"
     assert "bgm_registry" in profile
+    assert profile["voice_persona"]["default"]["voice_name"]
 
 
 def test_baby_toys_profile_exists_and_is_not_cosmetics():
@@ -48,6 +49,7 @@ def test_category_profiles_reject_malformed_known_profile():
     broken["claim_posture"] = ""
     broken["bgm_registry"] = []
     broken["concept_requirements"] = "listing_read"
+    broken["voice_persona"] = {}
     malformed["cosmetics_vn"] = broken
 
     errors = validate_category_profiles(ROOT, malformed)
@@ -56,3 +58,4 @@ def test_category_profiles_reject_malformed_known_profile():
     assert "category profile cosmetics_vn claim_posture must be a non-empty string" in errors
     assert "category profile cosmetics_vn bgm_registry must be a non-empty list" in errors
     assert "category profile cosmetics_vn concept_requirements must be a non-empty list" in errors
+    assert "category profile cosmetics_vn voice_persona.default.voice_name must be a non-empty string" in errors

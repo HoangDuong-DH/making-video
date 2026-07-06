@@ -72,6 +72,9 @@ def render_allowed(
         "BGM_PROFILE_MISMATCH",
         "CLONE_SUSPECT",
         "ASSET_REFERENCE_INVALID",
+        "VOICE_UNVERIFIED",
+        "VO_COMPLIANCE_BLOCKED",
+        "VO_GENERATION_FAILED",
     }
     return not any(gate.get("code") in blocking_codes for gate in human_gates)
 

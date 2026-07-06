@@ -12,7 +12,10 @@ from pixelle_video.indexing.project_index import find_repo_root
 from pixelle_video.orchestrator.concept import build_concept_artifact
 from pixelle_video.orchestrator.context import build_product_context_capsule
 from pixelle_video.orchestrator.eval_seed import seed_eval_store
-from pixelle_video.orchestrator.product_authoring import author_product_native_data
+from pixelle_video.orchestrator.product_authoring import (
+    author_product_native_data,
+    register_brain_data,
+)
 from pixelle_video.orchestrator.reporting import (
     build_run_report,
     human_gates_from_capsule,
@@ -21,6 +24,7 @@ from pixelle_video.orchestrator.reporting import (
 )
 from pixelle_video.orchestrator.render_runner import run_render_attempts
 from pixelle_video.orchestrator.run_state import ensure_run_dir, make_run_id
+from pixelle_video.orchestrator.vo_pipeline import process_voiceover
 
 
 def _default_eval_store(root: Path) -> Path:
@@ -62,6 +66,8 @@ def run_product_video(
     eval_store_path: Path | None = None,
     editor_finalize=None,
     native_author=None,
+    vo_worker=None,
+    vo_list_voices=None,
     register_authoring_cache: bool = True,
 ) -> dict:
     root = Path(root) if root else find_repo_root()
@@ -81,10 +87,30 @@ def run_product_video(
         allow_llm=allow_llm,
         reauthor=reauthor,
         llm_complete=native_author,
-        register_cache=register_authoring_cache,
+        register_cache=False,
     )
     native_data = authoring.get("native_data")
+    voiceover = {
+        "status": "skipped",
+        "manifest": {"status": "skipped", "lines": []},
+        "human_gates": [],
+    }
     if isinstance(native_data, dict):
+        voiceover = process_voiceover(
+            root=root,
+            product_id=product_id,
+            native_data=native_data,
+            category_profile=_category_profile(dict(capsule.product_context)),
+            run_dir=run_dir,
+            list_voices=vo_list_voices,
+            worker=vo_worker,
+        )
+        native_data = voiceover.get("native_data", native_data)
+        native_data_path = run_dir / "native_data.json"
+        write_json(native_data_path, native_data)
+        if register_authoring_cache and not authoring.get("human_gates") and not voiceover.get("human_gates"):
+            authoring["cache_registered"] = register_brain_data(root, product_id, native_data_path)
+            authoring["native_data_path"] = str(native_data_path.resolve())
         product_context_with_native = dict(capsule.product_context)
         product_context_with_native["native_data"] = native_data
         product_context_with_native["native_data_source"] = authoring.get("status")
@@ -92,6 +118,7 @@ def run_product_video(
     agent_plan = route_agents(capsule)
     gates = human_gates_from_capsule(capsule)
     gates.extend(authoring.get("human_gates", []))
+    gates.extend(voiceover.get("human_gates", []))
     concept_gate = _concept_gate(concept)
     if concept_gate:
         gates.append(concept_gate)
@@ -123,6 +150,11 @@ def run_product_video(
                 "native_data_path": authoring.get("native_data_path", ""),
                 "cache_registered": authoring.get("cache_registered", False),
                 "human_gates": list(authoring.get("human_gates", [])),
+            },
+            "voiceover": {
+                "status": voiceover.get("status"),
+                "human_gates": list(voiceover.get("human_gates", [])),
+                "lines": list(voiceover.get("manifest", {}).get("lines", [])),
             },
             "render_allowed": allowed_to_render,
             "status": render_status,
@@ -165,6 +197,11 @@ def run_product_video(
         "cache_registered": authoring.get("cache_registered", False),
         "human_gates": list(authoring.get("human_gates", [])),
     }
+    report["voiceover"] = {
+        "status": voiceover.get("status"),
+        "human_gates": list(voiceover.get("human_gates", [])),
+        "manifest": voiceover.get("manifest", {"status": "skipped", "lines": []}),
+    }
     report["attempts"] = attempts
     report["render"] = {
         "status": render_status,
@@ -178,6 +215,7 @@ def run_product_video(
     write_json(run_dir / "asset_gap.json", report["asset_gap"])
     write_json(run_dir / "human_gates.json", {"human_gates": report["human_gates"]})
     write_json(run_dir / "authoring.json", report["authoring"])
+    write_json(run_dir / "vo_manifest.json", report["voiceover"]["manifest"])
     write_json(run_dir / "report.json", report)
     return report
 

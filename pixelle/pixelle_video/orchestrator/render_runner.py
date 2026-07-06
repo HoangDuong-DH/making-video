@@ -91,6 +91,9 @@ def run_render_attempts(
                 "BGM_PROFILE_MISMATCH",
                 "CLONE_SUSPECT",
                 "ASSET_REFERENCE_INVALID",
+                "VOICE_UNVERIFIED",
+                "VO_COMPLIANCE_BLOCKED",
+                "VO_GENERATION_FAILED",
             }
         )
         return (
