@@ -35,12 +35,15 @@ from typing import Any, Callable, Optional
 
 # Beat-type spec the LLM must follow (mirrors NativeReel.tsx Beat union).
 BEAT_SPEC = """
-NativeReel data = {theme, bottle, logo, bgm, brand, beats[]}.
-  - logo = brand co-brand strip image in public/ (e.g. "eveline_logo.png", "velvet_logo.png") — MUST match the
-    product's real brand (never another brand's logo).
+NativeReel data = {theme, bottle, logo, bgm, bgm_id, brand, beats_rationale, beats[]}.
+  - logo = optional brand/logo image from PRODUCT BRIEF assets only; never borrow another product's logo.
 theme = {bg, goldBg, ink, cardInk, accent, mint, hot, gold, orange, fillBlend, baseColor}
+  - theme.palette_source MUST be "listing_visual_identity"; choose colors from the current product's
+    listing_visual_identity only, not from prior products.
   - bg/goldBg = CSS radial-gradient strings. Theme must be DEEP (not bright/glaring) so the product pops.
   - trust beat tone-SHIFTS to goldBg (warm gold/EU). hot = KCap highlight (light gold). ink = text stroke (very dark).
+bgm_id = one id from PRODUCT BRIEF authoring_policy.allowed_bgm_ids; bgm remains the concrete engine file.
+beats_rationale = short product-grounded explanation of why this beat structure follows concept/listing.
 beats[] (each has integer `dur` in frames@30 and optional `vos:[{src, offset}]`):
   - footageCaption: {src, headline:[{t,hot?}], pos?, size?, punch?, dark?, blur?, stickerTop?, stickerText?, bottle?, bottleH?, bottleYoff?, badges?[]}
   - painList:       {src, headline:[{t,hot?}], pains:[str]}  (3 pains, ALL-CAPS, with ✕)
@@ -76,9 +79,14 @@ def build_prompt(brief: dict) -> str:
     return (
         f"{SYS}\n\n=== BEAT_SPEC ===\n{BEAT_SPEC}\n\n=== PRODUCT BRIEF ===\n"
         f"{json.dumps(brief, ensure_ascii=False, indent=1)}\n\n"
-        "Yêu cầu: map mỗi câu VO (assets.vo[].id) vào đúng beat; set beat.dur = vo.dur + 24; "
-        "vos=[{src: vo.src, offset: 6-8}]; dùng đúng footage trong assets.footage; theme deep + tone-shift gold ở trust; "
-        "chữ HOA; chai prominent không bị sticker đè. Trả JSON {theme, bottle, bgm, brand, beats}."
+        "Yêu cầu: chỉ dùng asset src có trong PRODUCT BRIEF assets.bottle/listing_images/footage. "
+        "Nếu assets.vo có sẵn thì map từng câu VO vào đúng beat, set beat.dur = vo.dur + 24 và vos=[{src: vo.src, offset: 6-8}]. "
+        "Nếu VO chưa có và voiceover_plan.status='generatable' thì viết voiceover_lines theo beat và tạm OMIT vos để bước VieNeu sinh sau. "
+        "Nếu assets.footage trống thì dùng listing_images/product cutout hiện có, không tự bịa footage filename. "
+        "theme deep + tone-shift gold ở trust; "
+        "theme.palette_source='listing_visual_identity'; chọn bgm_id từ authoring_policy.allowed_bgm_ids; "
+        "viết beats_rationale bám concept/listing; chữ HOA; chai prominent không bị sticker đè. "
+        "Trả JSON {theme, bottle, bgm, bgm_id, brand, beats_rationale, beats}."
     )
 
 

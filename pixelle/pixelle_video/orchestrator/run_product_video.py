@@ -3,6 +3,7 @@ from __future__ import annotations
 import argparse
 import json
 import sys
+from dataclasses import replace
 from pathlib import Path
 from typing import Sequence
 
@@ -11,6 +12,7 @@ from pixelle_video.indexing.project_index import find_repo_root
 from pixelle_video.orchestrator.concept import build_concept_artifact
 from pixelle_video.orchestrator.context import build_product_context_capsule
 from pixelle_video.orchestrator.eval_seed import seed_eval_store
+from pixelle_video.orchestrator.product_authoring import author_product_native_data
 from pixelle_video.orchestrator.reporting import (
     build_run_report,
     human_gates_from_capsule,
@@ -56,8 +58,11 @@ def run_product_video(
     run_id: str | None = None,
     allow_render: bool = False,
     allow_llm: bool = False,
+    reauthor: bool = False,
     eval_store_path: Path | None = None,
     editor_finalize=None,
+    native_author=None,
+    register_authoring_cache: bool = True,
 ) -> dict:
     root = Path(root) if root else find_repo_root()
     run_id = run_id or make_run_id()
@@ -67,8 +72,26 @@ def run_product_video(
 
     capsule = build_product_context_capsule(root, product_id)
     concept = build_concept_artifact(capsule)
+    authoring = author_product_native_data(
+        root=root,
+        product_id=product_id,
+        capsule=capsule,
+        concept=concept,
+        run_dir=run_dir,
+        allow_llm=allow_llm,
+        reauthor=reauthor,
+        llm_complete=native_author,
+        register_cache=register_authoring_cache,
+    )
+    native_data = authoring.get("native_data")
+    if isinstance(native_data, dict):
+        product_context_with_native = dict(capsule.product_context)
+        product_context_with_native["native_data"] = native_data
+        product_context_with_native["native_data_source"] = authoring.get("status")
+        capsule = replace(capsule, product_context=product_context_with_native)
     agent_plan = route_agents(capsule)
     gates = human_gates_from_capsule(capsule)
+    gates.extend(authoring.get("human_gates", []))
     concept_gate = _concept_gate(concept)
     if concept_gate:
         gates.append(concept_gate)
@@ -95,6 +118,12 @@ def run_product_video(
             "quality_bar": dict(capsule.quality_bar),
             "asset_gap": product_context.get("asset_gap", {}),
             "concept": concept,
+            "authoring": {
+                "status": authoring.get("status"),
+                "native_data_path": authoring.get("native_data_path", ""),
+                "cache_registered": authoring.get("cache_registered", False),
+                "human_gates": list(authoring.get("human_gates", [])),
+            },
             "render_allowed": allowed_to_render,
             "status": render_status,
             "human_gates": list(gates),
@@ -112,6 +141,7 @@ def run_product_video(
             },
             "allow_render_requested": allow_render,
             "allow_llm_requested": allow_llm,
+            "reauthor_requested": reauthor,
             "render_status": render_status,
         },
         render_path=_accepted_render_path(attempts),
@@ -129,6 +159,12 @@ def run_product_video(
     )
     report["status"] = render_status
     report["concept"] = concept
+    report["authoring"] = {
+        "status": authoring.get("status"),
+        "native_data_path": authoring.get("native_data_path", ""),
+        "cache_registered": authoring.get("cache_registered", False),
+        "human_gates": list(authoring.get("human_gates", [])),
+    }
     report["attempts"] = attempts
     report["render"] = {
         "status": render_status,
@@ -137,9 +173,11 @@ def run_product_video(
 
     write_json(run_dir / "context_capsule.json", report["context_capsule"])
     write_json(run_dir / "concept.json", concept)
+    write_json(run_dir / "product_brief.json", authoring["product_brief"])
     write_json(run_dir / "routing_decision.json", report["agent_plan"])
     write_json(run_dir / "asset_gap.json", report["asset_gap"])
     write_json(run_dir / "human_gates.json", {"human_gates": report["human_gates"]})
+    write_json(run_dir / "authoring.json", report["authoring"])
     write_json(run_dir / "report.json", report)
     return report
 
@@ -157,6 +195,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     parser.add_argument("--eval-store")
     parser.add_argument("--allow-render", action="store_true")
     parser.add_argument("--allow-llm", action="store_true")
+    parser.add_argument("--reauthor", action="store_true")
     args = parser.parse_args(argv)
 
     report = run_product_video(
@@ -165,6 +204,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         run_id=args.run_id,
         allow_render=args.allow_render,
         allow_llm=args.allow_llm,
+        reauthor=args.reauthor,
         eval_store_path=Path(args.eval_store) if args.eval_store else None,
     )
     print(json.dumps(report, ensure_ascii=False, indent=2))

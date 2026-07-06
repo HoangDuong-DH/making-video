@@ -65,6 +65,13 @@ def render_allowed(
         "CONCEPT_GATE_FAILED",
         "MISSING_REQUIRED_ASSET",
         "LISTING_VERIFICATION_REQUIRED",
+        "AUTHORING_FAILED",
+        "AUTHORING_OUTPUT_INVALID",
+        "BEATS_RATIONALE_MISSING",
+        "PALETTE_PROVENANCE_MISSING",
+        "BGM_PROFILE_MISMATCH",
+        "CLONE_SUSPECT",
+        "ASSET_REFERENCE_INVALID",
     }
     return not any(gate.get("code") in blocking_codes for gate in human_gates)
 
