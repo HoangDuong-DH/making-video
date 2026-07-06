@@ -2,14 +2,17 @@ from __future__ import annotations
 
 import json
 import re
+from copy import deepcopy
 from pathlib import Path
 from typing import Any, Callable, Mapping
 
 from pixelle_video.agents.contracts import ContextCapsule
+from pixelle_video.indexing.bgm import resolve_bgm_file
 from pixelle_video.indexing.assets import load_asset_manifest
 from pixelle_video.indexing.project_index import find_repo_root
 from pixelle_video.indexing.products import PRODUCTS_PATH, load_products
 from pixelle_video.pipelines import brief_to_native
+from pixelle_video.services.qa import check_render_rules
 
 
 LLMComplete = Callable[[str], str]
@@ -32,6 +35,10 @@ def _gate(code: str, message: str, **extra: Any) -> dict[str, Any]:
     }
     payload.update(extra)
     return payload
+
+
+def _public_dir(root: Path) -> Path:
+    return Path(root) / "openmontage" / "remotion-composer" / "public"
 
 
 def _write_json(path: Path, payload: Mapping[str, Any]) -> None:
@@ -225,6 +232,54 @@ def _asset_refs_from_native_data(native_data: Mapping[str, Any]) -> set[str]:
     return refs
 
 
+def _schema_shape_gates(native_data: Mapping[str, Any]) -> list[dict[str, Any]]:
+    gates: list[dict[str, Any]] = []
+    beats = native_data.get("beats")
+    if not isinstance(beats, list):
+        return gates
+    for index, beat in enumerate(beats):
+        if not isinstance(beat, Mapping):
+            continue
+        beat_type = beat.get("type")
+        if isinstance(beat_type, str) and isinstance(beat.get(beat_type), Mapping):
+            gates.append(
+                _gate(
+                    "SCHEMA_SHAPE_INVALID",
+                    "NativeReel beat payload must be flat, not nested under its type key.",
+                    beat_index=index,
+                    beat_type=beat_type,
+                )
+            )
+    return gates
+
+
+def _resolve_bgm_reference(root: Path, native_data: Mapping[str, Any]) -> tuple[dict[str, Any], list[dict[str, Any]]]:
+    data = deepcopy(dict(native_data))
+    bgm_id = data.get("bgm_id")
+    if not bgm_id:
+        return data, []
+    try:
+        data["bgm"] = resolve_bgm_file(root, str(bgm_id))
+    except (KeyError, ValueError, OSError, json.JSONDecodeError) as exc:
+        return data, [
+            _gate(
+                "BGM_REGISTRY_UNRESOLVED",
+                "Authored native_data chose a bgm_id that cannot resolve to an engine file.",
+                bgm_id=str(bgm_id),
+                detail=str(exc),
+            )
+        ]
+    return data, []
+
+
+def prepare_native_data_for_render_gates(
+    root: Path,
+    native_data: Mapping[str, Any],
+) -> tuple[dict[str, Any], list[dict[str, Any]]]:
+    normalized = brief_to_native.normalize_native_data(deepcopy(dict(native_data)))
+    return _resolve_bgm_reference(Path(root), normalized)
+
+
 def _registered_native_data(root: Path, product_id: str) -> list[dict[str, Any]]:
     products = load_products(root)
     payloads: list[dict[str, Any]] = []
@@ -251,6 +306,9 @@ def validate_native_data(
     native_data: Mapping[str, Any],
 ) -> list[dict[str, Any]]:
     gates: list[dict[str, Any]] = []
+    gates.extend(_schema_shape_gates(native_data))
+    render_data, bgm_gates = _resolve_bgm_reference(Path(root), native_data)
+    gates.extend(bgm_gates)
     beats = native_data.get("beats")
     if not isinstance(beats, list) or not beats:
         gates.append(
@@ -290,18 +348,18 @@ def validate_native_data(
         if isinstance(product_brief.get("authoring_policy"), Mapping)
         else []
     )
-    if allowed_bgm_ids and native_data.get("bgm_id") not in allowed_bgm_ids:
+    if allowed_bgm_ids and render_data.get("bgm_id") not in allowed_bgm_ids:
         gates.append(
             _gate(
                 "BGM_PROFILE_MISMATCH",
                 "Authored native_data must choose a bgm_id from the category profile registry.",
                 allowed_bgm_ids=sorted(allowed_bgm_ids),
-                actual_bgm_id=native_data.get("bgm_id"),
+                actual_bgm_id=render_data.get("bgm_id"),
             )
         )
 
     allowed_asset_srcs = _asset_srcs_from_brief(product_brief)
-    invalid_refs = sorted(_asset_refs_from_native_data(native_data) - allowed_asset_srcs)
+    invalid_refs = sorted(_asset_refs_from_native_data(render_data) - allowed_asset_srcs)
     if invalid_refs:
         gates.append(
             _gate(
@@ -311,7 +369,21 @@ def validate_native_data(
             )
         )
 
-    fingerprints = _caption_fingerprints(native_data)
+    render_report = check_render_rules(render_data, public_dir=str(_public_dir(Path(root))))
+    hard_findings = [
+        finding for finding in render_report.get("findings", []) if finding.get("hard")
+    ]
+    if hard_findings:
+        gates.append(
+            _gate(
+                "STATIC_RENDER_RULES_FAILED",
+                "Authored native_data failed static render rules and cannot be cached.",
+                findings=hard_findings,
+                warnings=list(render_report.get("warnings", [])),
+            )
+        )
+
+    fingerprints = _caption_fingerprints(render_data)
     for other in _registered_native_data(Path(root), product_id):
         overlap = fingerprints & _caption_fingerprints(other)
         if overlap:
@@ -372,7 +444,8 @@ def author_product_native_data(
         cached = _cached_native_data(Path(root), product_id)
         if cached is not None:
             native_data, path = cached
-            gates = validate_native_data(root, product_id, product_brief, native_data)
+            native_data, prepare_gates = prepare_native_data_for_render_gates(root, native_data)
+            gates = [*prepare_gates, *validate_native_data(root, product_id, product_brief, native_data)]
             if not gates or not allow_llm:
                 return {
                     "status": "cached" if not gates else "blocked",
@@ -414,9 +487,10 @@ def author_product_native_data(
             "cache_registered": False,
         }
 
+    native_data, prepare_gates = prepare_native_data_for_render_gates(root, native_data)
     native_data_path = Path(run_dir) / "native_data.json"
     _write_json(native_data_path, native_data)
-    gates = validate_native_data(root, product_id, product_brief, native_data)
+    gates = [*prepare_gates, *validate_native_data(root, product_id, product_brief, native_data)]
     registered = (
         register_brain_data(root, product_id, native_data_path)
         if register_cache and not gates

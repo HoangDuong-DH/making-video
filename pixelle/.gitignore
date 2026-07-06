@@ -74,6 +74,7 @@ data/*
 !data/products.index.json
 !data/assets.manifest.json
 !data/category_profiles.json
+!data/bgm.index.json
 !data/listing_verifications.jsonl
 output
 runs/

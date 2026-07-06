@@ -204,3 +204,62 @@ def test_invalid_authored_output_is_not_registered_to_product_index(tmp_path, cl
     assert report["authoring"]["status"] == "blocked"
     assert any(gate["code"] == "BEATS_RATIONALE_MISSING" for gate in report["human_gates"])
     assert products["products"]["snail_serum"]["brain_data"] == []
+def test_authoring_output_gate_rejects_nested_beat_payload_shape():
+    from pixelle_video.orchestrator.product_authoring import (
+        assemble_product_brief,
+        validate_native_data,
+    )
+
+    capsule = build_product_context_capsule(ROOT, "snail_serum")
+    concept = build_concept_artifact(capsule)
+    brief = assemble_product_brief(capsule, concept)
+    native_data = _authored_native_payload()
+    native_data["beats"][0] = {
+        "type": "footageCaption",
+        "dur": 90,
+        "footageCaption": {
+            "src": "sn_hero.png",
+            "headline": [{"t": "SERUM OC SEN"}],
+        },
+    }
+
+    gates = validate_native_data(ROOT, "snail_serum", brief, native_data)
+
+    assert any(gate["code"] == "SCHEMA_SHAPE_INVALID" for gate in gates)
+
+
+def test_static_render_rules_block_cache_registration_for_missing_bgm(tmp_path, cleanup_run_dir):
+    import shutil
+
+    work_root = tmp_path / "repo"
+    shutil.copytree(ROOT / "pixelle" / "data", work_root / "pixelle" / "data")
+    bgm_index = json.loads((work_root / "pixelle" / "data" / "bgm.index.json").read_text(encoding="utf-8"))
+    bgm_index["bgm"]["skincare_soft_trust"]["file"] = "missing_bgm.mp3"
+    (work_root / "pixelle" / "data" / "bgm.index.json").write_text(
+        json.dumps(bgm_index, ensure_ascii=False),
+        encoding="utf-8",
+    )
+    cleanup_run_dir("bad_bgm_cache")
+
+    def fake_author(prompt: str) -> str:
+        payload = _authored_native_payload()
+        payload["bgm_id"] = "skincare_soft_trust"
+        payload["bgm"] = "llm_invented_bgm.mp3"
+        return json.dumps(payload, ensure_ascii=False)
+
+    report = run_product_video(
+        "snail_serum",
+        tmp_path / "out.mp4",
+        root=work_root,
+        run_id="bad_bgm_cache",
+        allow_llm=True,
+        native_author=fake_author,
+        register_authoring_cache=True,
+        eval_store_path=tmp_path / "eval.jsonl",
+    )
+
+    products = json.loads((work_root / "pixelle" / "data" / "products.index.json").read_text(encoding="utf-8"))
+
+    assert report["authoring"]["status"] == "blocked"
+    assert any(gate["code"] == "STATIC_RENDER_RULES_FAILED" for gate in report["human_gates"])
+    assert products["products"]["snail_serum"]["brain_data"] == []

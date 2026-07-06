@@ -35,6 +35,7 @@
   ],
   "product_registry": "pixelle/data/products.index.json",
   "category_profiles": "pixelle/data/category_profiles.json",
+  "bgm_registry": "pixelle/data/bgm.index.json",
   "asset_manifest": "pixelle/data/assets.manifest.json",
   "run_root": "pixelle/runs",
   "e2e_spec": "docs/superpowers/specs/2026-07-04-e2e-orchestrator-foundation-design.md"

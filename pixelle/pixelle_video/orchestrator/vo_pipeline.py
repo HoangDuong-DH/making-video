@@ -82,7 +82,23 @@ def _voice_config(category_profile: Mapping[str, Any]) -> dict[str, str]:
 def _voiceover_lines(native_data: Mapping[str, Any]) -> list[dict[str, Any]]:
     lines = native_data.get("voiceover_lines")
     if not isinstance(lines, list):
-        return []
+        lines = []
+        beats = native_data.get("beats")
+        if isinstance(beats, list):
+            for beat_index, beat in enumerate(beats):
+                if not isinstance(beat, Mapping):
+                    continue
+                for line in beat.get("voiceover_lines", []) or []:
+                    if isinstance(line, str):
+                        lines.append(
+                            {
+                                "id": f"vo{len(lines) + 1}",
+                                "beat_index": beat_index,
+                                "text": line,
+                            }
+                        )
+                    elif isinstance(line, Mapping):
+                        lines.append({**line, "beat_index": line.get("beat_index", beat_index)})
     normalized: list[dict[str, Any]] = []
     for index, line in enumerate(lines):
         if not isinstance(line, Mapping):

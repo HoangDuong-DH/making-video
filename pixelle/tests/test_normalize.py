@@ -51,3 +51,51 @@ def test_coerce_headline_direct():
     assert _coerce_headline("XIN CHÀO") == [{"t": "XIN CHÀO"}]
     assert _coerce_headline(["A", "B"]) == [{"t": "A"}, {"t": "B"}]
     assert _coerce_headline([{"t": "C", "hot": True}]) == [{"t": "C", "hot": True}]
+def test_flattens_nested_beat_payload_from_llm():
+    data = {
+        "beats": [
+            {
+                "type": "footageCaption",
+                "dur": 90,
+                "footageCaption": {
+                    "src": "sn_hero.png",
+                    "headline": "SERUM OC SEN",
+                    "bottle": "cut_snail_full.png",
+                },
+                "voiceover_lines": ["Serum oc sen cho lan da mem hon."],
+            }
+        ]
+    }
+
+    out = normalize_native_data(data)
+    beat = out["beats"][0]
+
+    assert "footageCaption" not in beat
+    assert beat["src"] == "sn_hero.png"
+    assert beat["headline"] == [{"t": "SERUM OC SEN"}]
+    assert beat["bottle"] is True
+    assert "voiceover_lines" not in beat
+    assert out["voiceover_lines"] == [
+        {"id": "vo1", "beat_index": 0, "text": "Serum oc sen cho lan da mem hon."}
+    ]
+
+
+def test_merges_existing_and_per_beat_voiceover_lines():
+    data = {
+        "voiceover_lines": [{"id": "hook", "beat_index": 0, "text": "Cau mo dau."}],
+        "beats": [
+            {"type": "footageCaption", "voiceover_lines": ["Cau them."]},
+            {
+                "type": "trust",
+                "voiceover_lines": [{"id": "trust_vo", "text": "Cau niem tin."}],
+            },
+        ],
+    }
+
+    out = normalize_native_data(data)
+
+    assert out["voiceover_lines"] == [
+        {"id": "hook", "beat_index": 0, "text": "Cau mo dau."},
+        {"id": "vo2", "beat_index": 0, "text": "Cau them."},
+        {"id": "trust_vo", "beat_index": 1, "text": "Cau niem tin."},
+    ]

@@ -35,7 +35,7 @@ from typing import Any, Callable, Optional
 
 # Beat-type spec the LLM must follow (mirrors NativeReel.tsx Beat union).
 BEAT_SPEC = """
-NativeReel data = {theme, bottle, logo, bgm, bgm_id, brand, beats_rationale, beats[]}.
+NativeReel data = {theme, bottle, logo, bgm, bgm_id, brand, beats_rationale, voiceover_lines?, beats[]}.
   - logo = optional brand/logo image from PRODUCT BRIEF assets only; never borrow another product's logo.
 theme = {bg, goldBg, ink, cardInk, accent, mint, hot, gold, orange, fillBlend, baseColor}
   - theme.palette_source MUST be "listing_visual_identity"; choose colors from the current product's
@@ -55,6 +55,9 @@ beats[] (each has integer `dur` in frames@30 and optional `vos:[{src, offset}]`)
   - reviews:        {src, header, reviews:[{u,c,t,v}]}  (Shopee-style; u like "n***a"; keep review text sentence-case = authentic)
   - cta:            {topSticker, urgency, button, pills:[str], bgSrc?, bottleH?, bottleYoff?}
   - comboBottles:   {headline, bottles:[{src,n,r,c}], footerSticker?}
+  - Do NOT nest a beat payload under its type key. Example: use {type:"footageCaption", src, headline}, never
+    {type:"footageCaption", footageCaption:{src, headline}}.
+voiceover_lines, when needed, lives at ROOT as [{id, beat_index, text}], not inside beats.
 RULES (commercial-video skill TẦNG 10):
   - ALL-CAPS for design text within a scene (reviews stay sentence-case). Bottle prominent (hero ~1000, others >=500);
     sticker `top` must NOT overlap the bottle cap (push bottleYoff less negative). Arc = native-KOC (hook→pain→…→trust→cta).
@@ -81,12 +84,12 @@ def build_prompt(brief: dict) -> str:
         f"{json.dumps(brief, ensure_ascii=False, indent=1)}\n\n"
         "Yêu cầu: chỉ dùng asset src có trong PRODUCT BRIEF assets.bottle/listing_images/footage. "
         "Nếu assets.vo có sẵn thì map từng câu VO vào đúng beat, set beat.dur = vo.dur + 24 và vos=[{src: vo.src, offset: 6-8}]. "
-        "Nếu VO chưa có và voiceover_plan.status='generatable' thì viết voiceover_lines theo beat và tạm OMIT vos để bước VieNeu sinh sau. "
+        "Nếu VO chưa có và voiceover_plan.status='generatable' thì viết voiceover_lines ở ROOT dạng [{id,beat_index,text}] và tạm OMIT vos để bước VieNeu sinh sau. "
         "Nếu assets.footage trống thì dùng listing_images/product cutout hiện có, không tự bịa footage filename. "
         "theme deep + tone-shift gold ở trust; "
         "theme.palette_source='listing_visual_identity'; chọn bgm_id từ authoring_policy.allowed_bgm_ids; "
         "viết beats_rationale bám concept/listing; chữ HOA; chai prominent không bị sticker đè. "
-        "Trả JSON {theme, bottle, bgm, bgm_id, brand, beats_rationale, beats}."
+        "Trả JSON {theme, bottle, bgm, bgm_id, brand, beats_rationale, voiceover_lines?, beats}. Không nest payload dưới key trùng type."
     )
 
 
@@ -117,6 +120,35 @@ def _coerce_headline(h):
         return [({"t": x} if isinstance(x, str) else x) for x in h]
     return h
 
+
+def _normalize_voiceover_line(line: Any, *, beat_index: int, fallback_id: str) -> dict[str, Any] | None:
+    if isinstance(line, str):
+        text = line.strip()
+        return {"id": fallback_id, "beat_index": beat_index, "text": text} if text else None
+    if isinstance(line, dict):
+        text = str(line.get("text", "")).strip()
+        if not text:
+            return None
+        return {
+            "id": str(line.get("id") or fallback_id),
+            "beat_index": int(line.get("beat_index", beat_index)),
+            "text": text,
+        }
+    return None
+
+
+def _flatten_nested_beat_payload(beat: dict[str, Any]) -> None:
+    beat_type = beat.get("type")
+    nested = beat.get(beat_type) if isinstance(beat_type, str) else None
+    if not isinstance(nested, dict):
+        return
+    for key, value in nested.items():
+        if key not in beat:
+            beat[key] = value
+    beat.pop(beat_type, None)
+    if isinstance(beat.get("bottle"), str):
+        beat["bottle"] = True
+
 def normalize_native_data(data: dict) -> dict:
     """Coerce loose/semantic LLM values to the exact shapes NativeReel expects (robustness layer).
     LLMs emit pos:"bottom", size:"xl", blur:true, headline:"..." (string), or pains/chips with a ✕/✓ already —
@@ -126,7 +158,23 @@ def normalize_native_data(data: dict) -> dict:
         fb = th.get("fillBlend", "")
         if not (isinstance(fb, str) and _COLORISH.match(fb)):
             th["fillBlend"] = "rgba(20,90,60,0.16)"
-    for b in data.get("beats", []):
+    root_voiceover_lines: list[dict[str, Any]] = []
+    for index, line in enumerate(data.get("voiceover_lines", []) or []):
+        normalized = _normalize_voiceover_line(line, beat_index=index, fallback_id=f"vo{index + 1}")
+        if normalized:
+            root_voiceover_lines.append(normalized)
+    for beat_index, b in enumerate(data.get("beats", [])):
+        if not isinstance(b, dict):
+            continue
+        _flatten_nested_beat_payload(b)
+        for line in b.pop("voiceover_lines", []) or []:
+            normalized = _normalize_voiceover_line(
+                line,
+                beat_index=beat_index,
+                fallback_id=f"vo{len(root_voiceover_lines) + 1}",
+            )
+            if normalized:
+                root_voiceover_lines.append(normalized)
         if "headline" in b:                              # string / list-of-strings → list of {t}
             b["headline"] = _coerce_headline(b["headline"])
         for key in ("pains", "chips"):                   # renderer prepends ✕/✓ itself → strip any the LLM added
@@ -147,6 +195,8 @@ def normalize_native_data(data: dict) -> dict:
         # clamp over-long badge rows so they never overflow the 1080 width
         if isinstance(b.get("badges"), list) and len(b["badges"]) > 3:
             b["badges"] = b["badges"][:3]
+    if root_voiceover_lines:
+        data["voiceover_lines"] = root_voiceover_lines
     return data
 
 

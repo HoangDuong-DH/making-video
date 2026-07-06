@@ -1,0 +1,41 @@
+{
+  "schema_version": 1,
+  "bgm": {
+    "skincare_soft_trust": {
+      "id": "skincare_soft_trust",
+      "file": "bgm.mp3",
+      "mood": "soft skincare trust",
+      "categories": [
+        "cosmetics_vn"
+      ],
+      "machine_local": true
+    },
+    "night_luxe_serum": {
+      "id": "night_luxe_serum",
+      "file": "bgm.mp3",
+      "mood": "night luxe serum placeholder",
+      "categories": [
+        "cosmetics_vn"
+      ],
+      "machine_local": true
+    },
+    "gentle_playful": {
+      "id": "gentle_playful",
+      "file": "bgm.mp3",
+      "mood": "gentle playful placeholder",
+      "categories": [
+        "baby_toys"
+      ],
+      "machine_local": true
+    },
+    "warm_family": {
+      "id": "warm_family",
+      "file": "bgm.mp3",
+      "mood": "warm family placeholder",
+      "categories": [
+        "baby_toys"
+      ],
+      "machine_local": true
+    }
+  }
+}

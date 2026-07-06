@@ -191,3 +191,38 @@ def test_orchestrator_writes_vo_manifest_and_updates_native_data(tmp_path, clean
     assert (run_dir / "vo_manifest.json").exists()
     assert native_data["beats"][0]["vos"][0]["src"].endswith(".wav")
     assert native_data["beats"][0]["dur"] >= 900
+def test_voiceover_reads_per_beat_lines_when_root_lines_missing(tmp_path):
+    from pixelle_video.orchestrator.vo_pipeline import process_voiceover
+
+    native_data = _native_with_vo()
+    native_data.pop("voiceover_lines")
+    native_data["beats"][0]["voiceover_lines"] = ["Serum oc sen cap am diu nhe."]
+
+    def fake_worker(job):
+        wav_path = Path(job["lines"][0]["wav_path"])
+        wav_path.parent.mkdir(parents=True, exist_ok=True)
+        wav_path.write_bytes(b"fake wav")
+        return {
+            "ok": True,
+            "lines": [
+                {
+                    "id": job["lines"][0]["id"],
+                    "wav_path": str(wav_path),
+                    "duration_s": 1.0,
+                    "cps": 13.0,
+                }
+            ],
+        }
+
+    result = process_voiceover(
+        root=tmp_path,
+        product_id="snail_serum",
+        native_data=native_data,
+        category_profile=_profile(),
+        run_dir=tmp_path / "run",
+        list_voices=lambda: ["Truc Ly"],
+        worker=fake_worker,
+    )
+
+    assert result["status"] == "generated"
+    assert result["manifest"]["lines"][0]["beat_index"] == 0

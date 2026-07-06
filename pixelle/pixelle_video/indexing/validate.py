@@ -7,6 +7,7 @@ from tempfile import TemporaryDirectory
 from typing import Sequence
 
 from pixelle_video.indexing.assets import load_asset_manifest, validate_asset_manifest
+from pixelle_video.indexing.bgm import load_bgm_registry, validate_bgm_registry
 from pixelle_video.indexing.category_profiles import (
     load_category_profiles,
     validate_category_profiles,
@@ -62,8 +63,10 @@ def validate_all(root: Path) -> list[str]:
             )
         )
 
+    category_profiles = load_category_profiles(root)
     errors.extend(validate_project_index(root, committed))
-    errors.extend(validate_category_profiles(root, load_category_profiles(root)))
+    errors.extend(validate_category_profiles(root, category_profiles))
+    errors.extend(validate_bgm_registry(root, load_bgm_registry(root), category_profiles))
     errors.extend(validate_products(root, load_products(root)))
     errors.extend(validate_asset_manifest(root, load_asset_manifest(root)))
     errors.extend(validate_orchestrator_dry_run(root))
