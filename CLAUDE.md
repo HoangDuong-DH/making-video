@@ -10,6 +10,7 @@ Cấu trúc: `pixelle/` (brain + agents + services) · `openmontage/` (NativeRee
 4. **COMPLIANCE VN** (fail-closed): `pixelle/pixelle_video/services/compliance.py` = thin floor + semantic judge; grounded `NĐ 342/2025 + TT06/ASEAN` (`docs/superpowers/specs/2026-07-01-compliance-rubric.md`). Luật đổi liên tục — chấm theo NHÓM, đừng hardcode danh sách.
 5. **Canonical craft skill** = `openmontage/skills/creative/commercial-video.md` — đọc trước khi làm video; **evolve bằng cách APPEND, đừng fork**.
 6. **Match listing**: mỗi video theo tông bộ ảnh CỦA listing đó; không clone template, không hardcode design cross-product.
+7. **SESSION MINDSET** — đọc **`docs/SESSION_MINDSET.md`** đầu mỗi session: vai trò reviewer độc lập ("không tin báo cáo suông"), verify sâu (file tồn tại ≠ render-ready), human gates thiêng (listing/paid/token = user quyết), pattern F1/B1/F2/normalize-then-gate, tone tiếng Việt evidence-first.
 
 ## Run / verify
 - Setup 1 lần: `powershell -File setup.ps1` + `setx ANTHROPIC_API_KEY "sk-ant-..."`.
