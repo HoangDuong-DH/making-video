@@ -4,7 +4,10 @@ from pathlib import Path
 from typing import Any, Callable, Mapping, Sequence
 
 from pixelle_video.agents.contracts import ContextCapsule
-from pixelle_video.orchestrator.reporting import render_allowed
+from pixelle_video.orchestrator.reporting import (
+    BLOCKING_RENDER_GATE_CODES,
+    render_allowed,
+)
 
 
 EditorFinalize = Callable[..., Mapping[str, Any]]
@@ -78,23 +81,7 @@ def run_render_attempts(
         blocking = ",".join(
             str(gate.get("code"))
             for gate in human_gates
-            if gate.get("code")
-            in {
-                "CATEGORY_PROFILE_UNKNOWN",
-                "CONCEPT_GATE_FAILED",
-                "MISSING_REQUIRED_ASSET",
-                "LISTING_VERIFICATION_REQUIRED",
-                "AUTHORING_FAILED",
-                "AUTHORING_OUTPUT_INVALID",
-                "BEATS_RATIONALE_MISSING",
-                "PALETTE_PROVENANCE_MISSING",
-                "BGM_PROFILE_MISMATCH",
-                "CLONE_SUSPECT",
-                "ASSET_REFERENCE_INVALID",
-                "VOICE_UNVERIFIED",
-                "VO_COMPLIANCE_BLOCKED",
-                "VO_GENERATION_FAILED",
-            }
+            if gate.get("code") in BLOCKING_RENDER_GATE_CODES
         )
         return (
             "blocked",

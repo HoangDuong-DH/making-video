@@ -24,7 +24,8 @@ def test_context_capsule_includes_asset_gap_evidence_without_rendering():
     capsule = build_product_context_capsule(ROOT, "snail_serum")
 
     assert "snail_product_cutout" in capsule.assets
-    assert capsule.product_context["asset_gap"]["missing_required_asset_ids"] == [
+    assert capsule.product_context["asset_gap"]["missing_required_asset_ids"] == []
+    assert capsule.product_context["asset_gap"]["paid_generatable_asset_ids"] == [
         "snail_native_koc_footage"
     ]
     assert capsule.product_context["asset_gap"]["generatable_asset_ids"] == ["snail_final_vo"]

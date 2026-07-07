@@ -21,9 +21,24 @@
       "product_id": "snail_serum",
       "kind": "native_koc_footage",
       "path": "",
-      "status": "missing",
-      "provenance": "needs_capture_or_source",
-      "human_gate": "provide footage or approve generated replacement"
+      "status": "generatable_paid",
+      "provenance": "needs_capture_or_source_or_paid_i2v",
+      "human_gate": "approve paid generated replacement or provide footage",
+      "generation": {
+        "provider": "runninghub_i2v",
+        "source_image": "sn_hero.png",
+        "prompt": "Native KOC skincare serum footage, product on hand and vanity table, cream navy gold mood, soft natural light, realistic phone-shot motion, no medical claims, no text overlays.",
+        "tier": "seedance",
+        "draft_tier": "draft",
+        "estimated_cost_usd": 3.0,
+        "budget_usd": 3.0,
+        "approved_required": true,
+        "requires_token_api": true,
+        "params": {
+          "duration_s": 5,
+          "aspect_ratio": "9:16"
+        }
+      }
     },
     "snail_final_vo": {
       "product_id": "snail_serum",

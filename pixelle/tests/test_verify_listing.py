@@ -51,7 +51,7 @@ def test_is_listing_verified_false_when_ledger_missing(tmp_path: Path):
     assert verify_listing_module.is_listing_verified("snail_serum", ledger_path=missing) is False
 
 
-def test_verified_listing_clears_gate_but_missing_footage_still_blocks(
+def test_verified_listing_clears_gate_but_paid_footage_still_blocks(
     tmp_path: Path, monkeypatch, cleanup_run_dir
 ):
     cleanup_run_dir("verify_gate_run")
@@ -71,8 +71,8 @@ def test_verified_listing_clears_gate_but_missing_footage_still_blocks(
 
     codes = [gate["code"] for gate in report["human_gates"]]
     assert "LISTING_VERIFICATION_REQUIRED" not in codes
-    # still blocked by design: snail has no required footage yet
-    assert "MISSING_REQUIRED_ASSET" in codes
+    # still blocked by design: snail needs paid footage approval or supplied footage
+    assert "PAID_ASSET_APPROVAL_REQUIRED" in codes
     assert report["status"] == "blocked"
     assert report["render_allowed"] is False
     assert report["context_capsule"]["product_context"]["listing_verified"] is True

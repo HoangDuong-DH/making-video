@@ -81,6 +81,7 @@ def test_orchestrator_writes_product_brief_and_native_data_with_injected_author(
         root=ROOT,
         run_id="authoring_run",
         allow_llm=True,
+        reauthor=True,
         native_author=fake_author,
         register_authoring_cache=False,
         eval_store_path=tmp_path / "eval.jsonl",
@@ -174,6 +175,62 @@ def test_authoring_output_gate_rejects_asset_paths_not_in_current_manifest():
     assert any(gate["code"] == "ASSET_REFERENCE_INVALID" for gate in gates)
 
 
+def test_authoring_output_allows_generated_voiceover_wavs_for_same_product(tmp_path):
+    import shutil
+
+    from pixelle_video.orchestrator.product_authoring import (
+        assemble_product_brief,
+        validate_native_data,
+    )
+
+    work_root = tmp_path / "repo"
+    shutil.copytree(ROOT / "pixelle" / "data", work_root / "pixelle" / "data")
+    public = work_root / "openmontage" / "remotion-composer" / "public"
+    public.mkdir(parents=True)
+    for name in ("cut_snail_full.png", "sn_hero.png", "bgm.mp3", "snail_serum_vo1_fake.wav"):
+        (public / name).write_bytes(b"fake")
+
+    capsule = build_product_context_capsule(ROOT, "snail_serum")
+    concept = build_concept_artifact(capsule)
+    brief = assemble_product_brief(capsule, concept)
+    native_data = _authored_native_payload()
+    native_data["beats"][0]["vos"] = [{"src": "snail_serum_vo1_fake.wav", "offset": 6}]
+
+    gates = validate_native_data(work_root, "snail_serum", brief, native_data)
+
+    assert not [gate for gate in gates if gate["code"] == "ASSET_REFERENCE_INVALID"]
+
+
+def test_cached_native_data_allows_regeneratable_voiceover_refs_when_wavs_missing(tmp_path):
+    import shutil
+
+    from pixelle_video.orchestrator.product_authoring import (
+        assemble_product_brief,
+        validate_native_data,
+    )
+
+    work_root = tmp_path / "repo"
+    shutil.copytree(ROOT / "pixelle" / "data", work_root / "pixelle" / "data")
+    public = work_root / "openmontage" / "remotion-composer" / "public"
+    public.mkdir(parents=True)
+    for name in ("cut_snail_full.png", "sn_hero.png", "bgm.mp3"):
+        (public / name).write_bytes(b"fake")
+
+    capsule = build_product_context_capsule(ROOT, "snail_serum")
+    concept = build_concept_artifact(capsule)
+    brief = assemble_product_brief(capsule, concept)
+    native_data = _authored_native_payload()
+    native_data["voiceover_lines"] = [
+        {"id": "vo1", "beat_index": 0, "text": "Co the tai sinh voiceover."}
+    ]
+    native_data["beats"][0]["vos"] = [{"src": "snail_serum_vo1_missing.wav", "offset": 6}]
+
+    gates = validate_native_data(work_root, "snail_serum", brief, native_data)
+
+    assert not [gate for gate in gates if gate["code"] == "ASSET_REFERENCE_INVALID"]
+    assert not [gate for gate in gates if gate["code"] == "STATIC_RENDER_RULES_FAILED"]
+
+
 def test_invalid_authored_output_is_not_registered_to_product_index(tmp_path, cleanup_run_dir):
     import shutil
 
@@ -181,6 +238,8 @@ def test_invalid_authored_output_is_not_registered_to_product_index(tmp_path, cl
 
     work_root = tmp_path / "repo"
     shutil.copytree(ROOT / "pixelle" / "data", work_root / "pixelle" / "data")
+    before_products = json.loads((work_root / "pixelle" / "data" / "products.index.json").read_text(encoding="utf-8"))
+    before_brain_data = list(before_products["products"]["snail_serum"].get("brain_data", []))
     cleanup_run_dir("invalid_authoring_cache")
 
     def fake_author(prompt: str) -> str:
@@ -194,6 +253,7 @@ def test_invalid_authored_output_is_not_registered_to_product_index(tmp_path, cl
         root=work_root,
         run_id="invalid_authoring_cache",
         allow_llm=True,
+        reauthor=True,
         native_author=fake_author,
         register_authoring_cache=True,
         eval_store_path=tmp_path / "eval.jsonl",
@@ -203,7 +263,35 @@ def test_invalid_authored_output_is_not_registered_to_product_index(tmp_path, cl
 
     assert report["authoring"]["status"] == "blocked"
     assert any(gate["code"] == "BEATS_RATIONALE_MISSING" for gate in report["human_gates"])
-    assert products["products"]["snail_serum"]["brain_data"] == []
+    assert products["products"]["snail_serum"]["brain_data"] == before_brain_data
+
+
+def test_register_brain_data_copies_cache_to_tracked_data_dir(tmp_path):
+    import shutil
+
+    from pixelle_video.orchestrator.product_authoring import register_brain_data
+
+    work_root = tmp_path / "repo"
+    shutil.copytree(ROOT / "pixelle" / "data", work_root / "pixelle" / "data")
+    products_path = work_root / "pixelle" / "data" / "products.index.json"
+    products = json.loads(products_path.read_text(encoding="utf-8"))
+    products["products"]["snail_serum"]["brain_data"] = []
+    products_path.write_text(json.dumps(products, ensure_ascii=False), encoding="utf-8")
+    run_native = work_root / "pixelle" / "runs" / "snail_serum" / "run_a" / "native_data.json"
+    run_native.parent.mkdir(parents=True)
+    payload = _authored_native_payload("TRACKED CACHE CAPTION")
+    run_native.write_text(json.dumps(payload, ensure_ascii=False), encoding="utf-8")
+
+    registered = register_brain_data(work_root, "snail_serum", run_native)
+    products = json.loads((work_root / "pixelle" / "data" / "products.index.json").read_text(encoding="utf-8"))
+    cache_path = work_root / "pixelle" / "data" / "brain" / "snail_serum.native_data.json"
+
+    assert registered is True
+    assert cache_path.exists()
+    assert json.loads(cache_path.read_text(encoding="utf-8"))["beats"][0]["headline"][0]["t"] == "TRACKED CACHE CAPTION"
+    assert products["products"]["snail_serum"]["brain_data"] == [
+        "pixelle/data/brain/snail_serum.native_data.json"
+    ]
 def test_authoring_output_gate_rejects_nested_beat_payload_shape():
     from pixelle_video.orchestrator.product_authoring import (
         assemble_product_brief,
@@ -233,6 +321,8 @@ def test_static_render_rules_block_cache_registration_for_missing_bgm(tmp_path, 
 
     work_root = tmp_path / "repo"
     shutil.copytree(ROOT / "pixelle" / "data", work_root / "pixelle" / "data")
+    before_products = json.loads((work_root / "pixelle" / "data" / "products.index.json").read_text(encoding="utf-8"))
+    before_brain_data = list(before_products["products"]["snail_serum"].get("brain_data", []))
     bgm_index = json.loads((work_root / "pixelle" / "data" / "bgm.index.json").read_text(encoding="utf-8"))
     bgm_index["bgm"]["skincare_soft_trust"]["file"] = "missing_bgm.mp3"
     (work_root / "pixelle" / "data" / "bgm.index.json").write_text(
@@ -253,6 +343,7 @@ def test_static_render_rules_block_cache_registration_for_missing_bgm(tmp_path, 
         root=work_root,
         run_id="bad_bgm_cache",
         allow_llm=True,
+        reauthor=True,
         native_author=fake_author,
         register_authoring_cache=True,
         eval_store_path=tmp_path / "eval.jsonl",
@@ -262,4 +353,4 @@ def test_static_render_rules_block_cache_registration_for_missing_bgm(tmp_path, 
 
     assert report["authoring"]["status"] == "blocked"
     assert any(gate["code"] == "STATIC_RENDER_RULES_FAILED" for gate in report["human_gates"])
-    assert products["products"]["snail_serum"]["brain_data"] == []
+    assert products["products"]["snail_serum"]["brain_data"] == before_brain_data

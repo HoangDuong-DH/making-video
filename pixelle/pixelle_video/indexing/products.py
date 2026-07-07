@@ -43,6 +43,9 @@ def validate_products(root: Path, products: Mapping[str, Any]) -> list[str]:
         for script in product.get("vo_scripts", ()):
             if not (root / script).exists():
                 errors.append(f"{product_id}.vo_scripts missing {script}")
+        for brain_path in product.get("brain_data", ()):
+            if brain_path and not (root / brain_path).exists():
+                errors.append(f"warn: {product_id}.brain_data missing {brain_path}")
         for output in product.get("latest_outputs", ()):
             if output and not (root / output).exists():
                 # renders live in gitignored out/ — absence on a fresh clone is expected, not an error (F2)

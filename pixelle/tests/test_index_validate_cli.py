@@ -60,3 +60,13 @@ def test_latest_outputs_missing_is_warning_not_error():
     out = validate_products(ROOT, products)
     assert any(e.startswith("warn:") and "latest_outputs" in e for e in out)
     assert not [e for e in out if not e.startswith("warn:")]
+
+
+def test_brain_data_missing_is_warning_not_error():
+    from pixelle_video.indexing.products import validate_products
+    products = {"p": {"id": "p", "display_name": "P", "category_profile_id": "cosmetics_vn",
+                      "listing_visual_identity": {"palette": ["x"]},
+                      "vo_scripts": [], "brain_data": ["pixelle/data/brain/missing.json"]}}
+    out = validate_products(ROOT, products)
+    assert any(e.startswith("warn:") and "brain_data missing" in e for e in out)
+    assert not [e for e in out if not e.startswith("warn:")]

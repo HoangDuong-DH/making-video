@@ -29,7 +29,9 @@
           "sn_review.png"
         ]
       },
-      "brain_data": [],
+      "brain_data": [
+        "pixelle/data/brain/snail_serum.native_data.json"
+      ],
       "vo_scripts": [
         "openmontage/vieneu/gen_snail.py",
         "openmontage/vieneu/gen_snail2.py",

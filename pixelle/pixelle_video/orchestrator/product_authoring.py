@@ -232,6 +232,25 @@ def _asset_refs_from_native_data(native_data: Mapping[str, Any]) -> set[str]:
     return refs
 
 
+def _generated_voiceover_refs(root: Path, product_id: str, native_data: Mapping[str, Any]) -> set[str]:
+    refs: set[str] = set()
+    prefix = f"{product_id}_vo"
+    can_regenerate = bool(native_data.get("voiceover_lines"))
+    beats = native_data.get("beats")
+    if not isinstance(beats, list):
+        return refs
+    for beat in beats:
+        if not isinstance(beat, Mapping):
+            continue
+        for vo in _as_list(beat.get("vos")):
+            if not isinstance(vo, Mapping):
+                continue
+            src = str(vo.get("src", ""))
+            if src.startswith(prefix) and (can_regenerate or (_public_dir(root) / src).exists()):
+                refs.add(src)
+    return refs
+
+
 def _schema_shape_gates(native_data: Mapping[str, Any]) -> list[dict[str, Any]]:
     gates: list[dict[str, Any]] = []
     beats = native_data.get("beats")
@@ -359,7 +378,10 @@ def validate_native_data(
         )
 
     allowed_asset_srcs = _asset_srcs_from_brief(product_brief)
-    invalid_refs = sorted(_asset_refs_from_native_data(render_data) - allowed_asset_srcs)
+    generated_voiceovers = _generated_voiceover_refs(Path(root), product_id, render_data)
+    invalid_refs = sorted(
+        _asset_refs_from_native_data(render_data) - allowed_asset_srcs - generated_voiceovers
+    )
     if invalid_refs:
         gates.append(
             _gate(
@@ -370,9 +392,17 @@ def validate_native_data(
         )
 
     render_report = check_render_rules(render_data, public_dir=str(_public_dir(Path(root))))
-    hard_findings = [
-        finding for finding in render_report.get("findings", []) if finding.get("hard")
-    ]
+    hard_findings = []
+    for finding in render_report.get("findings", []):
+        if not finding.get("hard"):
+            continue
+        if (
+            finding.get("kind") == "asset_missing"
+            and finding.get("field") == "vos"
+            and finding.get("name") in generated_voiceovers
+        ):
+            continue
+        hard_findings.append(finding)
     if hard_findings:
         gates.append(
             _gate(
@@ -419,12 +449,13 @@ def register_brain_data(root: Path, product_id: str, native_data_path: Path) -> 
     registry = json.loads(registry_path.read_text(encoding="utf-8"))
     product = registry.setdefault("products", {}).setdefault(product_id, {"id": product_id})
     brain_data = product.setdefault("brain_data", [])
-    rel_path = native_data_path.resolve().relative_to(root.resolve()).as_posix()
-    if rel_path in brain_data:
-        return False
-    brain_data.append(rel_path)
+    cache_path = root / "pixelle" / "data" / "brain" / f"{product_id}.native_data.json"
+    payload = json.loads(Path(native_data_path).read_text(encoding="utf-8"))
+    _write_json(cache_path, payload)
+    rel_path = cache_path.resolve().relative_to(root.resolve()).as_posix()
+    product["brain_data"] = [rel_path]
     _write_json(registry_path, registry)
-    return True
+    return brain_data != [rel_path]
 
 
 def author_product_native_data(

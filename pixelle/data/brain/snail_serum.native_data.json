@@ -1,0 +1,251 @@
+{
+  "theme": {
+    "palette_source": "listing_visual_identity",
+    "bg": "radial-gradient(120% 120% at 50% 15%, #16233f 0%, #0d1832 55%, #070d1e 100%)",
+    "goldBg": "radial-gradient(120% 120% at 50% 20%, #6e5220 0%, #4a381a 55%, #2a1f10 100%)",
+    "ink": "#060a16",
+    "cardInk": "#12203c",
+    "accent": "#d9b25a",
+    "mint": "#bfe6d6",
+    "hot": "#f4dd9a",
+    "gold": "#d9b25a",
+    "orange": "#e0a24d",
+    "fillBlend": "#e9e0cf",
+    "baseColor": "#f4ecdd"
+  },
+  "bottle": "cut_snail_full.png",
+  "bgm": "bgm.mp3",
+  "bgm_id": "skincare_soft_trust",
+  "brand": "Beauty Visage",
+  "beats_rationale": "Serum Ốc Sên Beauty Visage (skincare_serum, Shopee VN, origin Nga) đi theo tông cream/navy/gold soft skincare trust. Vì listing chỉ có sn_hero + product cutout và footage native còn thiếu, cấu trúc bám native-KOC: hook cảm nhận da mềm mượt -> pain trải nghiệm da khô/xỉn -> chips xử lý phản đối -> value cấp ẩm dịu da -> trust tone-shift gold (xuất xứ Nga) -> review Shopee thật -> CTA ưu đãi, dùng đúng copy mềm giúp cấp ẩm/hỗ trợ làm dịu, tránh mọi claim y khoa.",
+  "voiceover_lines": [
+    {
+      "id": "vo1",
+      "beat_index": 0,
+      "text": "Da mình dạo này khô và xỉn, thử em serum ốc sên này mà thấy mềm mượt hẳn."
+    },
+    {
+      "id": "vo2",
+      "beat_index": 1,
+      "text": "Ai da khô căng, bong nhẹ, lớp trang điểm mốc lại thì chắc hiểu cảm giác này."
+    },
+    {
+      "id": "vo3",
+      "beat_index": 2,
+      "text": "Chất serum mỏng nhẹ, thấm nhanh, không nhờn dính nên mình dùng ngày dùng đêm đều ổn."
+    },
+    {
+      "id": "vo4",
+      "beat_index": 3,
+      "text": "Nó giúp cấp ẩm, hỗ trợ làm dịu, da mình sờ vào mịn và căng hơn thấy rõ."
+    },
+    {
+      "id": "vo5",
+      "beat_index": 4,
+      "text": "Beauty Visage xuất xứ Nga, đóng gói chỉn chu nên mình khá yên tâm khi bôi lên mặt."
+    },
+    {
+      "id": "vo6",
+      "beat_index": 5,
+      "text": "Lướt đánh giá Shopee thấy nhiều bạn khen mềm da, cấp ẩm tốt, giống cảm nhận của mình."
+    },
+    {
+      "id": "vo7",
+      "beat_index": 6,
+      "text": "Đang có ưu đãi và combo, ai da khô muốn dịu mượt hơn thì lưu lại giỏ nha."
+    }
+  ],
+  "beats": [
+    {
+      "type": "footageCaption",
+      "src": "sn_hero.png",
+      "headline": [
+        {
+          "t": "DA MỀM MƯỢT "
+        },
+        {
+          "t": "SAU VÀI NGÀY",
+          "hot": true
+        }
+      ],
+      "pos": 150,
+      "size": 70,
+      "punch": true,
+      "dark": 0.3,
+      "stickerTop": 1480,
+      "stickerText": "SERUM ỐC SÊN",
+      "bottle": true,
+      "bottleH": 1000,
+      "bottleYoff": -40,
+      "badges": [
+        "CẤP ẨM",
+        "LÀM DỊU"
+      ],
+      "dur": 179,
+      "transitionIn": "fade_black",
+      "vos": [
+        {
+          "src": "snail_serum_vo1_3514a05c.wav",
+          "offset": 6
+        }
+      ]
+    },
+    {
+      "type": "painList",
+      "src": "sn_hero.png",
+      "headline": [
+        {
+          "t": "DA KHÔ "
+        },
+        {
+          "t": "AI CŨNG NGÁN",
+          "hot": true
+        }
+      ],
+      "pains": [
+        "DA KHÔ CĂNG, BONG NHẸ",
+        "LỚP NỀN MỐC, KHÔNG MỊN",
+        "SỜ VÀO THÔ RÁP, XỈN MÀU"
+      ],
+      "dur": 176,
+      "transitionIn": "whip",
+      "vos": [
+        {
+          "src": "snail_serum_vo2_8090e5f3.wav",
+          "offset": 6
+        }
+      ]
+    },
+    {
+      "type": "productChips",
+      "stickerText": "VÌ SAO MÌNH MÊ",
+      "chips": [
+        "CHẤT MỎNG NHẸ",
+        "THẤM NHANH",
+        "KHÔNG NHỜN DÍNH",
+        "DÙNG NGÀY VÀ ĐÊM"
+      ],
+      "subLine": "TÔNG CREAM - NAVY - GOLD DỊU MẮT",
+      "chipDelay": 10,
+      "subAt": 70,
+      "bottleH": 620,
+      "bottleYoff": -10,
+      "dur": 187,
+      "transitionIn": "slide",
+      "vos": [
+        {
+          "src": "snail_serum_vo3_4741de8f.wav",
+          "offset": 6
+        }
+      ]
+    },
+    {
+      "type": "valueCards",
+      "headline": [
+        {
+          "t": "DA THÍCH NGAY"
+        }
+      ],
+      "bigNumber": "3",
+      "cards": [
+        {
+          "n": "CẤP ẨM",
+          "s": "GIÚP DA CĂNG MỌNG HƠN",
+          "c": "#d9b25a"
+        },
+        {
+          "n": "LÀM DỊU",
+          "s": "HỖ TRỢ DA BỚT KHÔ CĂNG",
+          "c": "#bfe6d6"
+        },
+        {
+          "n": "MỀM MƯỢT",
+          "s": "SỜ VÀO MỊN HƠN RÕ",
+          "c": "#e0a24d"
+        }
+      ],
+      "subSticker": "COPY MỀM, CẢM NHẬN THẬT",
+      "bottleH": 560,
+      "bottleYoff": -10,
+      "dur": 180,
+      "transitionIn": "dissolve",
+      "vos": [
+        {
+          "src": "snail_serum_vo4_744805e2.wav",
+          "offset": 6
+        }
+      ]
+    },
+    {
+      "type": "trust",
+      "stickerText": "YÊN TÂM DÙNG",
+      "cardTitle": "BEAUTY VISAGE - XUẤT XỨ NGA",
+      "cardSub": "ĐÓNG GÓI CHỈN CHU, TÔNG SKINCARE TIN CẬY",
+      "bottleH": 640,
+      "bottleYoff": -10,
+      "dur": 182,
+      "transitionIn": "zoom",
+      "vos": [
+        {
+          "src": "snail_serum_vo5_89000adf.wav",
+          "offset": 6
+        }
+      ]
+    },
+    {
+      "type": "reviews",
+      "src": "sn_hero.png",
+      "header": "NGƯỜI DÙNG SHOPEE NÓI GÌ",
+      "reviews": [
+        {
+          "u": "n***a",
+          "c": "TP.HCM",
+          "t": "da mình mềm mượt hơn hẳn, cấp ẩm tốt",
+          "v": 5
+        },
+        {
+          "u": "h***u",
+          "c": "Hà Nội",
+          "t": "chất mỏng thấm nhanh, không nhờn dính",
+          "v": 5
+        },
+        {
+          "u": "t***y",
+          "c": "Đà Nẵng",
+          "t": "da bớt khô căng, sờ vào mịn hơn",
+          "v": 5
+        }
+      ],
+      "dur": 179,
+      "transitionIn": "cut",
+      "vos": [
+        {
+          "src": "snail_serum_vo6_99709e51.wav",
+          "offset": 6
+        }
+      ]
+    },
+    {
+      "type": "cta",
+      "topSticker": "CHỐT NHẸ THÔI",
+      "urgency": "ƯU ĐÃI VÀ COMBO CÓ HẠN",
+      "button": "THÊM VÀO GIỎ NGAY",
+      "pills": [
+        "CẤP ẨM",
+        "LÀM DỊU",
+        "DA MỀM MƯỢT"
+      ],
+      "bgSrc": "sn_hero.png",
+      "bottleH": 720,
+      "bottleYoff": -20,
+      "dur": 176,
+      "transitionIn": "wipe",
+      "vos": [
+        {
+          "src": "snail_serum_vo7_dd821e77.wav",
+          "offset": 6
+        }
+      ]
+    }
+  ]
+}

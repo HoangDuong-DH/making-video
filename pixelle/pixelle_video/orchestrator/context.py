@@ -9,6 +9,7 @@ from pixelle_video.indexing.category_profiles import (
     validate_category_profile,
 )
 from pixelle_video.indexing.products import get_product
+from pixelle_video.orchestrator import approve_paid_asset
 from pixelle_video.orchestrator import verify_listing
 
 
@@ -44,6 +45,24 @@ def _quality_bar(product: dict) -> dict:
 def build_product_context_capsule(root: Path, product_id: str) -> ContextCapsule:
     product = get_product(root, product_id)
     gap = asset_gap_report(root, product_id)
+    generation_options = gap.get("generation_options", {})
+    if isinstance(generation_options, dict):
+        for asset_id in gap.get("paid_generatable_asset_ids", ()):
+            option = generation_options.get(asset_id)
+            if not isinstance(option, dict):
+                continue
+            approval = approve_paid_asset.latest_matching_approval(
+                product_id,
+                str(asset_id),
+                generation_option=option,
+                ledger_path=approve_paid_asset.default_ledger_path(root),
+            )
+            if approval:
+                option["approval"] = {
+                    "status": "approved",
+                    "approved_budget_usd": approval.get("approved_budget_usd"),
+                    "ts": approval.get("ts"),
+                }
     present_assets = tuple(gap["present_asset_ids"])
     category_profile_id = product.get("category_profile_id")
     # human listing-verification evidence lives in an append-only ledger, never in

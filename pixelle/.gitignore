@@ -76,6 +76,9 @@ data/*
 !data/category_profiles.json
 !data/bgm.index.json
 !data/listing_verifications.jsonl
+!data/paid_asset_approvals.jsonl
+!data/brain/
+!data/brain/*.json
 output
 runs/
 

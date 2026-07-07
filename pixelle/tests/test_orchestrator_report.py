@@ -14,16 +14,49 @@ from pixelle_video.orchestrator.reporting import (
 ROOT = Path(__file__).resolve().parents[2]
 
 
-def test_human_gates_block_missing_required_footage_but_not_generatable_vo():
+def test_human_gates_block_paid_footage_approval_but_not_generatable_vo():
     capsule = build_product_context_capsule(ROOT, "snail_serum")
     gates = human_gates_from_capsule(capsule)
 
     assert {
-        "code": "MISSING_REQUIRED_ASSET",
+        "code": "PAID_ASSET_APPROVAL_REQUIRED",
         "asset_id": "snail_native_koc_footage",
         "status": "pending",
     } in gates
     assert not [gate for gate in gates if gate.get("asset_id") == "snail_final_vo"]
+    assert render_allowed(capsule, gates) is False
+
+
+def test_paid_asset_approval_changes_gate_to_generation_pending(tmp_path, monkeypatch):
+    import pixelle_video.orchestrator.approve_paid_asset as approve_module
+
+    ledger = tmp_path / "paid_asset_approvals.jsonl"
+    monkeypatch.setattr(
+        approve_module, "default_ledger_path", lambda root=None: ledger
+    )
+    approve_module.record_approval(
+        "snail_serum",
+        "snail_native_koc_footage",
+        generation_option={
+            "provider": "runninghub_i2v",
+            "tier": "seedance",
+            "estimated_cost_usd": 3.0,
+            "cache_key": "e0bacae642b07c1f",
+        },
+        approved_budget_usd=3.0,
+        ledger_path=ledger,
+    )
+
+    capsule = build_product_context_capsule(ROOT, "snail_serum")
+    gates = human_gates_from_capsule(capsule)
+    codes = [gate["code"] for gate in gates]
+
+    assert "PAID_ASSET_APPROVAL_REQUIRED" not in codes
+    assert {
+        "code": "PAID_ASSET_GENERATION_PENDING",
+        "asset_id": "snail_native_koc_footage",
+        "status": "pending",
+    } in gates
     assert render_allowed(capsule, gates) is False
 
 

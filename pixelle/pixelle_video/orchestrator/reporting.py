@@ -8,6 +8,26 @@ from typing import Any, Mapping, Sequence
 from pixelle_video.agents.contracts import AgentPlan, ContextCapsule
 
 
+BLOCKING_RENDER_GATE_CODES = {
+    "CATEGORY_PROFILE_UNKNOWN",
+    "CONCEPT_GATE_FAILED",
+    "MISSING_REQUIRED_ASSET",
+    "PAID_ASSET_APPROVAL_REQUIRED",
+    "PAID_ASSET_GENERATION_PENDING",
+    "LISTING_VERIFICATION_REQUIRED",
+    "AUTHORING_FAILED",
+    "AUTHORING_OUTPUT_INVALID",
+    "BEATS_RATIONALE_MISSING",
+    "PALETTE_PROVENANCE_MISSING",
+    "BGM_PROFILE_MISMATCH",
+    "CLONE_SUSPECT",
+    "ASSET_REFERENCE_INVALID",
+    "VOICE_UNVERIFIED",
+    "VO_COMPLIANCE_BLOCKED",
+    "VO_GENERATION_FAILED",
+}
+
+
 def _plain(value: Any) -> Any:
     if is_dataclass(value):
         return _plain(asdict(value))
@@ -40,6 +60,28 @@ def human_gates_from_capsule(capsule: ContextCapsule) -> list[dict[str, str]]:
                 "status": "pending",
             }
         )
+    for asset_id in gap.get("paid_generatable_asset_ids", ()):
+        option = {}
+        generation_options = gap.get("generation_options", {})
+        if isinstance(generation_options, Mapping):
+            option = generation_options.get(asset_id, {}) or {}
+        approval = option.get("approval") if isinstance(option, Mapping) else None
+        if isinstance(approval, Mapping) and approval.get("status") == "approved":
+            gates.append(
+                {
+                    "code": "PAID_ASSET_GENERATION_PENDING",
+                    "asset_id": str(asset_id),
+                    "status": "pending",
+                }
+            )
+        elif isinstance(option, Mapping) and option.get("approved_required"):
+            gates.append(
+                {
+                    "code": "PAID_ASSET_APPROVAL_REQUIRED",
+                    "asset_id": str(asset_id),
+                    "status": "pending",
+                }
+            )
     listing_context_verified = (
         capsule.product_context.get("listing_context", {}).get("status") == "verified"
     )
@@ -60,23 +102,9 @@ def human_gates_from_capsule(capsule: ContextCapsule) -> list[dict[str, str]]:
 def render_allowed(
     capsule: ContextCapsule, human_gates: Sequence[Mapping[str, str]]
 ) -> bool:
-    blocking_codes = {
-        "CATEGORY_PROFILE_UNKNOWN",
-        "CONCEPT_GATE_FAILED",
-        "MISSING_REQUIRED_ASSET",
-        "LISTING_VERIFICATION_REQUIRED",
-        "AUTHORING_FAILED",
-        "AUTHORING_OUTPUT_INVALID",
-        "BEATS_RATIONALE_MISSING",
-        "PALETTE_PROVENANCE_MISSING",
-        "BGM_PROFILE_MISMATCH",
-        "CLONE_SUSPECT",
-        "ASSET_REFERENCE_INVALID",
-        "VOICE_UNVERIFIED",
-        "VO_COMPLIANCE_BLOCKED",
-        "VO_GENERATION_FAILED",
-    }
-    return not any(gate.get("code") in blocking_codes for gate in human_gates)
+    return not any(
+        gate.get("code") in BLOCKING_RENDER_GATE_CODES for gate in human_gates
+    )
 
 
 def write_json(path: Path, data: Mapping[str, Any]) -> None:

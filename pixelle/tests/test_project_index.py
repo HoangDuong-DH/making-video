@@ -32,6 +32,8 @@ def test_project_index_has_required_sections():
     ]
     assert "verify.ps1" in index["commands"]
     assert "pixelle_video.orchestrator.run_product_video" in index["module_commands"]
+    assert "pixelle_video.orchestrator.approve_paid_asset" in index["module_commands"]
+    assert "pixelle_video.orchestrator.generate_paid_asset" in index["module_commands"]
     assert index["product_registry"] == "pixelle/data/products.index.json"
     assert index["category_profiles"] == "pixelle/data/category_profiles.json"
     assert index["bgm_registry"] == "pixelle/data/bgm.index.json"

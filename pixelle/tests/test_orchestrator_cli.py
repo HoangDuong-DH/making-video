@@ -51,7 +51,7 @@ def test_run_product_video_writes_blocked_report_and_eval_seed(tmp_path: Path, c
     ]
     assert records[0]["brief"]["quality_bar"]["visual_density"] == 4
     assert records[0]["brief"]["status"] == "blocked"
-    assert records[0]["brief"]["human_gates"][0]["code"] == "MISSING_REQUIRED_ASSET"
+    assert records[0]["brief"]["human_gates"][0]["code"] == "PAID_ASSET_APPROVAL_REQUIRED"
     assert records[0]["brief"]["attempt_findings"] == ["MISSING_RENDER_GATE"]
     assert to_tasks(records)[0]["category_profile_id"] == "cosmetics_vn"
 

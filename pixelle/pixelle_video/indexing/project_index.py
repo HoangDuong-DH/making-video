@@ -31,6 +31,8 @@ RUNTIME_MODULES = (
     "pixelle/pixelle_video/agents/router.py",
     "pixelle/pixelle_video/pipelines/adaptive_video_export.py",
     "pixelle/pixelle_video/orchestrator/run_product_video.py",
+    "pixelle/pixelle_video/orchestrator/approve_paid_asset.py",
+    "pixelle/pixelle_video/orchestrator/generate_paid_asset.py",
     "pixelle/pixelle_video/agents/editor.py",
     "pixelle/pixelle_video/pipelines/native_koc.py",
     "pixelle/pixelle_video/services/qa.py",
@@ -46,6 +48,8 @@ COMMAND_PATHS = (
 
 COMMAND_MODULES = (
     "pixelle_video.orchestrator.run_product_video",
+    "pixelle_video.orchestrator.approve_paid_asset",
+    "pixelle_video.orchestrator.generate_paid_asset",
 )
 
 
